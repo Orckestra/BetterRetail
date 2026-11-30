@@ -158,7 +158,14 @@
 @helper RenderThumbnailVideo(ProductDetailVideoViewModel video, string thumbnailUrl, bool isHidden, string variantId)
 {
     <a href="#" class="video-thumbnail @(isHidden ? "d-none" : "") js-pdp-video-cta" data-video-url="@video.VideoUrl" title="@video.Alt" @Html.Raw((!string.IsNullOrWhiteSpace(variantId) ? "data-variant=\"" + variantId + "\"" : ""))>
-        <img class="img-fluid p-1" src="@thumbnailUrl" />
+        @if (!string.IsNullOrWhiteSpace(thumbnailUrl))
+        {
+            <img class="img-fluid p-1" src="@thumbnailUrl" alt="@video.Alt" />
+        }
+        else
+        {
+            <span class="p-1">@video.Alt</span>
+        }
     </a>
 }
 
