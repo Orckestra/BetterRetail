@@ -34,7 +34,7 @@ namespace Orckestra.Composer.CompositeC1.Settings
 
         /// <summary>
         /// URL of the default video thumbnail, or null when the field is empty or the image cannot be found.
-        /// The field is optional, so an empty value must not break the product details page.
+        /// The field is optional, so an empty value or a failed lookup must not break the product details page.
         /// The result is cached per culture and media path, so a missing image is looked up and logged
         /// once per <see cref="ThumbnailCacheDuration"/> instead of on every product page view.
         /// </summary>
@@ -66,8 +66,11 @@ namespace Orckestra.Composer.CompositeC1.Settings
             {
                 return MediaService.GetImageInfo(mediaString, culture)?.Url;
             }
-            catch (ArgumentException ex)
+            catch (Exception ex)
             {
+                // The thumbnail is optional and decorative: any failure to resolve it (a bad media reference,
+                // a data-layer or media-provider error) falls back to no thumbnail instead of breaking the page.
+                // The null result is cached by the caller, so a persistent failure is not retried on every request.
                 Log.WarnException($"Default video thumbnail '{mediaString}' could not be resolved for culture '{culture.Name}'.", ex);
                 return null;
             }
