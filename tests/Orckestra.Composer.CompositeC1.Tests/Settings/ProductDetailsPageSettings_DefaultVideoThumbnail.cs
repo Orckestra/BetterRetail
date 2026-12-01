@@ -60,9 +60,10 @@ namespace Orckestra.Composer.CompositeC1.Tests.Settings
         [Test]
         public void WHEN_image_does_not_exist_SHOULD_return_null()
         {
-            _mediaService.Setup(m => m.GetImageInfo("MediaArchive:missing", It.IsAny<CultureInfo>()))
-                .Throws(new ArgumentException("Image file 'MediaArchive:missing' does not exist"));
-            var sut = CreateSut(Meta("MediaArchive:missing"));
+            var missing = UniqueMediaPath();
+            _mediaService.Setup(m => m.GetImageInfo(missing, It.IsAny<CultureInfo>()))
+                .Throws(new ArgumentException("Image file does not exist"));
+            var sut = CreateSut(Meta(missing));
 
             sut.DefaultVideoThumbnail.Should().BeNull();
         }
@@ -70,11 +71,46 @@ namespace Orckestra.Composer.CompositeC1.Tests.Settings
         [Test]
         public void WHEN_image_exists_SHOULD_return_its_url()
         {
-            _mediaService.Setup(m => m.GetImageInfo("MediaArchive:thumb", It.IsAny<CultureInfo>()))
+            var thumb = UniqueMediaPath();
+            _mediaService.Setup(m => m.GetImageInfo(thumb, It.IsAny<CultureInfo>()))
                 .Returns(new ImageInfo { Url = "/media/thumb.png" });
-            var sut = CreateSut(Meta("MediaArchive:thumb"));
+            var sut = CreateSut(Meta(thumb));
 
             sut.DefaultVideoThumbnail.Should().Be("/media/thumb.png");
         }
+
+        [Test]
+        public void WHEN_image_does_not_exist_SHOULD_look_it_up_only_once_across_requests()
+        {
+            var missing = UniqueMediaPath();
+            _mediaService.Setup(m => m.GetImageInfo(missing, It.IsAny<CultureInfo>()))
+                .Throws(new ArgumentException("Image file does not exist"));
+
+            // Settings are registered per request, so each page view gets a new instance.
+            for (var i = 0; i < 3; i++)
+            {
+                CreateSut(Meta(missing)).DefaultVideoThumbnail.Should().BeNull();
+            }
+
+            _mediaService.Verify(m => m.GetImageInfo(missing, It.IsAny<CultureInfo>()), Times.Once);
+        }
+
+        [Test]
+        public void WHEN_image_exists_SHOULD_look_it_up_only_once_across_requests()
+        {
+            var thumb = UniqueMediaPath();
+            _mediaService.Setup(m => m.GetImageInfo(thumb, It.IsAny<CultureInfo>()))
+                .Returns(new ImageInfo { Url = "/media/thumb.png" });
+
+            for (var i = 0; i < 3; i++)
+            {
+                CreateSut(Meta(thumb)).DefaultVideoThumbnail.Should().Be("/media/thumb.png");
+            }
+
+            _mediaService.Verify(m => m.GetImageInfo(thumb, It.IsAny<CultureInfo>()), Times.Once);
+        }
+
+        // The thumbnail cache is static, so each test uses its own media path to stay independent.
+        private static string UniqueMediaPath() => "MediaArchive:" + Guid.NewGuid();
     }
 }
