@@ -1,0 +1,91 @@
+# Upgrade Guide: TypeScript ES Modules
+
+**Status: draft.** This guide follows the [migration plan](typescript-esm-migration.md). Items marked _TBD_ get filled in as each migration step lands.
+
+This guide is for projects built on this starter site that have their own TypeScript under `UI.Package/Typescript`. It assumes the project is a fork that merges in upstream changes.
+
+## What changes
+
+- All TypeScript files are ES modules. `namespace Orckestra.Composer` and `///<reference>` are gone.
+- `orckestra.composer.js` is built by esbuild from the entry point `App.ts`. The file name and path don't change, so the Razor views don't either.
+- The `window.Orckestra.Composer` global only exposes `bootstrap`, `AnalyticsPlugin` and `Templates`. Nothing else is reachable through it.
+- Plugins and payment providers are no longer found by name on the global. They must be registered explicitly.
+
+## Upgrade steps
+
+1. **Merge upstream** into a dedicated branch.
+2. **Run the codemod on your own files.** It's the same tool used for the base code. It converts namespaces, references and qualified names into imports and exports. _TBD: command and location._
+3. **Type-check:** `tsc --noEmit -p Build/tsconfigs/orckestra.json`. Fix what the codemod couldn't resolve. The usual causes are listed below.
+4. **Register custom plugins and payment providers** (see below).
+5. **Update your `App.ts`** controller list to use imports (see below).
+6. **Check for code outside TypeScript** that uses `Orckestra.Composer.*`, such as inline scripts in `.cshtml` or `.hbs`, or other JS files. Only the three members listed above still exist.
+7. **Build, run the tests, and click through your custom pages.**
+
+## Before and after
+
+### Controllers and services
+
+Before:
+```ts
+///<reference path='../../Mvc/Controller.ts' />
+namespace Orckestra.Composer {
+    export class MyController extends Orckestra.Composer.Controller { }
+}
+```
+
+After:
+```ts
+import { Controller } from '../../Mvc/Controller';
+
+export class MyController extends Controller { }
+```
+
+### App.ts controller list
+
+Before:
+```ts
+{ name: 'Custom.MyController', controller: Orckestra.Composer.MyController }
+```
+
+After:
+```ts
+import { MyController } from './Custom/MyController';
+// ...
+{ name: 'Custom.MyController', controller: MyController }
+```
+
+### Plugins
+
+The `plugins` list in `App.ts` takes plugin classes, not name strings. A misspelled or missing plugin is now a compile error rather than being silently skipped.
+
+Before:
+```ts
+plugins: ['HelpBubbles', 'MyCustom']
+```
+
+After:
+```ts
+plugins: [HelpBubblesPlugin, MyCustomPlugin]
+```
+
+As before, `initialize(window, document)` is called on the plugin's prototype, and the plugin is never constructed.
+
+### Payment providers
+
+`CheckoutPaymentProviderFactory` no longer looks providers up on the global by name. `MonerisCanadaPaymentProvider` and `OnSitePOSPaymentProvider` are built in. Register any custom provider before `bootstrap` runs, for example in `App.ts`. The key is the `ProviderType` the server sends:
+
+```ts
+CheckoutPaymentProviderFactory.register('MyPaymentProvider', MyPaymentProvider);
+```
+
+The class constructor must be `(window: Window, providerName: string, eventHub: IEventHub)`.
+
+### Templates
+
+`.hbs` templates don't change. Code that read `Orckestra.Composer.Templates` directly must use the template-access function instead. _TBD: function name, from migration step 2._
+
+## Common problems
+
+- **`Cannot access 'X' before initialization` at runtime:** two files import each other and one class extends the other. Move the shared code into a third file, or break the cycle.
+- **Two classes with the same name:** the namespace used to merge them into one shared scope. Rename one of them, or import it under a different name.
+- **A class used without being declared or imported:** your code relied on a global from the namespace. Add the import.

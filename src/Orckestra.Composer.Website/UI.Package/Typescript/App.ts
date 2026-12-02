@@ -2,6 +2,12 @@
 ///<reference path='./Bootstrap.ts' />
 ///<reference path='./JQueryPlugins/IPopOverJqueryPlugin.ts' />
 ///<reference path='./IComposerConfiguration.ts' />
+///<reference path='./Plugins/AntiIFrameClickJackingPlugin.ts' />
+///<reference path='./Plugins/ComposerValidationPlugin.ts' />
+///<reference path='./Plugins/HelpBubblesPlugin.ts' />
+///<reference path='./Plugins/SlickCarouselPlugin.ts' />
+///<reference path='./Plugins/FocusElementPlugin.ts' />
+///<reference path='./Composer.Analytics/Analytics/GoogleAnalyticsPlugin.ts' />
 ///<reference path='./Controller/SearchBoxController.ts' />
 ///<reference path='./Controller/AutocompleteSearchBoxVueController.ts' />
 ///<reference path='./Controller/PageNotFoundAnalyticsController.ts' />
@@ -80,13 +86,13 @@
     $(document).ready(() => {
         let composerConfiguration: Orckestra.Composer.IComposerConfiguration = {
             plugins: [
-                'AntiIFrameClickJacking',
-                'ComposerValidationLocalization',
-                'HelpBubbles',
-                //'StickyAffix',
-                'SlickCarousel',
-                'FocusElement',
-                'GoogleAnalytics'
+                Orckestra.Composer.AntiIFrameClickJackingPlugin,
+                Orckestra.Composer.ComposerValidationLocalizationPlugin,
+                Orckestra.Composer.HelpBubblesPlugin,
+                //Orckestra.Composer.StickyAffixPlugin,
+                Orckestra.Composer.SlickCarouselPlugin,
+                Orckestra.Composer.FocusElementPlugin,
+                Orckestra.Composer.GoogleAnalyticsPlugin
             ],
 
             controllers: [

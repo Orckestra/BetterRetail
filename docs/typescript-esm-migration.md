@@ -1,0 +1,66 @@
+# TypeScript ES Modules Migration Plan
+
+Scope: `src/Orckestra.Composer.Website/UI.Package/Typescript` (and `Tests`).
+
+## Current state
+
+- 274 of 292 files use `namespace Orckestra.Composer { ... }` and `///<reference>`. The other 18 are plain global scripts: Handlebars helpers, DTOs, `App.ts`, and a few more.
+- The build (`Build/helpers/typescripts.cake`) runs `tsc` to produce one JS file per source file, then joins them into `orckestra.composer.js` in `--listFilesOnly` order. That order is the only thing keeping base classes ahead of the classes that extend them.
+- Third-party libraries (jQuery, lodash, Vue 2, Handlebars, Parsley, Google Maps) load as globals through `<script>` tags in `Javascript.cshtml`. Their types come from the hand-kept `Typings/tsd.d.ts`.
+- Code outside TypeScript that needs the `Orckestra.Composer` global:
+  - `composer-templates.min.js` puts the compiled templates on `Orckestra.Composer.Templates`, and `Bootstrap.ts` reads them from there. The website writes this file at runtime; it is not in git. On startup, `Orckestra.Composer.HandlebarsCompiler` (`StartupHandler.cs`, `HandlebarsCompileService.cs`) precompiles `UI.Package/Templates/*.hbs` with Jurassic and `handlebars-v4.7.6.js`, minifies the result with NUglify, and writes it if it doesn't exist yet. When `appSettings["HandelbarsCompiler"]` is `true` (as in `deployment/Website/Web.config`), it also rebuilds the file whenever a `.hbs` changes. The output looks like `this["Orckestra"] = this["Orckestra"] || {}; ... this["Orckestra"]["Composer"]["Templates"]["Name"] = Handlebars.template(...)`. It loads after `orckestra.composer.js` and adds `Templates` to the existing global, so the `window.Orckestra.Composer` object kept after the migration must stay a plain object it can write to. The other option is to change `HandlebarsCompileConfig.Namespace`.
+  - `Templates/CheckoutSignInAsGuest.hbs` calls `Orckestra.Composer.AnalyticsPlugin.setCheckoutOrigin(...)` from an inline `onclick`.
+- Lookups by name string, which only work because everything hangs off one global:
+  - `Bootstrap.ts`: `Orckestra.Composer[pluginName]`
+  - `CheckoutPaymentProviderFactory.ts`: `Orckestra.Composer[providerType]`
+- Tests: Karma loads `orckestra.composer.tests.js` and the compiled specs as global scripts.
+
+## Target
+
+- Every file is an ES module that uses `import`/`export`. No namespaces, no `///<reference>`.
+- `tsc` only type-checks (`noEmit`, `module: "preserve"`, `moduleResolution: "bundler"`, `verbatimModuleSyntax`).
+- **esbuild** builds the bundle from the entry point `App.ts`. It writes an IIFE to the same path, `JavaScript/orckestra.composer.js`, so the Razor views don't change. File order is handled by the module graph, so the ordering hack goes away.
+- A small `window.Orckestra.Composer` object is kept only for the few things code outside TypeScript needs: `bootstrap`, `AnalyticsPlugin` and the `Templates` slot.
+- Third-party libraries stay as `<script>` globals for now, so this migration doesn't grow in scope.
+
+## Why one mechanical pass and not file by file
+
+Converting a few files at a time doesn't work well here. Once a file has a top-level `import` or `export`, it stops adding to the global namespace, and esbuild wraps each file in its own scope. A half-converted codebase can't be joined into one file or bundled cleanly. So: small prep steps first, then one generated conversion, then the switch to the bundler.
+
+## Steps (each one checked before moving on)
+
+1. **Remove name-string lookups.** This still happens in the namespace code.
+   - Replace `Orckestra.Composer[pluginName]` with an explicit list mapping each plugin name to its class.
+   - Do the same for payment providers in `CheckoutPaymentProviderFactory`.
+   - Check: build, Karma 275/275, plugins and checkout payment still work.
+   - **Manual test needed:** `CheckoutPaymentProviderFactory` has no unit test. In checkout, confirm that both Moneris (credit card and saved credit card) and on-site POS payment load and submit.
+2. **Put the remaining global access in one place.** Read templates through one function that returns `Orckestra.Composer.Templates`, and list everything else that uses `window`.
+   - Check: same as above.
+3. **Write a codemod with ts-morph** and commit it to the repo, so projects built on this starter site can run it too. For each file it:
+   - removes the `///<reference>` lines and the namespace wrapper, and adds `export` to the top-level declarations
+   - turns `Orckestra.Composer.X` into `X`
+   - uses the TypeScript checker to find which identifiers come from other files, and writes the `import`s for them (`import type` for interfaces)
+   - turns the 18 non-namespace global files into side-effect imports (for example, the Handlebars helpers register themselves when imported)
+
+   Check on a git branch: `tsc --noEmit` passes with no errors.
+4. **Look for circular imports.** Namespaces tolerated cycles, but ES modules fail at runtime on `class A extends B` when A and B import each other. Detect them with esbuild's metafile or `madge` and fix them one at a time.
+5. **Replace the cake bundling.** Add `esbuild` to `Build/package.json`. Replace `BundleTypeScripts` with one esbuild call, and add the `window.Orckestra.Composer` object to the entry file.
+   - Check: the bundle builds, and you click through the main pages (search, product page, cart, checkout with Moneris and on-site payment, my account, store locator).
+6. **Tests.** Run the codemod on `Tests/**`, then bundle one test entry file that imports every spec, and point Karma at it.
+   - Check: 272/272.
+7. **Clean up.** Delete `orckestra_tests.json` and the joined test bundle, and simplify the tsconfigs. `tslint` is deprecated and has namespace-specific rules: switch it to ESLint or turn off the rules that no longer apply.
+
+## Later, as separate pieces of work
+
+- Install jQuery, lodash and Vue from npm with their published types, and drop most of `Typings/`.
+- Load with `<script type="module">` and split the bundle per page.
+- Replace Karma, which is deprecated, with Vitest.
+- **Give the templates their own global.** Change `HandlebarsCompileConfig.Namespace` from `Orckestra.Composer.Templates` to its own global (for example `ComposerTemplates`), and update the single template-access function from step 2.
+  - Why: then the `window.Orckestra.Composer` object can be deleted once the inline `onclick` in `CheckoutSignInAsGuest.hbs` no longer uses it. It also prevents a load-order bug if the bundle later becomes `<script type="module">`: that script is deferred, so the templates script would run first and the bundle would overwrite the `Templates` it created.
+  - Catch: `StartupHandler` only regenerates `composer-templates.min.js` when the file is missing, or when a `.hbs` changes and `HandelbarsCompiler` is on. A deployment that keeps the old file will keep writing to the old namespace. Delete the file on deploy, or regenerate it when the namespace in it doesn't match.
+
+## Risks and open questions
+
+- **Projects built on this starter site.** A few exist and will be upgraded to use imports. See [typescript-esm-upgrade-guide.md](typescript-esm-upgrade-guide.md). This is why the codemod from step 3 is committed to the repo (for example under `Build/codemods`) and not kept in a scratch folder: those projects run it on their own files.
+- **Circular imports** are the main unknown at runtime. Step 4 measures them before anything ships.
+- **Two declarations with the same name.** The namespace merged everything into one shared scope, so the codemod has to resolve symbols with the type checker rather than by text match.

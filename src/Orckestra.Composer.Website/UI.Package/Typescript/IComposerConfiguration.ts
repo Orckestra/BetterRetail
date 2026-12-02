@@ -1,8 +1,9 @@
 /// <reference path='./Mvc/IControllerConfiguration.ts' />
+/// <reference path='./Plugins/IPlugin.ts' />
 
 namespace Orckestra.Composer {
     export interface IComposerConfiguration {
-        plugins?: string[];
+        plugins?: PluginClass[];
         paymentProvider?: {
             name: string;
             origin: string;

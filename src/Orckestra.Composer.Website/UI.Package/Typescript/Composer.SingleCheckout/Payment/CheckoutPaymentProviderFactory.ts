@@ -1,13 +1,31 @@
 /// <reference path='../../../Typings/tsd.d.ts' />
 /// <reference path='../../Events/IEventHub.ts' />
 /// <reference path='./BaseCheckoutPaymentProvider.ts' />
+/// <reference path='./MonerisPaymentProvider/MonerisCanadaPaymentProvider.ts' />
+/// <reference path='./OnSitePaymentProvider/OnSitePOSPaymentProvider.ts' />
 
 namespace Orckestra.Composer {
     'use strict';
 
+    export type CheckoutPaymentProviderClass =
+        new (window: Window, providerName: string, eventHub: IEventHub) => BaseCheckoutPaymentProvider;
+
     export class CheckoutPaymentProviderFactory {
+        private static providers: { [providerType: string]: CheckoutPaymentProviderClass } = {
+            MonerisCanadaPaymentProvider,
+            OnSitePOSPaymentProvider
+        };
+
         private _eventHub: IEventHub;
         private _window: Window;
+
+        /**
+         * Registers a Checkout Payment Provider class for a provider type sent by the server.
+         * Replaces any provider already registered for that type.
+         */
+        public static register(providerType: string, provider: CheckoutPaymentProviderClass): void {
+            CheckoutPaymentProviderFactory.providers[providerType] = provider;
+        }
 
         public constructor(window: Window, eventHub: IEventHub) {
             this._eventHub = eventHub;
@@ -15,35 +33,23 @@ namespace Orckestra.Composer {
         }
 
         /**
-         * Determines if the Checkout Payment Provider exists or not.
-         * @param  {string}  providerType Type of the provider.
-         * @return {boolean}              True if the provider exists in the Orckestra.Composer namespace.
+         * Determines if a Checkout Payment Provider is registered for the given type.
          */
-        public hasProvider(providerType: string) : boolean {
-            if (Orckestra.Composer[providerType]) {
-                 return true;
-            }
-
-            return false;
+        public hasProvider(providerType: string): boolean {
+            return CheckoutPaymentProviderFactory.providers.hasOwnProperty(providerType);
         }
 
         /**
-         * Gets an instance of a Checkout Payment provider. If the provider does not exists, throws an
-         * error.
-         * @param  {string}                   providerType                  Type of the provider.
-         * @param  {string}                   providerName                  Name of the provider.
-         * @return {ICheckoutPaymentProvider}                               Instance of the provider.
+         * Gets an instance of the Checkout Payment Provider registered for the given type.
+         * Throws an error if no provider is registered for that type.
          */
-        public getInstance(providerType: string, providerName: string)
-            : BaseCheckoutPaymentProvider {
-
-            if (this.hasProvider(providerType)) {
-                var Clazz = Orckestra.Composer[providerType];
-                var instance = new Clazz(this._window, providerName, this._eventHub);
-                return instance;
+        public getInstance(providerType: string, providerName: string): BaseCheckoutPaymentProvider {
+            if (!this.hasProvider(providerType)) {
+                throw new Error('No checkout payment provider registered for type "' + providerType + '".');
             }
 
-            throw new Error('Unable to find a class named "' + providerType + '".');
+            const Provider = CheckoutPaymentProviderFactory.providers[providerType];
+            return new Provider(this._window, providerName, this._eventHub);
         }
     }
 }

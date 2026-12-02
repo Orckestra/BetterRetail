@@ -18,18 +18,11 @@ namespace Orckestra.Composer {
 
     'use strict';
 
-    function loadPlugins(plugins: string[], window: Window, document: HTMLDocument) {
-        if (!_.isEmpty(plugins)) {
-            plugins.forEach((rawPluginName) => {
-                var pluginName = `${rawPluginName}Plugin`,
-                    plugin: IPlugin;
-
-                if (Orckestra.Composer.hasOwnProperty(pluginName) && _.isFunction(Orckestra.Composer[pluginName])) {
-                    plugin = (<IPlugin>Object.create(Orckestra.Composer[pluginName]).prototype);
-                    plugin.initialize(window, document);
-                }
-            });
-        }
+    /**
+     * Initializes each plugin on its prototype. Plugins are never constructed.
+     */
+    function loadPlugins(plugins: PluginClass[] = [], window: Window, document: HTMLDocument) {
+        plugins.forEach(plugin => plugin.prototype.initialize(window, document));
     }
 
     function loadControllers(controllerRegistry: Orckestra.Composer.ControllerRegistry, controllers: IControllerConfiguration[]) {
