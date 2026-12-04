@@ -72,13 +72,17 @@ As before, `initialize(window, document)` is called on the plugin's prototype, a
 
 ### Payment providers
 
-`CheckoutPaymentProviderFactory` no longer looks providers up on the global by name. `MonerisCanadaPaymentProvider` and `OnSitePOSPaymentProvider` are built in. Register any custom provider before `bootstrap` runs, for example in `App.ts`. The key is the `ProviderType` the server sends:
+`CheckoutPaymentProviderFactory` no longer looks providers up on the global by name. List the providers in `paymentProviders` in `App.ts`, the same way as `controllers` and `plugins`. `bootstrap` registers them before any controller is created. Keep the built-in ones you use:
 
 ```ts
-CheckoutPaymentProviderFactory.register('MyPaymentProvider', MyPaymentProvider);
+paymentProviders: [MonerisCanadaPaymentProvider, OnSitePOSPaymentProvider, MyPaymentProvider]
 ```
 
-The class constructor must be `(window: Window, providerName: string, eventHub: IEventHub)`.
+`paymentProviders` replaces the old `paymentProvider` member, an unused `{ name, origin, profileId }` object. If your project sets or reads it, move that data into your own configuration.
+
+A provider class needs:
+- `static readonly providerType = 'MyPaymentProvider'`, matching the `ProviderType` the server sends. Pass it to `super(...)` as well.
+- the constructor `(window: Window, providerName: string, eventHub: IEventHub)`.
 
 ### Templates
 

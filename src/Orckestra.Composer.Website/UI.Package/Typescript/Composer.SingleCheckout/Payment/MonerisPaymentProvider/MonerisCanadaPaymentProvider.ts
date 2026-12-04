@@ -13,12 +13,14 @@ namespace Orckestra.Composer {
     'use strict';
 
     export class MonerisCanadaPaymentProvider extends BaseCheckoutPaymentProvider {
+        static readonly providerType = 'MonerisCanadaPaymentProvider';
+
         private _validationDefer: Deferred<any>;
         private _monerisPaymentService: MonerisPaymentService;
         private _providers: BaseMonerisCanadaPaymentProviderCollection;
 
         constructor(window: Window, providerName: string, eventHub: IEventHub) {
-            super(window, eventHub, 'MonerisCanadaPaymentProvider', providerName);
+            super(window, eventHub, MonerisCanadaPaymentProvider.providerType, providerName);
 
             this._monerisPaymentService = new MonerisPaymentService();
 

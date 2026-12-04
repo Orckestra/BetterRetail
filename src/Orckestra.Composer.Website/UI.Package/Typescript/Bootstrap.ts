@@ -13,6 +13,7 @@
 ///<reference path='./Events/EventHub.ts' />
 ///<reference path='./Utils/CookieUtils.ts' />
 ///<reference path='./Utils/UnhandledRejectionLogger.ts' />
+///<reference path='./Composer.SingleCheckout/Payment/CheckoutPaymentProviderFactory.ts' />
 
 namespace Orckestra.Composer {
 
@@ -62,6 +63,7 @@ namespace Orckestra.Composer {
             composerContext: Orckestra.Composer.IComposerContext = new ComposerContext();
 
         UnhandledRejectionLogger.register(window);
+        (composerConfiguration.paymentProviders || []).forEach(CheckoutPaymentProviderFactory.register);
 
         // TODO: Need a better solution that <any>.
         (<any>Handlebars).partials = (<any>Orckestra.Composer).Templates;

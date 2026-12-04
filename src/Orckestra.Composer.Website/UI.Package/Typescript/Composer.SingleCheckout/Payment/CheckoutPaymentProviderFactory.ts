@@ -1,30 +1,23 @@
 /// <reference path='../../../Typings/tsd.d.ts' />
 /// <reference path='../../Events/IEventHub.ts' />
 /// <reference path='./BaseCheckoutPaymentProvider.ts' />
-/// <reference path='./MonerisPaymentProvider/MonerisCanadaPaymentProvider.ts' />
-/// <reference path='./OnSitePaymentProvider/OnSitePOSPaymentProvider.ts' />
+/// <reference path='./ICheckoutPaymentProviderClass.ts' />
 
 namespace Orckestra.Composer {
     'use strict';
 
-    export type CheckoutPaymentProviderClass =
-        new (window: Window, providerName: string, eventHub: IEventHub) => BaseCheckoutPaymentProvider;
-
     export class CheckoutPaymentProviderFactory {
-        private static providers: { [providerType: string]: CheckoutPaymentProviderClass } = {
-            MonerisCanadaPaymentProvider,
-            OnSitePOSPaymentProvider
-        };
+        private static providers: { [providerType: string]: ICheckoutPaymentProviderClass } = {};
 
         private _eventHub: IEventHub;
         private _window: Window;
 
         /**
-         * Registers a Checkout Payment Provider class for a provider type sent by the server.
+         * Registers a Checkout Payment Provider class under its providerType.
          * Replaces any provider already registered for that type.
          */
-        public static register(providerType: string, provider: CheckoutPaymentProviderClass): void {
-            CheckoutPaymentProviderFactory.providers[providerType] = provider;
+        public static register(provider: ICheckoutPaymentProviderClass): void {
+            CheckoutPaymentProviderFactory.providers[provider.providerType] = provider;
         }
 
         public constructor(window: Window, eventHub: IEventHub) {

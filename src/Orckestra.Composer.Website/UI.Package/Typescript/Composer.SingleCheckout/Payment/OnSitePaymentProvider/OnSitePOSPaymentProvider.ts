@@ -7,9 +7,10 @@ namespace Orckestra.Composer {
     'use strict';
 
     export class OnSitePOSPaymentProvider extends BaseCheckoutPaymentProvider {
+        static readonly providerType = 'OnSitePOSPaymentProvider';
 
         constructor(window: Window, providerName: string, eventHub: IEventHub) {
-            super(window, eventHub, 'OnSitePOSPaymentProvider', providerName);
+            super(window, eventHub, OnSitePOSPaymentProvider.providerType, providerName);
         }
 
         /**

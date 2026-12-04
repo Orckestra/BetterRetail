@@ -8,6 +8,8 @@
 ///<reference path='./Plugins/SlickCarouselPlugin.ts' />
 ///<reference path='./Plugins/FocusElementPlugin.ts' />
 ///<reference path='./Composer.Analytics/Analytics/GoogleAnalyticsPlugin.ts' />
+///<reference path='./Composer.SingleCheckout/Payment/MonerisPaymentProvider/MonerisCanadaPaymentProvider.ts' />
+///<reference path='./Composer.SingleCheckout/Payment/OnSitePaymentProvider/OnSitePOSPaymentProvider.ts' />
 ///<reference path='./Controller/SearchBoxController.ts' />
 ///<reference path='./Controller/AutocompleteSearchBoxVueController.ts' />
 ///<reference path='./Controller/PageNotFoundAnalyticsController.ts' />
@@ -93,6 +95,11 @@
                 Orckestra.Composer.SlickCarouselPlugin,
                 Orckestra.Composer.FocusElementPlugin,
                 Orckestra.Composer.GoogleAnalyticsPlugin
+            ],
+
+            paymentProviders: [
+                Orckestra.Composer.MonerisCanadaPaymentProvider,
+                Orckestra.Composer.OnSitePOSPaymentProvider
             ],
 
             controllers: [
