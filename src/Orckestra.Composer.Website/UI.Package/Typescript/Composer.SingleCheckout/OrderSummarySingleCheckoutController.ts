@@ -1,50 +1,46 @@
-///<reference path='../..//Typings/tsd.d.ts' />
-///<reference path='./BaseSingleCheckoutController.ts' />
+import { BaseSingleCheckoutController } from './BaseSingleCheckoutController';
+import { ErrorHandler } from '../ErrorHandling/ErrorHandler';
 
-namespace Orckestra.Composer {
-    'use strict';
+export class OrderSummarySingleCheckoutController extends BaseSingleCheckoutController {
 
-    export class OrderSummarySingleCheckoutController extends Orckestra.Composer.BaseSingleCheckoutController {
+    public initialize() {
+        super.initialize();
+        let self: OrderSummarySingleCheckoutController = this;
 
-        public initialize() {
-            super.initialize();
-            let self: OrderSummarySingleCheckoutController = this;
+        let vueCompleteCheckoutMixin = {
 
-            let vueCompleteCheckoutMixin = {
-
-                computed: {
-                    OrderCanBePlaced() {
-                        return !this.Mode.Loading
-                            && !this.Mode.CompleteCheckoutLoading
-                            && !this.CartEmpty
-                            && this.FulfilledShipping
-                            && this.FulfilledBillingAddress
-                            && this.Payment;
-                    },
-                    IsShippingEstimatedOrSelected() {
-                        return this.OrderSummary.IsShippingEstimatedOrSelected && !this.IsPickUpMethodType
-                    }
+            computed: {
+                OrderCanBePlaced() {
+                    return !this.Mode.Loading
+                        && !this.Mode.CompleteCheckoutLoading
+                        && !this.CartEmpty
+                        && this.FulfilledShipping
+                        && this.FulfilledBillingAddress
+                        && this.Payment;
                 },
-                methods: {
-                    processCompleteCheckout(): Promise<any> {
-                        this.Mode.CompleteCheckoutLoading = true;
-                        return self.checkoutService.collectViewModelNamesForUpdateCart().
-                            then(viewModels => {
-                                return self.checkoutService.updateCart(viewModels);
-                            })
-                            .then(() => this.submitPayment())
-                            .then(() => self.checkoutService.completeCheckout())
-                            .catch(reason => {
-                                console.error('An error occurred while completing the checkout.', reason);
-                                ErrorHandler.instance().outputErrorFromCode('CompleteCheckoutFailed');
-                            })
-                            .finally(() => this.Mode.CompleteCheckoutLoading = false);
-                    }
+                IsShippingEstimatedOrSelected() {
+                    return this.OrderSummary.IsShippingEstimatedOrSelected && !this.IsPickUpMethodType
                 }
-            };
+            },
+            methods: {
+                processCompleteCheckout(): Promise<any> {
+                    this.Mode.CompleteCheckoutLoading = true;
+                    return self.checkoutService.collectViewModelNamesForUpdateCart().
+                        then(viewModels => {
+                            return self.checkoutService.updateCart(viewModels);
+                        })
+                        .then(() => this.submitPayment())
+                        .then(() => self.checkoutService.completeCheckout())
+                        .catch(reason => {
+                            console.error('An error occurred while completing the checkout.', reason);
+                            ErrorHandler.instance().outputErrorFromCode('CompleteCheckoutFailed');
+                        })
+                        .finally(() => this.Mode.CompleteCheckoutLoading = false);
+                }
+            }
+        };
 
-            this.checkoutService.VueCheckoutMixins.push(vueCompleteCheckoutMixin);
-        }
-
+        this.checkoutService.VueCheckoutMixins.push(vueCompleteCheckoutMixin);
     }
+
 }

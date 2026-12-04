@@ -1,11 +1,9 @@
-/// <reference path='../../../Typings/tsd.d.ts' />
+import type { IHashTable } from '../../Generics/Collections/IHashTable';
 
-namespace Orckestra.Composer {
-    export interface ISearchCriteriaOptions {
-        facetRegistry: IHashTable<string>;
-        correctedSearchTerm?: string;
-        categoryId?: string;
-        queryName?: string;
-        queryType?: string;
-    }
+export interface ISearchCriteriaOptions {
+    facetRegistry: IHashTable<string>;
+    correctedSearchTerm?: string;
+    categoryId?: string;
+    queryName?: string;
+    queryType?: string;
 }

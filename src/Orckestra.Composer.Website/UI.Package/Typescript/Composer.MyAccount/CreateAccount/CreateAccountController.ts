@@ -1,68 +1,66 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Mvc/Controller.ts' />
-///<reference path='../../Mvc/IControllerActionContext.ts' />
-///<reference path='../../Utils/UrlHelper.ts' />
-///<reference path='../Common/MembershipService.ts' />
-///<reference path='../Common/MyAccountEvents.ts' />
-///<reference path='../Common/MyAccountStatus.ts' />
-///<reference path='../MyAccount/MyAccountController.ts' />
+import type { IControllerActionContext } from '../../Mvc/IControllerActionContext';
+import type { IEventInformation } from '../../Events/IEventInformation';
+import type { IMembershipService } from '../Common/IMembershipService';
+import { MembershipRepository } from '../../Repositories/MembershipRepository';
+import { MembershipService } from '../Common/MembershipService';
+import { MyAccountController } from '../MyAccount/MyAccountController';
+import { MyAccountEvents } from '../Common/MyAccountEvents';
+import { MyAccountStatus } from '../Common/MyAccountStatus';
+import { urlHelper } from '../../Utils/UrlHelper';
 
-namespace Orckestra.Composer {
+export class CreateAccountController extends MyAccountController {
 
-    export class CreateAccountController extends Orckestra.Composer.MyAccountController {
+    protected membershipService: IMembershipService = new MembershipService(new MembershipRepository());
+    protected busyHandler;
 
-        protected membershipService: IMembershipService = new MembershipService(new MembershipRepository());
-        protected busyHandler;
+    public initialize() {
 
-        public initialize() {
+        super.initialize();
+        this.registerSubscriptions();
+    }
 
-            super.initialize();
-            this.registerSubscriptions();
+    protected registerSubscriptions() {
+
+        this.registerFormsForValidation(this.context.container.find('form'));
+        this.eventHub.subscribe(MyAccountEvents[MyAccountEvents.AccountCreated], e => this.onAccountCreated(e));
+    }
+
+    private onAccountCreated(e: IEventInformation): void {
+
+        var result = e.data;
+
+        if (result.ReturnUrl) {
+            window.location.replace(decodeURIComponent(result.ReturnUrl));
+        } else {
+            this.render('CreateAccount', result);
         }
+    }
 
-        protected registerSubscriptions() {
+    public createAccount(actionContext: IControllerActionContext) {
 
-            this.registerFormsForValidation(this.context.container.find('form'));
-            this.eventHub.subscribe(MyAccountEvents[MyAccountEvents.AccountCreated], e => this.onAccountCreated(e));
+        actionContext.event.preventDefault();
+
+        if(this.busyHandler && this.busyHandler.isLoading())  return;
+
+        this.busyHandler = this.asyncBusy({ elementContext: actionContext.elementContext });
+
+        var formData: any = this.getFormData(actionContext);
+        var returnUrlQueryString: string = 'ReturnUrl=';
+        var returnUrl: string = '';
+
+        if (window.location.href.indexOf(returnUrlQueryString) > -1) {
+            returnUrl = urlHelper.getURLParameter(location.search, 'ReturnUrl');
         }
+        this.membershipService.register(formData, returnUrl)
+            .then(result => this.onRegisterFulfilled(result), reason => this.renderFormErrorMessages(reason))
+            .finally(() => this.busyHandler.done());
+    }
 
-        private onAccountCreated(e: IEventInformation): void {
+    private onRegisterFulfilled(result: any): void {
 
-            var result = e.data;
-
-            if (result.ReturnUrl) {
-                window.location.replace(decodeURIComponent(result.ReturnUrl));
-            } else {
-                this.render('CreateAccount', result);
-            }
-        }
-
-        public createAccount(actionContext: IControllerActionContext) {
-
-            actionContext.event.preventDefault();
-     
-            if(this.busyHandler && this.busyHandler.isLoading())  return;
-
-            this.busyHandler = this.asyncBusy({ elementContext: actionContext.elementContext });
- 
-            var formData: any = this.getFormData(actionContext);
-            var returnUrlQueryString: string = 'ReturnUrl=';
-            var returnUrl: string = '';
-
-            if (window.location.href.indexOf(returnUrlQueryString) > -1) {
-                returnUrl = urlHelper.getURLParameter(location.search, 'ReturnUrl');
-            }
-            this.membershipService.register(formData, returnUrl)
-                .then(result => this.onRegisterFulfilled(result), reason => this.renderFormErrorMessages(reason))
-                .finally(() => this.busyHandler.done());
-        }
-
-        private onRegisterFulfilled(result: any): void {
-
-            this.eventHub.publish(MyAccountEvents[MyAccountEvents.AccountCreated], { data: result });
-            if (result.Status === MyAccountStatus[MyAccountStatus.Success]) {
-                this.eventHub.publish(MyAccountEvents[MyAccountEvents.LoggedIn], { data: result });
-            }
+        this.eventHub.publish(MyAccountEvents[MyAccountEvents.AccountCreated], { data: result });
+        if (result.Status === MyAccountStatus[MyAccountStatus.Success]) {
+            this.eventHub.publish(MyAccountEvents[MyAccountEvents.LoggedIn], { data: result });
         }
     }
 }

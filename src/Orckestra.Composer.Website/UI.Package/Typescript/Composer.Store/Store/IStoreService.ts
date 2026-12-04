@@ -1,8 +1,4 @@
-///<reference path='../../../Typings/tsd.d.ts' />
+export interface IStoreService {
 
-namespace Orckestra.Composer {
-    export interface IStoreService {
-
-        getStores(): Promise<any>;
-    }
+    getStores(): Promise<any>;
 }

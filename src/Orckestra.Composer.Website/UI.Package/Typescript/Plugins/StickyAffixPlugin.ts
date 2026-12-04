@@ -1,21 +1,18 @@
-/// <reference path='../../Typings/tsd.d.ts' />
-/// <reference path='./IPlugin.ts' />
+import type { IPlugin } from './IPlugin';
 
-namespace Orckestra.Composer {
-    export class StickyAffixPlugin implements IPlugin {
-        public initialize(window: Window, document: HTMLDocument) {
-            $('[data-sticky-top]').each(function() {
-                var stickyOffset = $(this).data('sticky-top-offset');
-                stickyOffset = stickyOffset ? stickyOffset : 0;
+export class StickyAffixPlugin implements IPlugin {
+    public initialize(window: Window, document: HTMLDocument) {
+        $('[data-sticky-top]').each(function() {
+            var stickyOffset = $(this).data('sticky-top-offset');
+            stickyOffset = stickyOffset ? stickyOffset : 0;
 
-                $(this).affix({
-                    offset: {
-                        top: function(element) {
-                            return $(element).parent().offset().top - stickyOffset;
-                        }
+            $(this).affix({
+                offset: {
+                    top: function(element) {
+                        return $(element).parent().offset().top - stickyOffset;
                     }
-                });
+                }
             });
-        }
+        });
     }
 }

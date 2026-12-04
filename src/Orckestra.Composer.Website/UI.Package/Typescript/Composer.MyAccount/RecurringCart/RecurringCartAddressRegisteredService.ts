@@ -1,105 +1,99 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Mvc/ComposerClient.ts' />
-///<reference path='../Common/CustomerService.ts' />
-///<reference path='../../Dto/AddressDto.ts' />
+import type { AddressDto } from '../../Dto/AddressDto';
+import type { ICustomerService } from '../Common/ICustomerService';
 
-namespace Orckestra.Composer {
-    'use strict';
+export class RecurringCartAddressRegisteredService {
 
-    export class RecurringCartAddressRegisteredService {
+    protected customerService: ICustomerService;
 
-        protected customerService: ICustomerService;
+    public constructor(customerService: ICustomerService) {
+        this.customerService = customerService;
+    }
 
-        public constructor(customerService: ICustomerService) {
-            this.customerService = customerService;
+     /**
+     * Get the customer addresses. The selected billing/shipping address is taken from the cart by default.
+     * If no address has been set in the cart, the selected billing/shipping address corresponds to the preferred address.
+     */
+    public getRecurringCartAddresses(cart: any): Promise<any> {
+
+        if (!cart) {
+            throw new Error('The cart is required');
         }
 
-         /**
-         * Get the customer addresses. The selected billing/shipping address is taken from the cart by default.
-         * If no address has been set in the cart, the selected billing/shipping address corresponds to the preferred address.
-         */
-        public getRecurringCartAddresses(cart: any): Promise<any> {
+        return this.customerService.getRecurringCartAddresses(cart.Name)
+            .then(addresses => {
+                addresses.AddressesLoaded = true;
+                addresses.SelectedBillingAddressId = this.getSelectedBillingAddressId(cart, addresses);
+                addresses.SelectedShippingAddressId = this.getSelectedShippingAddressId(cart, addresses);
 
-            if (!cart) {
-                throw new Error('The cart is required');
-            }
+                return addresses;
+            });
+    }
 
-            return this.customerService.getRecurringCartAddresses(cart.Name)
-                .then(addresses => {
-                    addresses.AddressesLoaded = true;
-                    addresses.SelectedBillingAddressId = this.getSelectedBillingAddressId(cart, addresses);
-                    addresses.SelectedShippingAddressId = this.getSelectedShippingAddressId(cart, addresses);
+    public getRecurringTemplateAddresses(id: any): Promise<any> {
 
-                    return addresses;
-                });
+        if (!id) {
+            throw new Error('The recurring schedule id is required');
         }
 
-        public getRecurringTemplateAddresses(id: any): Promise<any> {
+        return this.customerService.getRecurringTemplateAddresses(id)
+            .then(addresses => {
+                addresses.AddressesLoaded = true;
 
-            if (!id) {
-                throw new Error('The recurring schedule id is required');
-            }
+                return addresses;
+            });
+    }
 
-            return this.customerService.getRecurringTemplateAddresses(id)
-                .then(addresses => {
-                    addresses.AddressesLoaded = true;
+    public getSelectedBillingAddressId(cart: any, addressList: any) : string {
 
-                    return addresses;
-                });
+        if (this.isBillingAddressFromCartValid(cart, addressList)) {
+            return cart.Payment.BillingAddress.Id;
         }
 
-        public getSelectedBillingAddressId(cart: any, addressList: any) : string {
+        return this.getPreferredBillingAddressId(addressList);
+    }
 
-            if (this.isBillingAddressFromCartValid(cart, addressList)) {
-                return cart.Payment.BillingAddress.Id;
-            }
+    public isBillingAddressFromCartValid(cart: any, addressList: any) : boolean {
 
-            return this.getPreferredBillingAddressId(addressList);
+        if (cart.Payment === undefined) {
+            return false;
         }
 
-        public isBillingAddressFromCartValid(cart: any, addressList: any) : boolean {
-
-            if (cart.Payment === undefined) {
-                return false;
-            }
-
-            if (cart.Payment.BillingAddress === undefined) {
-                return false;
-            }
-
-            return _.some(addressList.Addresses, (address: AddressDto) => address.Id === cart.Payment.BillingAddress.Id);
+        if (cart.Payment.BillingAddress === undefined) {
+            return false;
         }
 
-        public getPreferredBillingAddressId(addressList: any) : string {
+        return _.some(addressList.Addresses, (address: AddressDto) => address.Id === cart.Payment.BillingAddress.Id);
+    }
 
-            var preferredBillingAddress = _.find(addressList.Addresses, (address: AddressDto) => address.IsPreferredBilling);
+    public getPreferredBillingAddressId(addressList: any) : string {
 
-            return preferredBillingAddress === undefined ? undefined : preferredBillingAddress.Id;
+        var preferredBillingAddress = _.find(addressList.Addresses, (address: AddressDto) => address.IsPreferredBilling);
+
+        return preferredBillingAddress === undefined ? undefined : preferredBillingAddress.Id;
+    }
+
+    public getSelectedShippingAddressId(cart: any, addressList: any) : string {
+
+        if (this.isShippingAddressFromCartValid(cart, addressList)) {
+            return cart.ShippingAddress.Id;
         }
 
-        public getSelectedShippingAddressId(cart: any, addressList: any) : string {
+        return this.getPreferredShippingAddressId(addressList);
+    }
 
-            if (this.isShippingAddressFromCartValid(cart, addressList)) {
-                return cart.ShippingAddress.Id;
-            }
+    public isShippingAddressFromCartValid(cart: any, addressList: any) : boolean {
 
-            return this.getPreferredShippingAddressId(addressList);
+        if (cart.ShippingAddress === undefined) {
+            return false;
         }
 
-        public isShippingAddressFromCartValid(cart: any, addressList: any) : boolean {
+        return _.any(addressList.Addresses, (address: AddressDto) => address.Id === cart.ShippingAddress.Id);
+    }
 
-            if (cart.ShippingAddress === undefined) {
-                return false;
-            }
+    public getPreferredShippingAddressId(addressList: any) : string {
 
-            return _.any(addressList.Addresses, (address: AddressDto) => address.Id === cart.ShippingAddress.Id);
-        }
+        var preferredShippingAddress = _.find(addressList.Addresses, (address: AddressDto) => address.IsPreferredShipping);
 
-        public getPreferredShippingAddressId(addressList: any) : string {
-
-            var preferredShippingAddress = _.find(addressList.Addresses, (address: AddressDto) => address.IsPreferredShipping);
-
-            return preferredShippingAddress === undefined ? undefined : preferredShippingAddress.Id;
-        }
+        return preferredShippingAddress === undefined ? undefined : preferredShippingAddress.Id;
     }
 }

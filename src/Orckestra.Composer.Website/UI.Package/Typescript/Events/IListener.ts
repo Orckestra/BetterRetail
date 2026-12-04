@@ -1,11 +1,11 @@
-namespace Orckestra.Composer {
+import type { IEventInformation } from './IEventInformation';
+
+/**
+ * A listener that can subscribe to an event.
+*/
+export interface IListener {
     /**
-     * A listener that can subscribe to an event.
+     * Signature for a listener that is subscribed to an event.
     */
-    export interface IListener {
-        /**
-         * Signature for a listener that is subscribed to an event.
-        */
-        (eventInformation: IEventInformation): void;
-    }
+    (eventInformation: IEventInformation): void;
 }

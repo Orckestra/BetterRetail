@@ -1,9 +1,7 @@
-namespace Orckestra.Composer {
-    export interface IFacet {
-        isArray: boolean;
-        facetFieldName: string;
-        facetValue: string;
-        facetType: string;
-        facetLandingPageUrl: string;
-    }
+export interface IFacet {
+    isArray: boolean;
+    facetFieldName: string;
+    facetValue: string;
+    facetType: string;
+    facetLandingPageUrl: string;
 }

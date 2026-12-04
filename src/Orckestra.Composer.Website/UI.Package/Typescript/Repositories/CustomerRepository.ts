@@ -1,90 +1,85 @@
-///<reference path='../../Typings/tsd.d.ts' />
-///<reference path='../Mvc/ComposerClient.ts' />
-///<reference path='./ICustomerRepository.ts' />
+import type { ICustomerRepository } from './ICustomerRepository';
+import { ComposerClient } from '../Mvc/ComposerClient';
 
-namespace Orckestra.Composer {
-    'use strict';
+export class CustomerRepository  implements ICustomerRepository {
 
-    export class CustomerRepository  implements ICustomerRepository {
+    /**
+    * Attempt to register using Composer API.
+    * @param
+    */
+    public updateAccount(formData: any, returnUrl: string): Promise<any> {
 
-        /**
-        * Attempt to register using Composer API.
-        * @param
-        */
-        public updateAccount(formData: any, returnUrl: string): Promise<any> {
+        var data = _.extend({ ReturnUrl: returnUrl }, formData);
+        return ComposerClient.post('/api/customer/update', data);
+    }
 
-            var data = _.extend({ ReturnUrl: returnUrl }, formData);
-            return ComposerClient.post('/api/customer/update', data);
-        }
+     /**
+     * Get the customer addresses.
+     */
+    public getAddresses(): Promise<any> {
 
-         /**
-         * Get the customer addresses.
-         */
-        public getAddresses(): Promise<any> {
+          return ComposerClient.get('/api/customer/addresses');
+    }
 
-              return ComposerClient.get('/api/customer/addresses');
-        }
+    /**
+     * Get the customer addresses for a recurring cart page.
+     */
+    public getRecurringCartAddresses(cartName: string): Promise<any> {
 
-        /**
-         * Get the customer addresses for a recurring cart page.
-         */
-        public getRecurringCartAddresses(cartName: string): Promise<any> {
+        var data = {
+            CartName: cartName
+        };
+        return ComposerClient.post('/api/customer/recurringcartaddresses', data);
+    }
 
-            var data = {
-                CartName: cartName
-            };
-            return ComposerClient.post('/api/customer/recurringcartaddresses', data);
-        }
+    /**
+     * Get the customer addresses for a recurring cart page.
+     */
+    public getRecurringTemplateAddresses(id: string): Promise<any> {
 
-        /**
-         * Get the customer addresses for a recurring cart page.
-         */
-        public getRecurringTemplateAddresses(id: string): Promise<any> {
+        var data = {
+            id: id
+        };
+        return ComposerClient.post('/api/customer/recurringorderstemplatesaddresses', data);
+    }
 
-            var data = {
-                id: id
-            };
-            return ComposerClient.post('/api/customer/recurringorderstemplatesaddresses', data);
-        }
+    /**
+    * Create a new customer address
+    * @param
+    */
+    public createAddress(formData: any, returnUrl: string): Promise<any> {
 
-        /**
-        * Create a new customer address
-        * @param
-        */
-        public createAddress(formData: any, returnUrl: string): Promise<any> {
+        var data = _.extend({ ReturnUrl: returnUrl }, formData);
+        return ComposerClient.post('/api/customer/addresses', data);
+    }
 
-            var data = _.extend({ ReturnUrl: returnUrl }, formData);
-            return ComposerClient.post('/api/customer/addresses', data);
-        }
+    /**
+    * Update a customer address
+    * @param
+    */
+    public updateAddress(formData: any, addressId: string, returnUrl: string): Promise<any> {
 
-        /**
-        * Update a customer address
-        * @param
-        */
-        public updateAddress(formData: any, addressId: string, returnUrl: string): Promise<any> {
+        var data = _.extend({ ReturnUrl: returnUrl }, formData);
+        return ComposerClient.post('/api/customer/addresses/' + addressId, data);
+    }
 
-            var data = _.extend({ ReturnUrl: returnUrl }, formData);
-            return ComposerClient.post('/api/customer/addresses/' + addressId, data);
-        }
+    /**
+    * Delete a customer address
+    * @param
+    */
+    public deleteAddress(addressId: JQuery, returnUrl: string): Promise<any> {
 
-        /**
-        * Delete a customer address
-        * @param
-        */
-        public deleteAddress(addressId: JQuery, returnUrl: string): Promise<any> {
+        var data = { ReturnUrl: returnUrl };
+        return ComposerClient.remove('/api/customer/addresses/' + addressId, data);
+    }
 
-            var data = { ReturnUrl: returnUrl };
-            return ComposerClient.remove('/api/customer/addresses/' + addressId, data);
-        }
+    /**
+    * Set default address for a customer
+    * @param
+    */
+    public setDefaultAddress(addressId: string, returnUrl: string): Promise<any> {
 
-        /**
-        * Set default address for a customer
-        * @param
-        */
-        public setDefaultAddress(addressId: string, returnUrl: string): Promise<any> {
-
-            var data = { ReturnUrl: returnUrl };
-            return ComposerClient.post('/api/customer/setdefaultaddress/' + addressId, data);
-        }
+        var data = { ReturnUrl: returnUrl };
+        return ComposerClient.post('/api/customer/setdefaultaddress/' + addressId, data);
     }
 }

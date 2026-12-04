@@ -1,13 +1,7 @@
-///<reference path='../../Typings/tsd.d.ts' />
+export interface IRegionService {
 
-namespace Orckestra.Composer {
-    'use strict';
-
-    export interface IRegionService {
-
-        /**
-         * Return a Promise which returns an array of region.
-         */
-        getRegions(): Promise<any>;
-    }
+    /**
+     * Return a Promise which returns an array of region.
+     */
+    getRegions(): Promise<any>;
 }

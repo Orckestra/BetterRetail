@@ -1,7 +1,5 @@
-namespace Orckestra.Composer {
-    export interface IMonerisResponseData {
-        responseCode: string[];
-        dataKey: string;
-        errorMessage: string;
-    }
+export interface IMonerisResponseData {
+    responseCode: string[];
+    dataKey: string;
+    errorMessage: string;
 }

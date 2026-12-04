@@ -1,57 +1,52 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Mvc/Controller.ts' />
-///<reference path='../../Events/EventScheduler.ts' />
-///<reference path='../Common/MyAccountEvents.ts' />
-///<reference path='../../Services/UserMetadataService.ts' />
+import type { IEventInformation } from '../../Events/IEventInformation';
+import { Controller } from '../../Mvc/Controller';
+import { EventScheduler } from '../../Events/EventScheduler';
+import { MyAccountEvents } from '../Common/MyAccountEvents';
+import { UserMetadataService } from '../../Services/UserMetadataService';
 
-namespace Orckestra.Composer {
-    'use strict';
+export class SignInHeaderController extends Controller {
 
-    export class SignInHeaderController extends Orckestra.Composer.Controller {
+    protected userMetadataService: UserMetadataService = UserMetadataService.getInstance();
+    public VueSignInHeader: Vue;
+    public VueSignInSticky: Vue;
 
-        protected userMetadataService: UserMetadataService = UserMetadataService.getInstance();
-        public VueSignInHeader: Vue;
-        public VueSignInSticky: Vue;
+    public initialize() {
 
-        public initialize() {
+        super.initialize();
 
-            super.initialize();
+        this.initializeSignInHeader();
+        this.registerSubscriptions();
+    }
 
-            this.initializeSignInHeader();
-            this.registerSubscriptions();
-        }
+    private initializeSignInHeader() {
+        let self: SignInHeaderController = this;
 
-        private initializeSignInHeader() {
-            let self: SignInHeaderController = this;
-
-            this.userMetadataService.getUserMetadata()
-                .then(vm => {
-                    this.VueSignInHeader = new Vue({
-                        el: '#vueSignInHeader',
-                        data: vm
-                    });
-                    this.VueSignInSticky = new Vue({
-                        el: '#vueSignInSticky',
-                        data: vm
-                    });
+        this.userMetadataService.getUserMetadata()
+            .then(vm => {
+                this.VueSignInHeader = new Vue({
+                    el: '#vueSignInHeader',
+                    data: vm
                 });
-        }
+                this.VueSignInSticky = new Vue({
+                    el: '#vueSignInSticky',
+                    data: vm
+                });
+            });
+    }
 
-        protected registerSubscriptions() {
-            var loggedInScheduler = EventScheduler.instance(MyAccountEvents[MyAccountEvents.LoggedIn]);
-            var loggedOutScheduler = EventScheduler.instance(MyAccountEvents[MyAccountEvents.LoggedOut]);
+    protected registerSubscriptions() {
+        var loggedInScheduler = EventScheduler.instance(MyAccountEvents[MyAccountEvents.LoggedIn]);
+        var loggedOutScheduler = EventScheduler.instance(MyAccountEvents[MyAccountEvents.LoggedOut]);
 
-            loggedOutScheduler.subscribe(e => this.onLoggedOut(e));
-            loggedInScheduler.subscribe(e => this.onLoggedIn(e));
-        }
+        loggedOutScheduler.subscribe(e => this.onLoggedOut(e));
+        loggedInScheduler.subscribe(e => this.onLoggedIn(e));
+    }
 
-        protected onLoggedOut(e: IEventInformation): Promise<any> {
-            return this.userMetadataService.invalidateCache();
-        }
+    protected onLoggedOut(e: IEventInformation): Promise<any> {
+        return this.userMetadataService.invalidateCache();
+    }
 
-        protected onLoggedIn(e: IEventInformation): Promise<any> {
-            return this.userMetadataService.invalidateCache();
-        }
+    protected onLoggedIn(e: IEventInformation): Promise<any> {
+        return this.userMetadataService.invalidateCache();
     }
 }
-

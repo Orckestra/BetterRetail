@@ -1,38 +1,34 @@
-/// <reference path='../../Typings/tsd.d.ts' />
-/// <reference path='../Mvc/ComposerClient.ts' />
-/// <reference path='./IOrderRepository.ts' />
+import type { IGetOrderParameters } from '../Composer.Cart/OrderHistory/Parameters/IGetOrderParameters';
+import type { IOrderRepository } from './IOrderRepository';
+import { ComposerClient } from '../Mvc/ComposerClient';
 
-namespace Orckestra.Composer {
-    'use strict';
+export class OrderRepository implements IOrderRepository {
 
-    export class OrderRepository implements IOrderRepository {
+    public editOrder(OrderNumber: string) {
+        return ComposerClient.post('/api/order/edit-order', { OrderNumber });
+    }
 
-        public editOrder(OrderNumber: string) {
-            return ComposerClient.post('/api/order/edit-order', { OrderNumber });
-        }
+    public saveEditOrder(OrderNumber: string) {
+        return ComposerClient.post('/api/order/save-edited-order', { OrderNumber });
+    }
 
-        public saveEditOrder(OrderNumber: string) {
-            return ComposerClient.post('/api/order/save-edited-order', { OrderNumber });
-        }
+    public cancelEditOrder(OrderNumber: string) {
+        return ComposerClient.post('/api/order/cancel-edit-order', { OrderNumber });
+    }
 
-        public cancelEditOrder(OrderNumber: string) {
-            return ComposerClient.post('/api/order/cancel-edit-order', { OrderNumber });
-        }
+    public getEditedOrder() {
+        return ComposerClient.post('/api/order/get-edited-order', {});
+    }
 
-        public getEditedOrder() {
-            return ComposerClient.post('/api/order/get-edited-order', {});
-        }
+    public getPastOrders(options: IGetOrderParameters = { page: 1 }) {
+        return ComposerClient.post('/api/order/past-orders', options);
+    }
 
-        public getPastOrders(options: IGetOrderParameters = { page: 1 }) {
-            return ComposerClient.post('/api/order/past-orders', options);
-        }
+    public getCurrentOrders(options: IGetOrderParameters = { page: 1 }) {
+        return ComposerClient.post('/api/order/current-orders', options);
+    }
 
-        public getCurrentOrders(options: IGetOrderParameters = { page: 1 }) {
-            return ComposerClient.post('/api/order/current-orders', options);
-        }
-
-        public cancelOrder(OrderNumber: string) {
-            return ComposerClient.post('/api/order/cancel-order',  OrderNumber );
-        }
+    public cancelOrder(OrderNumber: string) {
+        return ComposerClient.post('/api/order/cancel-order',  OrderNumber );
     }
 }

@@ -1,20 +1,17 @@
-///<reference path='./IPaymentMethodViewModel.ts' />
-///<reference path='./IActivePaymentViewModel.ts' />
+import type { BaseCheckoutPaymentProvider } from '../BaseCheckoutPaymentProvider';
+import type { IActivePaymentViewModel } from './IActivePaymentViewModel';
+import type { IPaymentMethodViewModel } from './IPaymentMethodViewModel';
 
-namespace Orckestra.Composer {
-    'use strict';
-
-    export interface IPaymentViewModel {
-        PaymentId: string;
-        PaymentMethods: Array<IPaymentMethodViewModel>;
-        PaymentProviders: Array<BaseCheckoutPaymentProvider>;
-        UponReceptionPaymentMethodViewModels: Array<IPaymentMethodViewModel>;
-        OnlinePaymentMethodViewModels: Array<IPaymentMethodViewModel>;
-        CreditCardPaymentMethod: IPaymentMethodViewModel;
-        SavedCreditCards: Array<IPaymentMethodViewModel>;
-        IsSavedCreditCardSelected: boolean;
-        IsLoading: boolean;
-        IsProviderLoading: boolean;
-        ActivePaymentViewModel: IActivePaymentViewModel;
-    }
+export interface IPaymentViewModel {
+    PaymentId: string;
+    PaymentMethods: Array<IPaymentMethodViewModel>;
+    PaymentProviders: Array<BaseCheckoutPaymentProvider>;
+    UponReceptionPaymentMethodViewModels: Array<IPaymentMethodViewModel>;
+    OnlinePaymentMethodViewModels: Array<IPaymentMethodViewModel>;
+    CreditCardPaymentMethod: IPaymentMethodViewModel;
+    SavedCreditCards: Array<IPaymentMethodViewModel>;
+    IsSavedCreditCardSelected: boolean;
+    IsLoading: boolean;
+    IsProviderLoading: boolean;
+    ActivePaymentViewModel: IActivePaymentViewModel;
 }

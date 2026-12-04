@@ -1,76 +1,71 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Events/EventHub.ts' />
-///<reference path='../CartSummary/CartService.ts' />
-///<reference path='../CartSummary/CartEvents.ts' />
+import type { ICartService } from '../CartSummary/ICartService';
+import type { IEventHub } from '../../Events/IEventHub';
+import { CartEvents } from '../CartSummary/CartEvents';
 
-namespace Orckestra.Composer {
-    'use strict';
+export class CouponService {
 
-    export class CouponService {
+    private cartService: ICartService;
+    private eventHub: IEventHub;
 
-        private cartService: ICartService;
-        private eventHub: IEventHub;
+    constructor(cartService: ICartService, eventHub: IEventHub) {
 
-        constructor(cartService: ICartService, eventHub: IEventHub) {
-
-            if (!cartService) {
-                throw new Error('Error: cartService is required');
-            }
-            if (!eventHub) {
-                throw new Error('Error: eventHub is required');
-            }
-
-            this.cartService = cartService;
-            this.eventHub = eventHub;
+        if (!cartService) {
+            throw new Error('Error: cartService is required');
+        }
+        if (!eventHub) {
+            throw new Error('Error: eventHub is required');
         }
 
-        /**
-        * Adds a coupon using the Composer API.
-        * @param couponCode Code of the Coupon to add through the API.
-        */
-        public addCoupon(couponCode: string): Promise<void> {
+        this.cartService = cartService;
+        this.eventHub = eventHub;
+    }
 
-            var data = {
-                CouponCode: couponCode
-            };
+    /**
+    * Adds a coupon using the Composer API.
+    * @param couponCode Code of the Coupon to add through the API.
+    */
+    public addCoupon(couponCode: string): Promise<void> {
 
-            this.eventHub.publish('couponUpdating', { data: data });
+        var data = {
+            CouponCode: couponCode
+        };
 
-            return this.cartService.addCoupon(couponCode)
-                       .then(() => this.cartService.getCart())
-                       .then(cart => {
+        this.eventHub.publish('couponUpdating', { data: data });
 
-                           this.eventHub.publish(CartEvents.CartUpdated, { data: cart });
-                           this.publishCouponUpdatedEvent(cart, true);
+        return this.cartService.addCoupon(couponCode)
+                   .then(() => this.cartService.getCart())
+                   .then(cart => {
 
-                        }, reason => {
-                          console.error('Error while adding coupon', reason);
-                          this.publishCouponUpdatedEvent(undefined, false);
-                        });
-        }
+                       this.eventHub.publish(CartEvents.CartUpdated, { data: cart });
+                       this.publishCouponUpdatedEvent(cart, true);
 
-        /**
-         * Removes a coupon using the Composer API
-         * @param {String} couponCode Code of the coupon to remove.
-         */
-        public removeCoupon(couponCode: string): Promise<void> {
+                    }, reason => {
+                      console.error('Error while adding coupon', reason);
+                      this.publishCouponUpdatedEvent(undefined, false);
+                    });
+    }
 
-            var data = {
-                CouponCode: couponCode
-            };
+    /**
+     * Removes a coupon using the Composer API
+     * @param {String} couponCode Code of the coupon to remove.
+     */
+    public removeCoupon(couponCode: string): Promise<void> {
 
-            return this.cartService.removeCoupon(couponCode)
-                       .then(() => this.cartService.getCart())
-                       .then(cart => {
+        var data = {
+            CouponCode: couponCode
+        };
 
-                           this.eventHub.publish(CartEvents.CartUpdated, { data: cart });
-                           this.publishCouponUpdatedEvent(cart, true);
+        return this.cartService.removeCoupon(couponCode)
+                   .then(() => this.cartService.getCart())
+                   .then(cart => {
 
-                       }, reason => this.publishCouponUpdatedEvent(undefined, false));
-        }
+                       this.eventHub.publish(CartEvents.CartUpdated, { data: cart });
+                       this.publishCouponUpdatedEvent(cart, true);
 
-        private publishCouponUpdatedEvent(result: any, isSuccess: boolean) {
-            this.eventHub.publish(CartEvents.CouponUpdated, { data: result });
-        }
+                   }, reason => this.publishCouponUpdatedEvent(undefined, false));
+    }
+
+    private publishCouponUpdatedEvent(result: any, isSuccess: boolean) {
+        this.eventHub.publish(CartEvents.CouponUpdated, { data: result });
     }
 }

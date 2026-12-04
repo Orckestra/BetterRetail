@@ -1,7 +1,5 @@
-///<reference path='./IPaymentProfileListItemViewModel.ts' />
+import type { IPaymentProfileListItemViewModel } from './IPaymentProfileListItemViewModel';
 
-namespace Orckestra.Composer {
-    export interface IPaymentProfileListViewModel {
-        PaymentProfiles: Array<IPaymentProfileListItemViewModel>;
-    }
+export interface IPaymentProfileListViewModel {
+    PaymentProfiles: Array<IPaymentProfileListItemViewModel>;
 }

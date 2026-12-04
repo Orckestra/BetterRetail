@@ -1,21 +1,19 @@
-///<reference path='../RelatedProducts/ProductIdentifierDto.ts' />
+import type { ProductIdentifierDto } from '../RelatedProducts/ProductIdentifierDto';
 
-namespace Orckestra.Composer {
-    export interface IProductService {
-        calculatePrice(productId: string, concern: string);
+export interface IProductService {
+    calculatePrice(productId: string, concern: string);
 
-        getSelectedVariantViewModel();
+    getSelectedVariantViewModel();
 
-        getVariant(variantId: string);
+    getVariant(variantId: string);
 
-        updateSelectedKvasWith(selectionsToAdd: any, concern: string);
+    updateSelectedKvasWith(selectionsToAdd: any, concern: string);
 
-        getRelatedProducts(relatedProductIdentifiers: ProductIdentifierDto[]);
+    getRelatedProducts(relatedProductIdentifiers: ProductIdentifierDto[]);
 
-        loadQuickBuyProduct(productId: string, variantId: string, concern: string, source: string);
+    loadQuickBuyProduct(productId: string, variantId: string, concern: string, source: string);
 
-        findInventoryItems(viewModel: any, concern: string);
+    findInventoryItems(viewModel: any, concern: string);
 
-        buildUrlPath(pathArray: string[]): string;
-    }
+    buildUrlPath(pathArray: string[]): string;
 }

@@ -1,9 +1,4 @@
-///<reference path='../../Typings/tsd.d.ts' />
+export interface IScheduledCallback {
 
-namespace Orckestra.Composer {
-
-    export interface IScheduledCallback {
-
-        (data: any): Promise<any>;
-    }
+    (data: any): Promise<any>;
 }

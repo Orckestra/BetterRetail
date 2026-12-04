@@ -1,85 +1,81 @@
-///<reference path='../../../../Typings/tsd.d.ts' />
+import { Deferred } from '../../../Utils/Deferred';
 
-namespace Orckestra.Composer {
-    'use strict';
+export class GeoLocationService {
+    private _browserGeolocation: Geolocation = navigator.geolocation;
+    private _geocoder: google.maps.Geocoder;
+    private _currenctLocation: google.maps.LatLng;
 
-    export class GeoLocationService {
-        private _browserGeolocation: Geolocation = navigator.geolocation;
-        private _geocoder: google.maps.Geocoder;
-        private _currenctLocation: google.maps.LatLng;
+    constructor() {
+        this._geocoder = new google.maps.Geocoder();
+    }
 
-        constructor() {
-            this._geocoder = new google.maps.Geocoder();
-        }
+    public geolocate(): Promise<any> {
+        return this._browserGeolocation ? this.getCurrentLocation() : Promise.reject('browserGeolocation not define');
+    }
 
-        public geolocate(): Promise<any> {
-            return this._browserGeolocation ? this.getCurrentLocation() : Promise.reject('browserGeolocation not define');
-        }
+    private getCurrentLocation(): Promise<google.maps.LatLng> {
+        let deferred = new Deferred<google.maps.LatLng>();
+        this._browserGeolocation.getCurrentPosition((pos) => {
+            this._currenctLocation = new google.maps.LatLng(pos.coords.latitude, pos.coords.longitude);
+            deferred.resolve(this._currenctLocation);
+        }, (error) => {
+            deferred.reject(error);
+        });
+        return deferred.promise;
+    }
 
-        private getCurrentLocation(): Promise<google.maps.LatLng> {
-            let deferred = new Deferred<google.maps.LatLng>();
-            this._browserGeolocation.getCurrentPosition((pos) => {
-                this._currenctLocation = new google.maps.LatLng(pos.coords.latitude, pos.coords.longitude);
-                deferred.resolve(this._currenctLocation);
-            }, (error) => {
-                deferred.reject(error);
-            });
-            return deferred.promise;
-        }
+    public getAddressByLocation(location: google.maps.LatLng): Promise<string> {
+        var deferred = new Deferred<string>();
 
-        public getAddressByLocation(location: google.maps.LatLng): Promise<string> {
-            var deferred = new Deferred<string>();
-
-            this._geocoder.geocode({ location: location },
-                function (results, status) {
-                    if (status === google.maps.GeocoderStatus.OK) {
-                        deferred.resolve(results[0].formatted_address);
-                    } else {
-                        deferred.resolve('');
-                    }
+        this._geocoder.geocode({ location: location },
+            function (results, status) {
+                if (status === google.maps.GeocoderStatus.OK) {
+                    deferred.resolve(results[0].formatted_address);
+                } else {
+                    deferred.resolve('');
                 }
-            );
+            }
+        );
 
-            return deferred.promise;
-        }
+        return deferred.promise;
+    }
 
-        public getLocationByAddress(address: string): Promise<google.maps.LatLng> {
-            var deferred = new Deferred<google.maps.LatLng>();
+    public getLocationByAddress(address: string): Promise<google.maps.LatLng> {
+        var deferred = new Deferred<google.maps.LatLng>();
 
-            this._geocoder.geocode({ address: address },
-                (results, status) => {
-                    if (status === google.maps.GeocoderStatus.OK) {
-                        var location = results[0].geometry.location;
-                        deferred.resolve(location);
-                    } else {
-                        deferred.resolve(null);
-                        console.log('Location not resolved by Google ' + address);
-                    }
+        this._geocoder.geocode({ address: address },
+            (results, status) => {
+                if (status === google.maps.GeocoderStatus.OK) {
+                    var location = results[0].geometry.location;
+                    deferred.resolve(location);
+                } else {
+                    deferred.resolve(null);
+                    console.log('Location not resolved by Google ' + address);
                 }
-            );
+            }
+        );
 
-            return deferred.promise;
-        }
+        return deferred.promise;
+    }
 
-        /// By default render with default value for ViewModel.GoogleDirectionsLink (direction with Empty Start Point),
-        /// and when User Accept his Current Location, just in async task update HREF attributes and attach current location coordinates.
-        /// We do not update the ViewModel before rendering, as we need to wait for User Input
-        public updateDirectionLinksWithLatLngSourceAddress(container: JQuery, sourceLocation: google.maps.LatLng) {
+    /// By default render with default value for ViewModel.GoogleDirectionsLink (direction with Empty Start Point),
+    /// and when User Accept his Current Location, just in async task update HREF attributes and attach current location coordinates.
+    /// We do not update the ViewModel before rendering, as we need to wait for User Input
+    public updateDirectionLinksWithLatLngSourceAddress(container: JQuery, sourceLocation: google.maps.LatLng) {
 
-            if (!sourceLocation) { return; }
+        if (!sourceLocation) { return; }
 
-            var ctaDirs = container.find('.ctaGoogleDir');
+        var ctaDirs = container.find('.ctaGoogleDir');
 
-            ctaDirs.each((ind, ctaDir) => {
-                var href = $(ctaDir).attr('href');
-                if (href.indexOf('saddr') === -1) {
-                    $(ctaDir).attr('href', this.getDirectionLatLngSourceAddress(href, sourceLocation));
-                }
-            });
-        }
+        ctaDirs.each((ind, ctaDir) => {
+            var href = $(ctaDir).attr('href');
+            if (href.indexOf('saddr') === -1) {
+                $(ctaDir).attr('href', this.getDirectionLatLngSourceAddress(href, sourceLocation));
+            }
+        });
+    }
 
-        public getDirectionLatLngSourceAddress(baseUrl: string, sourceLocation: google.maps.LatLng) {
-            return `${baseUrl}&saddr=${sourceLocation.lat()},${sourceLocation.lng()}`;
-        }
+    public getDirectionLatLngSourceAddress(baseUrl: string, sourceLocation: google.maps.LatLng) {
+        return `${baseUrl}&saddr=${sourceLocation.lat()},${sourceLocation.lng()}`;
     }
 }

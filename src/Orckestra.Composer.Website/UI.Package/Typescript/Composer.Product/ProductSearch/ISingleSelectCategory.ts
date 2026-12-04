@@ -1,6 +1,4 @@
-namespace Orckestra.Composer {
-    export interface ISingleSelectCategory {
-        isArray: boolean;
-        categoryUrl: string;
-    }
+export interface ISingleSelectCategory {
+    isArray: boolean;
+    categoryUrl: string;
 }

@@ -1,8 +1,4 @@
-/// <reference path='../../Typings/tsd.d.ts' />
-
-namespace Orckestra.Composer {
-    export interface IError {
-        ErrorCode: string;
-        LocalizedErrorMessage: string;
-    }
+export interface IError {
+    ErrorCode: string;
+    LocalizedErrorMessage: string;
 }

@@ -1,5 +1,3 @@
-namespace Orckestra.Composer {
-    export interface IGetPaymentMethodsOptions {
-        Providers: string[];
-    }
+export interface IGetPaymentMethodsOptions {
+    Providers: string[];
 }

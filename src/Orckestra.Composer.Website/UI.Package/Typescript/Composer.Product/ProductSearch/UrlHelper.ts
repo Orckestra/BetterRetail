@@ -1,16 +1,10 @@
-/// <reference path='../../../Typings/tsd.d.ts' />
+export class UrlHelper {
 
-namespace Orckestra.Composer {
-    'use strict';
-
-    export class UrlHelper {
-
-        public static resolvePageType() {
-           if (window.location.href.indexOf('keywords') !== -1) {
-                return 'search';
-            } else {
-                return 'browse';
-            }
+    public static resolvePageType() {
+       if (window.location.href.indexOf('keywords') !== -1) {
+            return 'search';
+        } else {
+            return 'browse';
         }
     }
 }

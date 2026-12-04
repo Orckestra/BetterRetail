@@ -1,77 +1,72 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Mvc/Controller.ts' />
-///<reference path='../../Mvc/IControllerActionContext.ts' />
-///<reference path='../../JQueryPlugins/ISerializeObjectJqueryPlugin.ts' />
-///<reference path='../Common/MembershipService.ts' />
-///<reference path='../Common/MyAccountEvents.ts' />
-///<reference path='../MyAccount/MyAccountController.ts' />
+import type { IControllerActionContext } from '../../Mvc/IControllerActionContext';
+import type { IEventInformation } from '../../Events/IEventInformation';
+import type { IMembershipService } from '../Common/IMembershipService';
+import { MembershipRepository } from '../../Repositories/MembershipRepository';
+import { MembershipService } from '../Common/MembershipService';
+import { MyAccountController } from '../MyAccount/MyAccountController';
+import { MyAccountEvents } from '../Common/MyAccountEvents';
 
-namespace Orckestra.Composer {
+export class NewPasswordController extends MyAccountController {
 
-    export class NewPasswordController extends Orckestra.Composer.MyAccountController {
+    protected membershipService: IMembershipService = new MembershipService(new MembershipRepository());
+    protected busyHandler;
 
-        protected membershipService: IMembershipService = new MembershipService(new MembershipRepository());
-        protected busyHandler;
+    public initialize() {
 
-        public initialize() {
+        super.initialize();
+        this.registerSubscriptions();
+    }
 
-            super.initialize();
-            this.registerSubscriptions();
+    protected registerSubscriptions() {
+
+       this.registerFormsForValidation(this.context.container.find('form'));
+       this.eventHub.subscribe(MyAccountEvents[MyAccountEvents.PasswordChanged], e => this.onPasswordChanged(e));
+    }
+
+    private onPasswordChanged(e: IEventInformation): void {
+
+        var result = e.data;
+
+        if (result.ReturnUrl) {
+            window.location.replace(decodeURIComponent(result.ReturnUrl));
+        } else {
+            this.render('NewPassword', result);
+        }
+    }
+
+    /**
+     * Event triggered when submitting the new password form.
+     * @param {IControllerActionContext} actionContext - Event context.
+     */
+    public newPassword(actionContext: IControllerActionContext): void {
+
+        actionContext.event.preventDefault();
+        if(this.busyHandler && this.busyHandler.isLoading())  return;
+        this.busyHandler = this.asyncBusy({elementContext: actionContext.elementContext});
+
+        var formData: any = this.getFormData(actionContext);
+        var returnUrlQueryString: string = 'ReturnUrl=';
+        var ticketQueryString: string = 'ticket=';
+        var returnUrl: string = '';
+        var ticket: string = '';
+
+        if (window.location.href.indexOf(returnUrlQueryString) > -1) {
+            returnUrl = window.location.href.substring(window.location.href.indexOf(returnUrlQueryString)
+                + returnUrlQueryString.length);
         }
 
-        protected registerSubscriptions() {
-
-           this.registerFormsForValidation(this.context.container.find('form'));
-           this.eventHub.subscribe(MyAccountEvents[MyAccountEvents.PasswordChanged], e => this.onPasswordChanged(e));
+        if (window.location.href.indexOf(ticketQueryString) > -1) {
+            ticket = window.location.href.substring(window.location.href.indexOf(ticketQueryString)
+                + ticketQueryString.length);
         }
 
-        private onPasswordChanged(e: IEventInformation): void {
+        this.membershipService.resetPassword(formData, ticket, returnUrl)
+            .then(result => this.onResetPasswordFulfilled(result), reason => this.renderFormErrorMessages(reason))
+            .finally(() => this.busyHandler.done());
+    }
 
-            var result = e.data;
+    private onResetPasswordFulfilled(result: any): void {
 
-            if (result.ReturnUrl) {
-                window.location.replace(decodeURIComponent(result.ReturnUrl));
-            } else {
-                this.render('NewPassword', result);
-            }
-        }
-
-        /**
-         * Event triggered when submitting the new password form.
-         * @param {IControllerActionContext} actionContext - Event context.
-         */
-        public newPassword(actionContext: IControllerActionContext): void {
-
-            actionContext.event.preventDefault();
-            if(this.busyHandler && this.busyHandler.isLoading())  return;
-            this.busyHandler = this.asyncBusy({elementContext: actionContext.elementContext});
-
-            var formData: any = this.getFormData(actionContext);
-            var returnUrlQueryString: string = 'ReturnUrl=';
-            var ticketQueryString: string = 'ticket=';
-            var returnUrl: string = '';
-            var ticket: string = '';
-
-            if (window.location.href.indexOf(returnUrlQueryString) > -1) {
-                returnUrl = window.location.href.substring(window.location.href.indexOf(returnUrlQueryString)
-                    + returnUrlQueryString.length);
-            }
-
-            if (window.location.href.indexOf(ticketQueryString) > -1) {
-                ticket = window.location.href.substring(window.location.href.indexOf(ticketQueryString)
-                    + ticketQueryString.length);
-            }
-
-
-
-            this.membershipService.resetPassword(formData, ticket, returnUrl)
-                .then(result => this.onResetPasswordFulfilled(result), reason => this.renderFormErrorMessages(reason))
-                .finally(() => this.busyHandler.done());
-        }
-
-        private onResetPasswordFulfilled(result: any): void {
-
-            this.eventHub.publish(MyAccountEvents[MyAccountEvents.PasswordChanged], { data: result });
-        }
+        this.eventHub.publish(MyAccountEvents[MyAccountEvents.PasswordChanged], { data: result });
     }
 }

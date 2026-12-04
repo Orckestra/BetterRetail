@@ -1,11 +1,9 @@
-namespace Orckestra.Composer {
-    export interface IPaymentProfileListItemViewModel {
-        ScopeId: string;
+export interface IPaymentProfileListItemViewModel {
+    ScopeId: string;
 
-        ProviderName: string;
+    ProviderName: string;
 
-        PaymentProfileId: string;
+    PaymentProfileId: string;
 
-        ExternalIds: string;
-    }
+    ExternalIds: string;
 }

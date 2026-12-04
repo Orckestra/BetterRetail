@@ -1,13 +1,10 @@
-/// <reference path='../../Typings/tsd.d.ts' />
+import type { ICache } from './ICache';
 
-namespace Orckestra.Composer {
+export interface ICacheProvider {
 
-    export interface ICacheProvider {
+    defaultCache: ICache;
+    sessionCache: ICache;
 
-        defaultCache: ICache;
-        sessionCache: ICache;
-
-        localStorage: Storage;
-        sessionStorage: Storage;
-    }
+    localStorage: Storage;
+    sessionStorage: Storage;
 }

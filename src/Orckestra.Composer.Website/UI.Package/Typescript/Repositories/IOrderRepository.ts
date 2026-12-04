@@ -1,23 +1,18 @@
-/// <reference path='../../Typings/tsd.d.ts' />
-/// <reference path='../Mvc/ComposerClient.ts' />
+import type { IGetOrderParameters } from '../Composer.Cart/OrderHistory/Parameters/IGetOrderParameters';
 
-namespace Orckestra.Composer {
-    'use strict';
+export  interface IOrderRepository {
 
-    export  interface IOrderRepository {
+    editOrder(OrderNumber: string): Promise<any>;
 
-        editOrder(OrderNumber: string): Promise<any>;
+    saveEditOrder(OrderNumber: string):  Promise<any>;
 
-        saveEditOrder(OrderNumber: string):  Promise<any>;
+    cancelEditOrder(OrderNumber: string):  Promise<any>;
 
-        cancelEditOrder(OrderNumber: string):  Promise<any>;
+    getEditedOrder():  Promise<any>;
 
-        getEditedOrder():  Promise<any>;
+    getPastOrders(options: IGetOrderParameters): Promise<any>;
 
-        getPastOrders(options: IGetOrderParameters): Promise<any>;
+    getCurrentOrders(options: IGetOrderParameters):  Promise<any>;
 
-        getCurrentOrders(options: IGetOrderParameters):  Promise<any>;
-        
-        cancelOrder(OrderNumber: string):  Promise<any>;
-    }
+    cancelOrder(OrderNumber: string):  Promise<any>;
 }

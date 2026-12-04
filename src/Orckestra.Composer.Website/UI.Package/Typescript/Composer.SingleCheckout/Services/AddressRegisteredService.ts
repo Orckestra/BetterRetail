@@ -1,84 +1,80 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Composer.MyAccount/Common/CustomerService.ts' />
-///<reference path='../../Dto/AddressDto.ts' />
+import type { AddressDto } from '../../Dto/AddressDto';
+import type { ICustomerService } from '../../Composer.MyAccount/Common/ICustomerService';
 
-namespace Orckestra.Composer {
-    'use strict';
-    export class AddressRegisteredService {
+export class AddressRegisteredService {
 
-        protected customerService: ICustomerService;
+    protected customerService: ICustomerService;
 
-        public constructor(customerService: ICustomerService) {
-            this.customerService = customerService;
+    public constructor(customerService: ICustomerService) {
+        this.customerService = customerService;
+    }
+
+      /**
+     * Get the customer addresses. The selected shipping address is taken from the cart by default.
+     * If no address has been set in the cart, the selected shipping address corresponds to the preferred address.
+     */
+    public getShippingAddresses(cart: any): Promise<any> {
+
+        if (!cart) {
+            throw new Error('The cart is required');
         }
 
-          /**
-         * Get the customer addresses. The selected shipping address is taken from the cart by default.
-         * If no address has been set in the cart, the selected shipping address corresponds to the preferred address.
-         */
-        public getShippingAddresses(cart: any): Promise<any> {
+        return this.customerService.getAddresses()
+            .then(addresses => {
+                addresses.AddressesLoaded = true;
+                addresses.SelectedShippingAddressId = this.getSelectedShippingAddressId(cart, addresses);
+                addresses.SelectedBillingAddressId = this.getSelectedBillingAddressId(cart, addresses);
+                return addresses;
+            });
+    }
 
-            if (!cart) {
-                throw new Error('The cart is required');
-            }
+    public getSelectedShippingAddressId(cart: any, addressList: any) : string {
 
-            return this.customerService.getAddresses()
-                .then(addresses => {
-                    addresses.AddressesLoaded = true;
-                    addresses.SelectedShippingAddressId = this.getSelectedShippingAddressId(cart, addresses);
-                    addresses.SelectedBillingAddressId = this.getSelectedBillingAddressId(cart, addresses);
-                    return addresses;
-                });
+        if (this.isShippingAddressFromCartValid(cart, addressList)) {
+            return cart.ShippingAddress.AddressBookId;
         }
 
-        public getSelectedShippingAddressId(cart: any, addressList: any) : string {
+        return this.getPreferredShippingAddressId(addressList);
+    }
 
-            if (this.isShippingAddressFromCartValid(cart, addressList)) {
-                return cart.ShippingAddress.AddressBookId;
-            }
+    public getSelectedBillingAddressId(cart: any, addressList: any) : string {
 
-            return this.getPreferredShippingAddressId(addressList);
+        if (this.isBillingAddressFromCartValid(cart, addressList)) {
+            return cart.Payment.BillingAddress.AddressBookId;
         }
 
-        public getSelectedBillingAddressId(cart: any, addressList: any) : string {
+        return this.getPreferredBilliingAddressId(addressList);
+    }
 
-            if (this.isBillingAddressFromCartValid(cart, addressList)) {
-                return cart.Payment.BillingAddress.AddressBookId;
-            }
+    private isShippingAddressFromCartValid(cart: any, addressList: any) : boolean {
 
-            return this.getPreferredBilliingAddressId(addressList);
+        if (cart.ShippingAddress === undefined) {
+            return false;
         }
 
-        private isShippingAddressFromCartValid(cart: any, addressList: any) : boolean {
+        return _.some(addressList.Addresses, (address: AddressDto) => address.Id === cart.ShippingAddress.AddressBookId);
+    }
 
-            if (cart.ShippingAddress === undefined) {
-                return false;
-            }
+    private isBillingAddressFromCartValid(cart: any, addressList: any) : boolean {
 
-            return _.some(addressList.Addresses, (address: AddressDto) => address.Id === cart.ShippingAddress.AddressBookId);
+        if (cart.Payment.BillingAddress === undefined) {
+            return false;
         }
 
-        private isBillingAddressFromCartValid(cart: any, addressList: any) : boolean {
+        return _.some(addressList.Addresses, (address: AddressDto) => address.Id === cart.Payment.BillingAddress.AddressBookId);
+    }
 
-            if (cart.Payment.BillingAddress === undefined) {
-                return false;
-            }
+    private getPreferredShippingAddressId(addressList: any) : string {
 
-            return _.some(addressList.Addresses, (address: AddressDto) => address.Id === cart.Payment.BillingAddress.AddressBookId);
-        }
+        var preferredShippingAddress = _.find(addressList.Addresses, (address: AddressDto) => address.IsPreferredShipping);
 
-        private getPreferredShippingAddressId(addressList: any) : string {
+        return preferredShippingAddress ? preferredShippingAddress.Id: undefined;
+    }
 
-            var preferredShippingAddress = _.find(addressList.Addresses, (address: AddressDto) => address.IsPreferredShipping);
+    private getPreferredBilliingAddressId(addressList: any): string {
 
-            return preferredShippingAddress ? preferredShippingAddress.Id: undefined;
-        }
+        var preferredAddress = _.find(addressList.Addresses, (address: AddressDto) => address.IsPreferredBilling);
 
-        private getPreferredBilliingAddressId(addressList: any): string {
-
-            var preferredAddress = _.find(addressList.Addresses, (address: AddressDto) => address.IsPreferredBilling);
-
-            return preferredAddress ? preferredAddress.Id : undefined;
-        }
+        return preferredAddress ? preferredAddress.Id : undefined;
     }
 }

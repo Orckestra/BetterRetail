@@ -1,61 +1,58 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Mvc/Controller.ts' />
-///<reference path='../../Mvc/IControllerActionContext.ts' />
-///<reference path='../Common/MembershipService.ts' />
-///<reference path='../Common/MyAccountEvents.ts' />
-///<reference path='../Common/MyAccountStatus.ts' />
-///<reference path='../MyAccount/MyAccountController.ts' />
+import type { IControllerActionContext } from '../../Mvc/IControllerActionContext';
+import type { IEventInformation } from '../../Events/IEventInformation';
+import type { IMembershipService } from '../Common/IMembershipService';
+import { MembershipRepository } from '../../Repositories/MembershipRepository';
+import { MembershipService } from '../Common/MembershipService';
+import { MyAccountController } from '../MyAccount/MyAccountController';
+import { MyAccountEvents } from '../Common/MyAccountEvents';
 
-namespace Orckestra.Composer {
+export class ForgotPasswordController extends MyAccountController {
 
-    export class ForgotPasswordController extends Orckestra.Composer.MyAccountController {
+    protected membershipService: IMembershipService = new MembershipService(new MembershipRepository());
+    protected busyHandler;
 
-        protected membershipService: IMembershipService = new MembershipService(new MembershipRepository());
-        protected busyHandler;
+    public initialize() {
 
-        public initialize() {
+        super.initialize();
+        this.registerSubscriptions();
+    }
 
-            super.initialize();
-            this.registerSubscriptions();
+    protected registerSubscriptions() {
+
+       this.registerFormsForValidation(this.context.container.find('form'));
+       this.eventHub.subscribe(MyAccountEvents[MyAccountEvents.ForgotPasswordInstructionSent], e => this.onForgotPasswordInstructionSent(e));
+    }
+
+    private onForgotPasswordInstructionSent(e: IEventInformation) {
+
+        var result = e.data;
+
+        if (result.ReturnUrl) {
+            window.location.replace(decodeURIComponent(result.ReturnUrl));
+        } else {
+            this.render('ForgotPassword', result);
         }
+    }
 
-        protected registerSubscriptions() {
+    /**
+     * Event triggered when submitting the forgot password form.
+     * @param {IControllerActionContext} actionContext - Event context.
+     */
+    public forgotPassword(actionContext: IControllerActionContext): void {
 
-           this.registerFormsForValidation(this.context.container.find('form'));
-           this.eventHub.subscribe(MyAccountEvents[MyAccountEvents.ForgotPasswordInstructionSent], e => this.onForgotPasswordInstructionSent(e));
-        }
+        actionContext.event.preventDefault();
+        if(this.busyHandler && this.busyHandler.isLoading())  return;
+        this.busyHandler = this.asyncBusy({elementContext: actionContext.elementContext});
 
-        private onForgotPasswordInstructionSent(e: IEventInformation) {
+        var formData: any = this.getFormData(actionContext);
 
-            var result = e.data;
+        this.membershipService.forgotPassword(formData)
+            .then(result => this.onForgotPasswordFulfilled(result), reason => this.renderFormErrorMessages(reason))
+            .finally(() => this.busyHandler.done());
+    }
 
-            if (result.ReturnUrl) {
-                window.location.replace(decodeURIComponent(result.ReturnUrl));
-            } else {
-                this.render('ForgotPassword', result);
-            }
-        }
+    private onForgotPasswordFulfilled(result: any): void {
 
-        /**
-         * Event triggered when submitting the forgot password form.
-         * @param {IControllerActionContext} actionContext - Event context.
-         */
-        public forgotPassword(actionContext: IControllerActionContext): void {
-
-            actionContext.event.preventDefault();
-            if(this.busyHandler && this.busyHandler.isLoading())  return;
-            this.busyHandler = this.asyncBusy({elementContext: actionContext.elementContext});
-
-            var formData: any = this.getFormData(actionContext);
- 
-            this.membershipService.forgotPassword(formData)
-                .then(result => this.onForgotPasswordFulfilled(result), reason => this.renderFormErrorMessages(reason))
-                .finally(() => this.busyHandler.done());
-        }
-
-        private onForgotPasswordFulfilled(result: any): void {
-
-            this.eventHub.publish(MyAccountEvents[MyAccountEvents.ForgotPasswordInstructionSent], { data: result });
-        }
+        this.eventHub.publish(MyAccountEvents[MyAccountEvents.ForgotPasswordInstructionSent], { data: result });
     }
 }

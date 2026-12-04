@@ -1,12 +1,8 @@
-///<reference path='./IControllerActionContext.ts' />
+import type { IControllerActionContext } from './IControllerActionContext';
 
-namespace Orckestra.Composer {
-    'use strict';
-
-    /**
-    * Signature for executing a function that requires a controller action context.
-    */
-    export interface IControllerActionSignature {
-        (options: Composer.IControllerActionContext): void;
-    }
+/**
+* Signature for executing a function that requires a controller action context.
+*/
+export interface IControllerActionSignature {
+    (options: IControllerActionContext): void;
 }

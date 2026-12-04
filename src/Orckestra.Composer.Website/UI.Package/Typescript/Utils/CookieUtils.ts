@@ -1,39 +1,32 @@
-/// <reference path='../../Typings/tsd.d.ts' />
+export class CookieUtils {
 
-namespace Orckestra.Composer {
+    public static setCookie(name: string, val: string) {
+        const date = new Date();
+        const value = val;
 
-    'use strict';
+        // Set it expire in 7 days
+        date.setTime(date.getTime() + (7 * 24 * 60 * 60 * 1000));
 
-    export class CookieUtils {
+        // Set it
+        document.cookie = name + "=" + value + "; expires=" + date.toUTCString() + "; path=/";
+    }
 
-        public static setCookie(name: string, val: string) {
-            const date = new Date();
-            const value = val;
+    public static getCookie(name: string) {
+        const value = "; " + document.cookie;
+        const parts = value.split("; " + name + "=");
 
-            // Set it expire in 7 days
-            date.setTime(date.getTime() + (7 * 24 * 60 * 60 * 1000));
-
-            // Set it
-            document.cookie = name + "=" + value + "; expires=" + date.toUTCString() + "; path=/";
+        if (parts.length == 2) {
+            return parts.pop().split(";").shift();
         }
+    }
 
-        public static getCookie(name: string) {
-            const value = "; " + document.cookie;
-            const parts = value.split("; " + name + "=");
+    public static deleteCookie(name: string) {
+        const date = new Date();
 
-            if (parts.length == 2) {
-                return parts.pop().split(";").shift();
-            }
-        }
+        // Set it expire in -1 days
+        date.setTime(date.getTime() + (-1 * 24 * 60 * 60 * 1000));
 
-        public static deleteCookie(name: string) {
-            const date = new Date();
-
-            // Set it expire in -1 days
-            date.setTime(date.getTime() + (-1 * 24 * 60 * 60 * 1000));
-
-            // Set it
-            document.cookie = name + "=; expires=" + date.toUTCString() + "; path=/";
-        }
+        // Set it
+        document.cookie = name + "=; expires=" + date.toUTCString() + "; path=/";
     }
 }

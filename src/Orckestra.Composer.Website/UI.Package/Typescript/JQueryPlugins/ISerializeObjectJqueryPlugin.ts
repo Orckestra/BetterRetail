@@ -1,7 +1,3 @@
-///<reference path='../../Typings/tsd.d.ts' />
-
-namespace Orckestra.Composer {
-    export interface ISerializeObjectJqueryPlugin extends JQuery {
-        serializeObject(): any;
-    }
+export interface ISerializeObjectJqueryPlugin extends JQuery {
+    serializeObject(): any;
 }

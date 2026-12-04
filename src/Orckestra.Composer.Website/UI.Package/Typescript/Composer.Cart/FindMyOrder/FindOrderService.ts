@@ -1,33 +1,30 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Events/IEventHub.ts' />
-///<reference path='../../Mvc/ComposerClient.ts' />
-///<reference path='./IFindOrderService.ts' />
-///<reference path='./IGetOrderDetailsUrlRequest.ts' />
-///<reference path='./IGuestOrderDetailsViewModel.ts' />
+import type { IEventHub } from '../../Events/IEventHub';
+import type { IFindOrderService } from './IFindOrderService';
+import type { IGetOrderDetailsUrlRequest } from './IGetOrderDetailsUrlRequest';
+import type { IGuestOrderDetailsViewModel } from './IGuestOrderDetailsViewModel';
+import { ComposerClient } from '../../Mvc/ComposerClient';
 
-namespace Orckestra.Composer {
-    export class FindOrderService implements IFindOrderService {
-        private eventHub: IEventHub;
+export class FindOrderService implements IFindOrderService {
+    private eventHub: IEventHub;
 
-        public constructor(eventHub: IEventHub) {
-            this.eventHub = eventHub;
-        }
+    public constructor(eventHub: IEventHub) {
+        this.eventHub = eventHub;
+    }
 
-        public getOrderDetailsUrl(req: IGetOrderDetailsUrlRequest): Promise<IGuestOrderDetailsViewModel> {
-            var promise = ComposerClient.post('/api/order/url', req)
-                .then((vm: IGuestOrderDetailsViewModel) => {
-                    this.eventHub.publish('orderDetailsUrlUpdated', {
-                        data: vm
-                    });
-
-                    return vm;
+    public getOrderDetailsUrl(req: IGetOrderDetailsUrlRequest): Promise<IGuestOrderDetailsViewModel> {
+        var promise = ComposerClient.post('/api/order/url', req)
+            .then((vm: IGuestOrderDetailsViewModel) => {
+                this.eventHub.publish('orderDetailsUrlUpdated', {
+                    data: vm
                 });
 
-            return promise;
-        }
+                return vm;
+            });
 
-        public addOrderToCurrentUser(orderNumber: string): Promise<any> {
-            return ComposerClient.post(`/api/order/attach-customer/${orderNumber}`, {});
-        }
+        return promise;
+    }
+
+    public addOrderToCurrentUser(orderNumber: string): Promise<any> {
+        return ComposerClient.post(`/api/order/attach-customer/${orderNumber}`, {});
     }
 }

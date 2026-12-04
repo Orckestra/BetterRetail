@@ -1,15 +1,12 @@
-///<reference path='../../Typings/tsd.d.ts' />
-///<reference path='./IControllerContext.ts' />
-///<reference path='../Events/IEventHub.ts' />
-///<reference path='../IComposerContext.ts' />
-///<reference path='../IComposerConfiguration.ts' />
+import type { IComposerConfiguration } from '../IComposerConfiguration';
+import type { IComposerContext } from '../IComposerContext';
+import type { IControllerContext } from './IControllerContext';
+import type { IEventHub } from '../Events/IEventHub';
 
-namespace Orckestra.Composer {
-    export interface ICreateControllerOptions {
-        controllerName: string;
-        context: Orckestra.Composer.IControllerContext;
-        eventHub: Orckestra.Composer.IEventHub;
-        composerContext: IComposerContext;
-        composerConfiguration: IComposerConfiguration;
-    }
+export interface ICreateControllerOptions {
+    controllerName: string;
+    context: IControllerContext;
+    eventHub: IEventHub;
+    composerContext: IComposerContext;
+    composerConfiguration: IComposerConfiguration;
 }

@@ -1,11 +1,8 @@
-///<reference path='../Typings/tsd.d.ts' />
-///<reference path='./IComposerContext.ts' />
+import type { IComposerContext } from './IComposerContext';
 
-namespace Orckestra.Composer {
-    export class ComposerContext implements IComposerContext {
+export class ComposerContext implements IComposerContext {
 
-        public language: string = (() => {
-            return document.getElementsByTagName('html')[0].getAttribute('lang');
-        })();
-    }
+    public language: string = (() => {
+        return document.getElementsByTagName('html')[0].getAttribute('lang');
+    })();
 }

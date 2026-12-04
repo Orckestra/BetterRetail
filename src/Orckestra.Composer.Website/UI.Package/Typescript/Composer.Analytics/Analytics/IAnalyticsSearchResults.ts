@@ -1,8 +1,5 @@
-namespace Orckestra.Composer {
-    'use strict';
-    export interface IAnalyticsSearchResults {
-        ProductSearchResults?: any;
-        keywordEntered?: string;
-        keywordCorrected?: string;
-    }
+export interface IAnalyticsSearchResults {
+    ProductSearchResults?: any;
+    keywordEntered?: string;
+    keywordCorrected?: string;
 }

@@ -1,201 +1,202 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Cache/CacheProvider.ts' />
-///<reference path='../../Cache/CacheError.ts' />
-///<reference path='../../Repositories/CartRepository.ts' />
-///<reference path='../../Events/EventHub.ts' />
-///<reference path='../../Utils/Utils.ts' />
-///<reference path='./ICartService.ts' />
-///<reference path='./CartEvents.ts' />
-///<reference path='../../Composer.Product/Product/ProductHelpers.ts' />
+import type { ICachePolicy } from '../../Cache/ICachePolicy';
+import type { ICacheProvider } from '../../Cache/ICacheProvider';
+import type { ICartRepository, ICompleteCheckoutResult, IUpdateCartResult } from '../../Repositories/ICartRepository';
+import type { ICartService } from './ICartService';
+import type { IEventHub } from '../../Events/IEventHub';
+import { CacheError } from '../../Cache/CacheError';
+import { CacheProvider } from '../../Cache/CacheProvider';
+import { CartEvents } from './CartEvents';
+import { CartRepository } from '../../Repositories/CartRepository';
+import { ErrorHandler } from '../../ErrorHandling/ErrorHandler';
+import { EventHub } from '../../Events/EventHub';
+import { ProductEvents } from '../../Composer.Product/ProductEvents';
+import { ProductsHelper } from '../../Composer.Product/Product/ProductHelpers';
+import { Utils } from '../../Utils/Utils';
 
-namespace Orckestra.Composer {
-    'use strict';
+export class CartService implements ICartService {
 
-    export class CartService implements ICartService {
+    protected static GettingFreshCart: Promise<any>;
+    private static instance: ICartService;
+    public VueCart: Vue;
+    public VueCartMixins: any = [];
+    protected cacheKey: string;
+    protected cachePolicy: ICachePolicy = { slidingExpiration: 300 }; // 5min
+    protected cacheProvider: ICacheProvider;
+    protected cartRepository: ICartRepository;
+    protected eventHub: IEventHub;
 
-        protected static GettingFreshCart: Promise<any>;
-        private static instance: ICartService;
-        public VueCart: Vue;
-        public VueCartMixins: any = [];
-        protected cacheKey: string;
-        protected cachePolicy: ICachePolicy = { slidingExpiration: 300 }; // 5min
-        protected cacheProvider: ICacheProvider;
-        protected cartRepository: ICartRepository;
-        protected eventHub: IEventHub;
+    constructor() {
 
-        constructor() {
+        this.cacheKey = `CartViewModel|${Utils.getWebsiteId()}`;
+        this.cacheProvider = CacheProvider.instance();
+        this.cartRepository = new CartRepository();
+        this.eventHub = EventHub.instance();
 
-            this.cacheKey = `CartViewModel|${Utils.getWebsiteId()}`;
-            this.cacheProvider = CacheProvider.instance();
-            this.cartRepository = new CartRepository();
-            this.eventHub = EventHub.instance();
+        CartService.instance = this;
+    }
 
-            CartService.instance = this;
+    public static getInstance(): ICartService {
+
+        if (!CartService.instance) {
+            CartService.instance = new CartService();
         }
 
-        public static getInstance(): ICartService {
+        return CartService.instance;
+    }
 
-            if (!CartService.instance) {
-                CartService.instance = new CartService();
-            }
+    public getCart(): Promise<any> {
 
-            return CartService.instance;
-        }
+        return this.getCacheCart()
+            .catch(reason => {
 
-        public getCart(): Promise<any> {
+                if (this.canHandle(reason)) {
+                    return this.getFreshCart();
+                }
 
-            return this.getCacheCart()
-                .catch(reason => {
+                console.error('An error occured while getting the cart from cache.', reason);
+                throw reason;
+            });
+    }
 
-                    if (this.canHandle(reason)) {
-                        return this.getFreshCart();
-                    }
+    protected canHandle(reason: any): boolean {
 
-                    console.error('An error occured while getting the cart from cache.', reason);
-                    throw reason;
-                });
-        }
+        return reason === CacheError.Expired || reason === CacheError.NotFound;
+    }
 
-        protected canHandle(reason: any): boolean {
+    public getFreshCart(force: boolean = false): Promise<any> {
 
-            return reason === CacheError.Expired || reason === CacheError.NotFound;
-        }
-
-        public getFreshCart(force: boolean = false): Promise<any> {
-
-            if (!CartService.GettingFreshCart || force) {
-                CartService.GettingFreshCart = this.cartRepository.getCart()
-                    .then(cart => this.setCartToCache(cart));
-            }
-
-            // to avoid getting a fresh cart multiple times within a page session
-            return CartService.GettingFreshCart
-                .catch((reason) => {
-                    console.error('An error occured while getting a fresh cart.', reason);
-                    throw reason;
-                });
-        }
-        public addLineItem(product, price, variantId?: string, quantity: number = 1, pageName = "Search Results", recurringOrderFrequencyName = undefined) {
-            
-            const {
-                ProductId,
-                RecurringOrderProgramName
-            } = product;
-
-            const dataForAnalytics = ProductsHelper.getProductDataForAnalytics(product, variantId, price, pageName, quantity);
-
-            this.eventHub.publish(ProductEvents.LineItemAdding, { data: dataForAnalytics });
-            this.eventHub.publish(CartEvents.CartUpdating, { data: dataForAnalytics });
-
-            return this.cartRepository.addLineItem(ProductId, variantId, quantity, recurringOrderFrequencyName, RecurringOrderProgramName)
-                .then(cart => {
-                    this.setCartToCache(cart);
-                    this.eventHub.publish(CartEvents.CartUpdated, { data: cart });
-                    this.eventHub.publish(ProductEvents.LineItemAdded, { data: { Cart: cart, ProductId, VariantId: variantId }});
-                    ErrorHandler.instance().removeErrors();
-                    return cart;
-                });
-          
-        }
-
-        public updateLineItem(lineItemId: string, quantity: number, productId: string,
-            recurringOrderFrequencyName?: string,
-            recurringOrderProgramName?: string): Promise<any> {
-
-            var data = {
-                LineItemId: lineItemId,
-                Quantity: quantity,
-                ProductId: productId
-            };
-
-            this.eventHub.publish(CartEvents.CartUpdating, { data: data });
-
-            return this.cartRepository.updateLineItem(lineItemId, quantity, recurringOrderFrequencyName, recurringOrderProgramName)
-                .then(cart => this.setCartToCache(cart))
-                .then(cart => {
-                    this.eventHub.publish(CartEvents.CartUpdated, { data: cart });
-                    return cart;
-                });
-        }
-
-        public deleteLineItem(lineItemId: string, productId: string): Promise<any> {
-
-            var data = {
-                LineItemId: lineItemId,
-                ProductId: productId
-            };
-
-            this.eventHub.publish(CartEvents.CartUpdating, { data: data });
-
-            return this.cartRepository.deleteLineItem(lineItemId)
-                .then(cart => this.setCartToCache(cart))
-                .then(cart => {
-                    this.eventHub.publish(CartEvents.CartUpdated, { data: cart });
-                    return cart;
-                });
-        }
-
-        public updateBillingMethodPostalCode(postalCode: string): Promise<any> {
-
-            return this.cartRepository.updateBillingMethodPostalCode(postalCode)
+        if (!CartService.GettingFreshCart || force) {
+            CartService.GettingFreshCart = this.cartRepository.getCart()
                 .then(cart => this.setCartToCache(cart));
         }
 
-        public updateShippingMethodPostalCode(postalCode: string): Promise<any> {
+        // to avoid getting a fresh cart multiple times within a page session
+        return CartService.GettingFreshCart
+            .catch((reason) => {
+                console.error('An error occured while getting a fresh cart.', reason);
+                throw reason;
+            });
+    }
+    public addLineItem(product, price, variantId?: string, quantity: number = 1, pageName = "Search Results", recurringOrderFrequencyName = undefined) {
 
-            return this.cartRepository.updateShippingMethodPostalCode(postalCode)
-                .then(cart => this.setCartToCache(cart));
-        }
+        const {
+            ProductId,
+            RecurringOrderProgramName
+        } = product;
 
-        public setCheapestShippingMethod(): Promise<any> {
+        const dataForAnalytics = ProductsHelper.getProductDataForAnalytics(product, variantId, price, pageName, quantity);
 
-            return this.cartRepository.setCheapestShippingMethod()
-                .then(cart => this.setCartToCache(cart));
-        }
+        this.eventHub.publish(ProductEvents.LineItemAdding, { data: dataForAnalytics });
+        this.eventHub.publish(CartEvents.CartUpdating, { data: dataForAnalytics });
 
-        public addCoupon(couponCode: string): Promise<any> {
+        return this.cartRepository.addLineItem(ProductId, variantId, quantity, recurringOrderFrequencyName, RecurringOrderProgramName)
+            .then(cart => {
+                this.setCartToCache(cart);
+                this.eventHub.publish(CartEvents.CartUpdated, { data: cart });
+                this.eventHub.publish(ProductEvents.LineItemAdded, { data: { Cart: cart, ProductId, VariantId: variantId }});
+                ErrorHandler.instance().removeErrors();
+                return cart;
+            });
 
-            return this.cartRepository.addCoupon(couponCode)
-                .then(cart => this.setCartToCache(cart));
-        }
+    }
 
-        public removeCoupon(couponCode: string): Promise<any> {
+    public updateLineItem(lineItemId: string, quantity: number, productId: string,
+        recurringOrderFrequencyName?: string,
+        recurringOrderProgramName?: string): Promise<any> {
 
-            return this.cartRepository.removeCoupon(couponCode)
-                .then(cart => this.setCartToCache(cart));
-        }
+        var data = {
+            LineItemId: lineItemId,
+            Quantity: quantity,
+            ProductId: productId
+        };
 
-        public clean(): Promise<any> {
+        this.eventHub.publish(CartEvents.CartUpdating, { data: data });
 
-            return this.cartRepository.clean()
-                .then(cart => this.setCartToCache(cart));
-        }
+        return this.cartRepository.updateLineItem(lineItemId, quantity, recurringOrderFrequencyName, recurringOrderProgramName)
+            .then(cart => this.setCartToCache(cart))
+            .then(cart => {
+                this.eventHub.publish(CartEvents.CartUpdated, { data: cart });
+                return cart;
+            });
+    }
 
-        public updateCart(param: any): Promise<IUpdateCartResult> {
+    public deleteLineItem(lineItemId: string, productId: string): Promise<any> {
 
-            return this.cartRepository.updateCart(param)
-                 .then((result: IUpdateCartResult) => this.setCartToCache(result.Cart).then(() => result));
-        }
+        var data = {
+            LineItemId: lineItemId,
+            ProductId: productId
+        };
 
-        public completeCheckout(currentStep: number = null): Promise<ICompleteCheckoutResult> {
+        this.eventHub.publish(CartEvents.CartUpdating, { data: data });
 
-            return this.cartRepository.completeCheckout(currentStep)
-                 .then((result: ICompleteCheckoutResult) => this.setCartToCache(null).then(() => result));
-        }
+        return this.cartRepository.deleteLineItem(lineItemId)
+            .then(cart => this.setCartToCache(cart))
+            .then(cart => {
+                this.eventHub.publish(CartEvents.CartUpdated, { data: cart });
+                return cart;
+            });
+    }
 
-        public invalidateCache(): Promise<void> {
-            CartService.GettingFreshCart = undefined;
-            return this.cacheProvider.defaultCache.clear(this.cacheKey);
-        }
+    public updateBillingMethodPostalCode(postalCode: string): Promise<any> {
 
-        protected getCacheCart(): Promise<any> {
+        return this.cartRepository.updateBillingMethodPostalCode(postalCode)
+            .then(cart => this.setCartToCache(cart));
+    }
 
-            return this.cacheProvider.defaultCache.get<any>(this.cacheKey);
-        }
+    public updateShippingMethodPostalCode(postalCode: string): Promise<any> {
 
-        protected setCartToCache(cart: any): Promise<any> {
+        return this.cartRepository.updateShippingMethodPostalCode(postalCode)
+            .then(cart => this.setCartToCache(cart));
+    }
 
-            return this.cacheProvider.defaultCache.set(this.cacheKey, cart, this.cachePolicy);
-        }
+    public setCheapestShippingMethod(): Promise<any> {
+
+        return this.cartRepository.setCheapestShippingMethod()
+            .then(cart => this.setCartToCache(cart));
+    }
+
+    public addCoupon(couponCode: string): Promise<any> {
+
+        return this.cartRepository.addCoupon(couponCode)
+            .then(cart => this.setCartToCache(cart));
+    }
+
+    public removeCoupon(couponCode: string): Promise<any> {
+
+        return this.cartRepository.removeCoupon(couponCode)
+            .then(cart => this.setCartToCache(cart));
+    }
+
+    public clean(): Promise<any> {
+
+        return this.cartRepository.clean()
+            .then(cart => this.setCartToCache(cart));
+    }
+
+    public updateCart(param: any): Promise<IUpdateCartResult> {
+
+        return this.cartRepository.updateCart(param)
+             .then((result: IUpdateCartResult) => this.setCartToCache(result.Cart).then(() => result));
+    }
+
+    public completeCheckout(currentStep: number = null): Promise<ICompleteCheckoutResult> {
+
+        return this.cartRepository.completeCheckout(currentStep)
+             .then((result: ICompleteCheckoutResult) => this.setCartToCache(null).then(() => result));
+    }
+
+    public invalidateCache(): Promise<void> {
+        CartService.GettingFreshCart = undefined;
+        return this.cacheProvider.defaultCache.clear(this.cacheKey);
+    }
+
+    protected getCacheCart(): Promise<any> {
+
+        return this.cacheProvider.defaultCache.get<any>(this.cacheKey);
+    }
+
+    protected setCartToCache(cart: any): Promise<any> {
+
+        return this.cacheProvider.defaultCache.set(this.cacheKey, cart, this.cachePolicy);
     }
 }

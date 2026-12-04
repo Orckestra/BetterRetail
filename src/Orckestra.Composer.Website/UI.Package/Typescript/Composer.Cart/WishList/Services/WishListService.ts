@@ -1,151 +1,148 @@
-///<reference path='../../../../Typings/tsd.d.ts' />
-///<reference path='../../../Mvc/ComposerClient.ts' />
-///<reference path='../../../Cache/CacheProvider.ts' />
-///<reference path='../../../Cache/CacheError.ts' />
-///<reference path='../IWishListRepository.ts' />
-///<reference path='./IWishListService.ts' />
+import type { ICachePolicy } from '../../../Cache/ICachePolicy';
+import type { ICacheProvider } from '../../../Cache/ICacheProvider';
+import type { IEventHub } from '../../../Events/IEventHub';
+import type { IWishListRepository } from '../IWishListRepository';
+import type { IWishListService } from './IWishListService';
+import { CacheError } from '../../../Cache/CacheError';
+import { CacheProvider } from '../../../Cache/CacheProvider';
+import { ProductEvents } from '../../../Composer.Product/ProductEvents';
 
+export class WishListService implements IWishListService {
 
-namespace Orckestra.Composer {
-    'use strict';
+    private static GettingFreshWishListSummary: Promise<any>;
 
-    export class WishListService implements IWishListService {
+    private wishListRepository: IWishListRepository;
+    private cacheKey: string = 'WishListSummaryViewModel';
+    private cachePolicy: ICachePolicy = { slidingExpiration: 300 }; // 5min
+    private cacheProvider: ICacheProvider;
+    private eventHub: IEventHub;
 
-        private static GettingFreshWishListSummary: Promise<any>;
+    constructor(wishListRepository: IWishListRepository, eventHub: IEventHub) {
 
-        private wishListRepository: IWishListRepository;
-        private cacheKey: string = 'WishListSummaryViewModel';
-        private cachePolicy: ICachePolicy = { slidingExpiration: 300 }; // 5min
-        private cacheProvider: ICacheProvider;
-        private eventHub: IEventHub;
-
-        constructor(wishListRepository: IWishListRepository, eventHub: IEventHub) {
-
-            if (!wishListRepository) {
-                throw new Error('Error: wishListRepository is required');
-            }
-            if (!eventHub) {
-                throw new Error('Error: eventHub is required');
-            }
-
-            this.wishListRepository = wishListRepository;
-            this.cacheProvider = CacheProvider.instance();
-            this.eventHub = eventHub;
+        if (!wishListRepository) {
+            throw new Error('Error: wishListRepository is required');
+        }
+        if (!eventHub) {
+            throw new Error('Error: eventHub is required');
         }
 
-        public getWishListSummary(): Promise<any> {
+        this.wishListRepository = wishListRepository;
+        this.cacheProvider = CacheProvider.instance();
+        this.eventHub = eventHub;
+    }
 
-            return this.getCacheWishListSummary()
-                .catch(reason => {
+    public getWishListSummary(): Promise<any> {
 
-                    if (this.canHandle(reason)) {
-                        return this.getFreshWishListSummary();
-                    }
+        return this.getCacheWishListSummary()
+            .catch(reason => {
 
-                    console.error('An error occured while getting the wishList from cache.', reason);
-                    throw reason;
-                });
-        }
-
-        public getFreshWishListSummary(): Promise<any> {
-            if (!WishListService.GettingFreshWishListSummary) {
-                WishListService.GettingFreshWishListSummary =
-                    this.wishListRepository.getWishListSummary().then(wishList => this.setWishListToCache(wishList));
-            }
-
-            // to avoid getting a fresh wishlist multiple times within a page session
-            return WishListService.GettingFreshWishListSummary
-                .catch((reason) => {
-                    console.error('An error occured while getting a fresh wish list.', reason);
-                    throw reason;
-                });
-        }
-
-        public redirectToSignIn(): Promise<any>  {
-            return this.getSignInUrl().then(signInUrl => {
-                this.clearCache();
-                window.location.href = signInUrl + '?ReturnUrl=' + window.location.href;
-            });
-        }
-
-        public getSignInUrl(): Promise<any> {
-            return this.getWishListSummary()
-                .then(wishList => {
-                    return wishList.SignInUrl;
-                });
-        }
-
-        public getLineItem(productId: string, variantId?: string): Promise<any> {
-
-            return this.getWishListSummary().then(wishList => {
-                if (wishList && wishList.Items) {
-                    return wishList.Items.filter(it => it.ProductId === productId && it.VariantId === variantId)[0];
+                if (this.canHandle(reason)) {
+                    return this.getFreshWishListSummary();
                 }
-                return null;
+
+                console.error('An error occured while getting the wishList from cache.', reason);
+                throw reason;
             });
+    }
 
+    public getFreshWishListSummary(): Promise<any> {
+        if (!WishListService.GettingFreshWishListSummary) {
+            WishListService.GettingFreshWishListSummary =
+                this.wishListRepository.getWishListSummary().then(wishList => this.setWishListToCache(wishList));
         }
 
-        public addLineItem(productId: string, variantId?: string, quantity: number = 1,
-            recurringOrderFrequencyName?: string,
-            recurringOrderProgramName?: string): Promise<any> {
+        // to avoid getting a fresh wishlist multiple times within a page session
+        return WishListService.GettingFreshWishListSummary
+            .catch((reason) => {
+                console.error('An error occured while getting a fresh wish list.', reason);
+                throw reason;
+            });
+    }
 
-            var data = {
-                ProductId: productId,
-                VariantId: variantId,
-                Quantity: quantity
-            };
+    public redirectToSignIn(): Promise<any>  {
+        return this.getSignInUrl().then(signInUrl => {
+            this.clearCache();
+            window.location.href = signInUrl + '?ReturnUrl=' + window.location.href;
+        });
+    }
 
-            this.eventHub.publish(ProductEvents.WishListUpdating, { data: data });
+    public getSignInUrl(): Promise<any> {
+        return this.getWishListSummary()
+            .then(wishList => {
+                return wishList.SignInUrl;
+            });
+    }
 
-            return this.wishListRepository.addLineItem(productId, variantId, quantity, recurringOrderFrequencyName, recurringOrderProgramName)
-                .then(wishList => this.setWishListToCache(wishList))
-                .then(wishList => {
-                    this.eventHub.publish(ProductEvents.WishListUpdated, { data: wishList });
-                    return wishList;
-                })
-                .catch(reason => {
-                    this.clearCache();
-                    throw reason;
-                });
-        }
+    public getLineItem(productId: string, variantId?: string): Promise<any> {
 
-        public removeLineItem(lineItemId: string): Promise<any> {
-            var data = {
-                LineItemId: lineItemId
-            };
+        return this.getWishListSummary().then(wishList => {
+            if (wishList && wishList.Items) {
+                return wishList.Items.filter(it => it.ProductId === productId && it.VariantId === variantId)[0];
+            }
+            return null;
+        });
 
-            this.eventHub.publish(ProductEvents.WishListUpdating, { data: data });
+    }
 
-            return this.wishListRepository.deleteLineItem(lineItemId)
-                .then(wishList => this.setWishListToCache(wishList))
-                .then(wishList => {
-                    this.eventHub.publish(ProductEvents.WishListUpdated, { data: wishList });
-                    return wishList;
-                })
-                .catch(reason => {
-                    this.clearCache();
-                    throw reason;
-                });
-        }
+    public addLineItem(productId: string, variantId?: string, quantity: number = 1,
+        recurringOrderFrequencyName?: string,
+        recurringOrderProgramName?: string): Promise<any> {
 
-        public clearCache() {
-            return this.cacheProvider.defaultCache.clear(this.cacheKey);
-        }
+        var data = {
+            ProductId: productId,
+            VariantId: variantId,
+            Quantity: quantity
+        };
 
-        protected getCacheWishListSummary(): Promise<any> {
+        this.eventHub.publish(ProductEvents.WishListUpdating, { data: data });
 
-            return this.cacheProvider.defaultCache.get<any>(this.cacheKey);
-        }
+        return this.wishListRepository.addLineItem(productId, variantId, quantity, recurringOrderFrequencyName, recurringOrderProgramName)
+            .then(wishList => this.setWishListToCache(wishList))
+            .then(wishList => {
+                this.eventHub.publish(ProductEvents.WishListUpdated, { data: wishList });
+                return wishList;
+            })
+            .catch(reason => {
+                this.clearCache();
+                throw reason;
+            });
+    }
 
-        protected setWishListToCache(wishList: any): Promise<any> {
+    public removeLineItem(lineItemId: string): Promise<any> {
+        var data = {
+            LineItemId: lineItemId
+        };
 
-            return this.cacheProvider.defaultCache.set(this.cacheKey, wishList, this.cachePolicy);
-        }
+        this.eventHub.publish(ProductEvents.WishListUpdating, { data: data });
 
-        private canHandle(reason: any): boolean {
+        return this.wishListRepository.deleteLineItem(lineItemId)
+            .then(wishList => this.setWishListToCache(wishList))
+            .then(wishList => {
+                this.eventHub.publish(ProductEvents.WishListUpdated, { data: wishList });
+                return wishList;
+            })
+            .catch(reason => {
+                this.clearCache();
+                throw reason;
+            });
+    }
 
-            return reason === CacheError.Expired || reason === CacheError.NotFound;
-        }
+    public clearCache() {
+        return this.cacheProvider.defaultCache.clear(this.cacheKey);
+    }
+
+    protected getCacheWishListSummary(): Promise<any> {
+
+        return this.cacheProvider.defaultCache.get<any>(this.cacheKey);
+    }
+
+    protected setWishListToCache(wishList: any): Promise<any> {
+
+        return this.cacheProvider.defaultCache.set(this.cacheKey, wishList, this.cachePolicy);
+    }
+
+    private canHandle(reason: any): boolean {
+
+        return reason === CacheError.Expired || reason === CacheError.NotFound;
     }
 }

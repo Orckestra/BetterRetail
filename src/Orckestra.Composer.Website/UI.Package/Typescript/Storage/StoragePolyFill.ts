@@ -1,112 +1,108 @@
-/// <reference path='../../Typings/tsd.d.ts' />
-/// <reference path='./StorageType.ts' />
+import { StorageType } from './StorageType';
 
-namespace Orckestra.Composer {
-    var localStoragePolyFill: any;
-    var sessionStoragePolyFill: any;
-    export class StoragePolyfill {
+var localStoragePolyFill: any;
+var sessionStoragePolyFill: any;
+export class StoragePolyfill {
 
-        static create(windowHandle: Window, storageType : StorageType): Storage {
-            var lastStorage: any,
-                lastStorageKey: string,
-                storagePolyFill: any;
+    static create(windowHandle: Window, storageType : StorageType): Storage {
+        var lastStorage: any,
+            lastStorageKey: string,
+            storagePolyFill: any;
 
-                if (storageType === void 0) {
-                    throw {
-                            name: 'StoragePolyfillException',
-                            message: `A storage type must be specified in the storage polyfill create method.`
-                        };
-                }
-
-            switch (storageType) {
-                case StorageType.localStorage:
-                    storagePolyFill = localStoragePolyFill;
-                    break;
-                case StorageType.sessionStorage:
-                    storagePolyFill = sessionStoragePolyFill;
-                    break;
+            if (storageType === void 0) {
+                throw {
+                        name: 'StoragePolyfillException',
+                        message: `A storage type must be specified in the storage polyfill create method.`
+                    };
             }
 
-            if (storagePolyFill !== void 0) {
-                return storagePolyFill;
-            }
+        switch (storageType) {
+            case StorageType.localStorage:
+                storagePolyFill = localStoragePolyFill;
+                break;
+            case StorageType.sessionStorage:
+                storagePolyFill = sessionStoragePolyFill;
+                break;
+        }
 
-            function persist(storage: any) {
-                windowHandle.name = JSON.stringify(storage);
-            }
+        if (storagePolyFill !== void 0) {
+            return storagePolyFill;
+        }
 
-            function getStorageKey(key: string) {
-                return key.concat(storageType.toString());
-            }
+        function persist(storage: any) {
+            windowHandle.name = JSON.stringify(storage);
+        }
 
-            function getStorageApi() {
-                return {
-                    clear: function(): void {
-                        var key: string;
+        function getStorageKey(key: string) {
+            return key.concat(storageType.toString());
+        }
 
-                        Object.keys(storagePolyFill).forEach((key: string) => {
-                            if (storagePolyFill.hasOwnProperty(key)) {
-                                delete storagePolyFill[key];
-                            }
-                        });
+        function getStorageApi() {
+            return {
+                clear: function(): void {
+                    var key: string;
 
-                        persist(storagePolyFill);
-                    },
-
-                    getItem: function(key: string): any {
-                        key = getStorageKey(key);
-                        return storagePolyFill[key] || null;
-                    },
-
-                    key: function(index: number): string {
-                        var keys: string[] = null;
-
-                        keys = Object.keys(storagePolyFill).filter((value: string, indexToMatch: number) => indexToMatch === index);
-
-                        return keys.length > 0 ? keys[0] : null;
-                    },
-
-                    removeItem: function(key: string): void {
-                        key = getStorageKey(key);
-                        if (key in storagePolyFill && storagePolyFill.hasOwnProperty(key)) {
+                    Object.keys(storagePolyFill).forEach((key: string) => {
+                        if (storagePolyFill.hasOwnProperty(key)) {
                             delete storagePolyFill[key];
-                            persist(storagePolyFill);
                         }
-                    },
+                    });
 
-                    setItem(key: string, data: string): void {
-                        key = getStorageKey(key);
-                        storagePolyFill[key] = data;
-                        persist(storagePolyFill);
-                    },
+                    persist(storagePolyFill);
+                },
 
-                    dispose: function() {
+                getItem: function(key: string): any {
+                    key = getStorageKey(key);
+                    return storagePolyFill[key] || null;
+                },
+
+                key: function(index: number): string {
+                    var keys: string[] = null;
+
+                    keys = Object.keys(storagePolyFill).filter((value: string, indexToMatch: number) => indexToMatch === index);
+
+                    return keys.length > 0 ? keys[0] : null;
+                },
+
+                removeItem: function(key: string): void {
+                    key = getStorageKey(key);
+                    if (key in storagePolyFill && storagePolyFill.hasOwnProperty(key)) {
+                        delete storagePolyFill[key];
                         persist(storagePolyFill);
                     }
-                };
-            }
+                },
 
-            storagePolyFill = Object.create(getStorageApi());
+                setItem(key: string, data: string): void {
+                    key = getStorageKey(key);
+                    storagePolyFill[key] = data;
+                    persist(storagePolyFill);
+                },
 
-            if (windowHandle.name !== '') {
-                lastStorage = JSON.parse(windowHandle.name);
+                dispose: function() {
+                    persist(storagePolyFill);
+                }
+            };
+        }
 
-                for (lastStorageKey in lastStorage) {
-                    if (lastStorage.hasOwnProperty(lastStorageKey)) {
-                        storagePolyFill[lastStorageKey] = lastStorage[lastStorageKey];
-                    }
+        storagePolyFill = Object.create(getStorageApi());
+
+        if (windowHandle.name !== '') {
+            lastStorage = JSON.parse(windowHandle.name);
+
+            for (lastStorageKey in lastStorage) {
+                if (lastStorage.hasOwnProperty(lastStorageKey)) {
+                    storagePolyFill[lastStorageKey] = lastStorage[lastStorageKey];
                 }
             }
+        }
 
-            switch (storageType) {
-                case StorageType.localStorage:
-                    localStoragePolyFill = storagePolyFill;
-                    return localStoragePolyFill;
-                case StorageType.sessionStorage:
-                    sessionStoragePolyFill = storagePolyFill;
-                    return sessionStoragePolyFill;
-            }
+        switch (storageType) {
+            case StorageType.localStorage:
+                localStoragePolyFill = storagePolyFill;
+                return localStoragePolyFill;
+            case StorageType.sessionStorage:
+                sessionStoragePolyFill = storagePolyFill;
+                return sessionStoragePolyFill;
         }
     }
 }
-

@@ -1,196 +1,193 @@
-/// <reference path='../../../../Typings/tsd.d.ts' />
-/// <reference path='../../../Events/IEventHub.ts' />
-/// <reference path='../../../Events/IEventInformation.ts' />
-/// <reference path='../SearchCriteria.ts' />
-/// <reference path='./ISearchService.ts' />
-/// <reference path='../IFacet.ts' />
-/// <reference path='../ISingleSelectCategory.ts' />
-///<reference path='../../../Repositories/ISearchRepository.ts' />
-///<reference path='../../../Repositories/SearchRepository.ts' />
-/// <reference path='../Constants/SearchEvents.ts' />
+import type { IEventHub } from '../../../Events/IEventHub';
+import type { IEventInformation } from '../../../Events/IEventInformation';
+import type { IFacet } from '../IFacet';
+import type { IHashTable } from '../../../Generics/Collections/IHashTable';
+import type { ISearchCriteriaOptions } from '../ISearchCriteriaOptions';
+import type { ISearchRepository } from '../../../Repositories/ISearchRepository';
+import type { ISearchService } from './ISearchService';
+import type { ISingleSelectCategory } from '../ISingleSelectCategory';
+import { SearchCriteria } from '../SearchCriteria';
+import { SearchEvents } from '../Constants/SearchEvents';
+import { SearchRepository } from '../../../Repositories/SearchRepository';
 
-namespace Orckestra.Composer {
-    'use strict';
+const FacetsModalId = '#facetsModal';
 
-    const FacetsModalId = '#facetsModal';
+// TODO: Decouple window object from search service.
+export class SearchService implements ISearchService {
+    private static instance: ISearchService;
+    protected _searchRepository: ISearchRepository = new SearchRepository();
+    protected _searchCriteria: SearchCriteria;
+    private _searchCriteriaBackup: any;
+    protected _baseSearchUrl: string = window.location.href.replace(window.location.search, '');
+    public IsFacetsModalMode: Boolean = false;
 
-    // TODO: Decouple window object from search service.
-    export class SearchService implements ISearchService {
-        private static instance: ISearchService;
-        protected _searchRepository: ISearchRepository = new SearchRepository();
-        protected _searchCriteria: SearchCriteria;
-        private _searchCriteriaBackup: any;
-        protected _baseSearchUrl: string = window.location.href.replace(window.location.search, '');
-        public IsFacetsModalMode: Boolean = false;
+    constructor(protected _eventHub: IEventHub, protected _window: Window) {
+        this._searchCriteria = new SearchCriteria(_eventHub, _window);
+        SearchService.instance = this;
+    }
 
-        constructor(protected _eventHub: IEventHub, protected _window: Window) {
-            this._searchCriteria = new SearchCriteria(_eventHub, _window);
-            SearchService.instance = this;
-        }
-        
-        public static getInstance(): ISearchService {
-            return SearchService.instance;
-        }
+    public static getInstance(): ISearchService {
+        return SearchService.instance;
+    }
 
-        /**
-         * Initializes the search service.
-         *
-         * param facetRegistry Facets available to the search service.
-         */
-        public initialize(options: ISearchCriteriaOptions) {
-            this._searchCriteria.initialize(options);
-            this.registerSubscriptions();
-        }
+    /**
+     * Initializes the search service.
+     *
+     * param facetRegistry Facets available to the search service.
+     */
+    public initialize(options: ISearchCriteriaOptions) {
+        this._searchCriteria.initialize(options);
+        this.registerSubscriptions();
+    }
 
-        public updateFacetRegistry(facetRegistry: IHashTable<string>): void {
-            this._searchCriteria.updateFacetRegistry(facetRegistry);
-        }
+    public updateFacetRegistry(facetRegistry: IHashTable<string>): void {
+        this._searchCriteria.updateFacetRegistry(facetRegistry);
+    }
 
-        public singleFacetsChanged(eventInformation: IEventInformation) {
-            var facetKey: string = eventInformation.data.facetKey,
-                facetValue: string = eventInformation.data.facetValue;
+    public singleFacetsChanged(eventInformation: IEventInformation) {
+        var facetKey: string = eventInformation.data.facetKey,
+            facetValue: string = eventInformation.data.facetValue;
 
-            this._searchCriteria.addSingleFacet(facetKey, facetValue);
-            this.search();
-        }
+        this._searchCriteria.addSingleFacet(facetKey, facetValue);
+        this.search();
+    }
 
-        public sortingChanged(eventInformation: IEventInformation) {
-            this._searchCriteria.clearAll();
-            this._searchCriteria.loadFromQuerystring(eventInformation.data.url);
-            this.search();
-        }
+    public sortingChanged(eventInformation: IEventInformation) {
+        this._searchCriteria.clearAll();
+        this._searchCriteria.loadFromQuerystring(eventInformation.data.url);
+        this.search();
+    }
 
-        public getSelectedFacets(): IHashTable<string | string[]> {
-            return this._searchCriteria.selectedFacets;
-        }
+    public getSelectedFacets(): IHashTable<string | string[]> {
+        return this._searchCriteria.selectedFacets;
+    }
 
-        public multiFacetChanged(eventInformation: IEventInformation) {
-            this._searchCriteria.updateMultiFacets(eventInformation.data.filter);
-            this.search();
-        }
+    public multiFacetChanged(eventInformation: IEventInformation) {
+        this._searchCriteria.updateMultiFacets(eventInformation.data.filter);
+        this.search();
+    }
 
-        public clearFacets(eventInformation: IEventInformation) {
-            var landingPageUrl: string = eventInformation.data.landingPageUrl;
+    public clearFacets(eventInformation: IEventInformation) {
+        var landingPageUrl: string = eventInformation.data.landingPageUrl;
 
-            this._searchCriteria.clearFacets();
+        this._searchCriteria.clearFacets();
 
-            if (landingPageUrl) {
-                this._baseSearchUrl = landingPageUrl;
-            }
-
-            this.search();
+        if (landingPageUrl) {
+            this._baseSearchUrl = landingPageUrl;
         }
 
-        public removeFacet(eventInformation: IEventInformation) {
-            var facet: IFacet = <IFacet>eventInformation.data;
+        this.search();
+    }
 
-            this._searchCriteria.removeFacet(facet);
+    public removeFacet(eventInformation: IEventInformation) {
+        var facet: IFacet = <IFacet>eventInformation.data;
 
-            if (facet.facetLandingPageUrl && facet.facetType === 'SingleSelect') {
-                this._baseSearchUrl = facet.facetLandingPageUrl;
+        this._searchCriteria.removeFacet(facet);
 
-                this._window.location.href = this._baseSearchUrl + this._searchCriteria.toQuerystring();
-            }
+        if (facet.facetLandingPageUrl && facet.facetType === 'SingleSelect') {
+            this._baseSearchUrl = facet.facetLandingPageUrl;
 
-            this.search();
+            this._window.location.href = this._baseSearchUrl + this._searchCriteria.toQuerystring();
         }
 
-        public removeFacets(eventInformation: IEventInformation) {
-            const faces: [] = eventInformation.data;
-            faces.forEach(f => this._searchCriteria.removeFacet(f as IFacet));
+        this.search();
+    }
 
-            this.search();
+    public removeFacets(eventInformation: IEventInformation) {
+        const faces: [] = eventInformation.data;
+        faces.forEach(f => this._searchCriteria.removeFacet(f as IFacet));
+
+        this.search();
+    }
+
+    public addSingleSelectCategory(eventInformation: IEventInformation) {
+        var singleSelectCategory: ISingleSelectCategory = <ISingleSelectCategory>eventInformation.data;
+
+        this._baseSearchUrl = singleSelectCategory.categoryUrl;
+
+        this.search();
+    }
+
+    public facetsModalOpened() {
+        this.IsFacetsModalMode = true;
+        this._searchCriteriaBackup = this._searchCriteria.toQuerystring();
+
+        this.updateClearButtonState();
+    }
+
+    public facetsModalClosed() {
+        this._searchCriteria.clearFacets();
+        this._searchCriteria.loadFromQuerystring(this._searchCriteriaBackup);
+        this.search();
+        this.IsFacetsModalMode = false;
+    }
+
+    public facetsModalApply() {
+        this.IsFacetsModalMode = false;
+        this.search();
+    }
+
+    public facetsModalCancel() {
+        this._searchCriteria.clearFacets();
+        this.search();
+    }
+
+    private updateClearButtonState() {
+        const clearAllButton = $(`${FacetsModalId} .modal--cancel`);
+        const applyButton = $(`${FacetsModalId} .modal--confirm`);
+        const selected = Object.keys(this.getSelectedFacets());
+
+        if (selected.length === 0) {
+            clearAllButton.attr('disabled', 'true')
+        } else {
+            clearAllButton.removeAttr('disabled')
         }
 
-        public addSingleSelectCategory(eventInformation: IEventInformation) {
-            var singleSelectCategory: ISingleSelectCategory = <ISingleSelectCategory>eventInformation.data;
+        applyButton.prop('disabled', this._searchCriteria.toQuerystring() === this._searchCriteriaBackup);
+    }
 
-            this._baseSearchUrl = singleSelectCategory.categoryUrl;
+    private registerSubscriptions() {
+        this._eventHub.subscribe(SearchEvents.SortingChanged, this.sortingChanged.bind(this));
+        this._eventHub.subscribe(SearchEvents.SingleFacetsChanged, this.singleFacetsChanged.bind(this));
+        this._eventHub.subscribe(SearchEvents.MultiFacetChanged, this.multiFacetChanged.bind(this));
+        this._eventHub.subscribe(SearchEvents.FacetsCleared, this.clearFacets.bind(this));
+        this._eventHub.subscribe(SearchEvents.FacetRemoved, this.removeFacet.bind(this));
+        this._eventHub.subscribe(SearchEvents.FacetsRemoved, this.removeFacets.bind(this));
+        this._eventHub.subscribe(SearchEvents.SingleCategoryAdded, this.addSingleSelectCategory.bind(this));
+        this._eventHub.subscribe(SearchEvents.FacetsModalOpened, this.facetsModalOpened.bind(this));
+        this._eventHub.subscribe(SearchEvents.FacetsModalClosed, this.facetsModalClosed.bind(this));
 
-            this.search();
-        }
+        $(FacetsModalId).on('show.bs.modal', (event) => this.facetsModalOpened());
+        $(FacetsModalId).on('click', '.modal--close', this.facetsModalClosed.bind(this));
+        $(FacetsModalId).on('click', '.modal--confirm', this.facetsModalApply.bind(this));
+        $(FacetsModalId).on('click', '.modal--cancel', this.facetsModalCancel.bind(this));
+    }
 
-        public facetsModalOpened() {
-            this.IsFacetsModalMode = true;
-            this._searchCriteriaBackup = this._searchCriteria.toQuerystring();
-
+    protected search() {
+        if (this.IsFacetsModalMode) {
             this.updateClearButtonState();
-        }
 
-        public facetsModalClosed() {
-            this._searchCriteria.clearFacets();
-            this._searchCriteria.loadFromQuerystring(this._searchCriteriaBackup);
-            this.search();
-            this.IsFacetsModalMode = false;
-        }
+            if ($(FacetsModalId).hasClass('loading')) return;
+            $(FacetsModalId).addClass('loading');
 
-        public facetsModalApply() {
-            this.IsFacetsModalMode = false;
-            this.search();
-        }
+            const queryString = this._searchCriteria.toQuerystring();
+            const { categoryId, queryName, queryType } = this._searchCriteria;
 
-        public facetsModalCancel() {
-            this._searchCriteria.clearFacets();
-            this.search();
-        }
+            var getFacetsPromise = categoryId ? this._searchRepository.getCategoryFacets(categoryId, queryString) :
+                (queryName ? this._searchRepository.getQueryFacets(queryName, queryType, queryString) :
+                    this._searchRepository.getFacets(queryString));
 
-        private updateClearButtonState() {
-            const clearAllButton = $(`${FacetsModalId} .modal--cancel`);
-            const applyButton = $(`${FacetsModalId} .modal--confirm`);
-            const selected = Object.keys(this.getSelectedFacets());
+            getFacetsPromise.then(result => this._eventHub.publish(SearchEvents.FacetsLoaded, { data: result }))
+                .catch(reason => console.log(reason))
+                .finally(() => $(FacetsModalId).removeClass('loading'));
 
-            if (selected.length === 0) {
-                clearAllButton.attr('disabled', 'true')
-            } else {
-                clearAllButton.removeAttr('disabled')
-            }
+        } else {
+            const queryString = this._searchCriteria.toQuerystring();
+            const { categoryId, queryName, queryType } = this._searchCriteria;
 
-            applyButton.prop('disabled', this._searchCriteria.toQuerystring() === this._searchCriteriaBackup);
-        }
+            this._eventHub.publish(SearchEvents.SearchRequested, { data: { categoryId, queryName, queryType, queryString, selectedFacets: this.getSelectedFacets() } });
 
-        private registerSubscriptions() {
-            this._eventHub.subscribe(SearchEvents.SortingChanged, this.sortingChanged.bind(this));
-            this._eventHub.subscribe(SearchEvents.SingleFacetsChanged, this.singleFacetsChanged.bind(this));
-            this._eventHub.subscribe(SearchEvents.MultiFacetChanged, this.multiFacetChanged.bind(this));
-            this._eventHub.subscribe(SearchEvents.FacetsCleared, this.clearFacets.bind(this));
-            this._eventHub.subscribe(SearchEvents.FacetRemoved, this.removeFacet.bind(this));
-            this._eventHub.subscribe(SearchEvents.FacetsRemoved, this.removeFacets.bind(this));
-            this._eventHub.subscribe(SearchEvents.SingleCategoryAdded, this.addSingleSelectCategory.bind(this));
-            this._eventHub.subscribe(SearchEvents.FacetsModalOpened, this.facetsModalOpened.bind(this));
-            this._eventHub.subscribe(SearchEvents.FacetsModalClosed, this.facetsModalClosed.bind(this));
-
-            $(FacetsModalId).on('show.bs.modal', (event) => this.facetsModalOpened());
-            $(FacetsModalId).on('click', '.modal--close', this.facetsModalClosed.bind(this));
-            $(FacetsModalId).on('click', '.modal--confirm', this.facetsModalApply.bind(this));
-            $(FacetsModalId).on('click', '.modal--cancel', this.facetsModalCancel.bind(this));
-        }
-
-        protected search() {
-            if (this.IsFacetsModalMode) {
-                this.updateClearButtonState();
-
-                if ($(FacetsModalId).hasClass('loading')) return;
-                $(FacetsModalId).addClass('loading');
-
-                const queryString = this._searchCriteria.toQuerystring();
-                const { categoryId, queryName, queryType } = this._searchCriteria;
-
-                var getFacetsPromise = categoryId ? this._searchRepository.getCategoryFacets(categoryId, queryString) :
-                    (queryName ? this._searchRepository.getQueryFacets(queryName, queryType, queryString) :
-                        this._searchRepository.getFacets(queryString));
-
-                getFacetsPromise.then(result => this._eventHub.publish(SearchEvents.FacetsLoaded, { data: result }))
-                    .catch(reason => console.log(reason))
-                    .finally(() => $(FacetsModalId).removeClass('loading'));
-
-            } else {
-                const queryString = this._searchCriteria.toQuerystring();
-                const { categoryId, queryName, queryType } = this._searchCriteria;
-
-                this._eventHub.publish(SearchEvents.SearchRequested, { data: { categoryId, queryName, queryType, queryString, selectedFacets: this.getSelectedFacets() } });
-
-                this._window.history.pushState(this._window.history.state, "", this._baseSearchUrl + queryString);
-            }
+            this._window.history.pushState(this._window.history.state, "", this._baseSearchUrl + queryString);
         }
     }
 }

@@ -1,28 +1,21 @@
-///<reference path='../../../../Typings/tsd.d.ts' />
-///<reference path='../../../Mvc/IControllerContext.ts' />
-///<reference path='../../../Mvc/ComposerClient.ts' />
-///<reference path='../../../Events/EventHub.ts' />
-///<reference path='./IStoreInventoryService.ts' />
+import type { GetStoresInventoryParam } from './GetStoresInventoryParam';
+import type { IStoreInventoryService } from './IStoreInventoryService';
+import { ComposerClient } from '../../../Mvc/ComposerClient';
 
+export class StoreInventoryService implements IStoreInventoryService {
 
-namespace Orckestra.Composer {
-    'use strict';
+    public getStoresInventory(param: GetStoresInventoryParam): Promise<any> {
+        return ComposerClient.post('/api/storeinventory/storesinventory', param);
+    }
 
-    export class StoreInventoryService implements IStoreInventoryService {
+    public getDefaultAddress(): Promise<any> {
+        return ComposerClient.get('/api/customer/getdefaultaddress');
+    }
 
-        public getStoresInventory(param: GetStoresInventoryParam): Promise<any> {
-            return ComposerClient.post('/api/storeinventory/storesinventory', param);
-        }
-
-        public getDefaultAddress(): Promise<any> {
-            return ComposerClient.get('/api/customer/getdefaultaddress');
-        }
-
-        public getSkuSelection(productId: string): Promise<any> {
-            var data = {
-                ProductId: productId
-            };
-            return ComposerClient.post('/api/product/variantSelection', data);
-        }
+    public getSkuSelection(productId: string): Promise<any> {
+        var data = {
+            ProductId: productId
+        };
+        return ComposerClient.post('/api/product/variantSelection', data);
     }
 }

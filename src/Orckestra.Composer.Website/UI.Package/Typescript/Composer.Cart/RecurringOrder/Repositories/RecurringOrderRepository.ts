@@ -1,420 +1,415 @@
-/// <reference path='../../../../Typings/tsd.d.ts' />
-/// <reference path='../../../Mvc/ComposerClient.ts' />
-/// <reference path='./IRecurringOrderRepository.ts' />
+import type { IAddRecurringOrderCartLineItemParam, IRecurringOrderCartParam, IRecurringOrderCartUpdatePaymentMethodParam, IRecurringOrderCartUpdateShippingMethodParam, IRecurringOrderGetCartPaymentMethods, IRecurringOrderGetCartShippingMethods, IRecurringOrderGetTemplatePaymentMethods, IRecurringOrderLineItemDeleteParam, IRecurringOrderLineItemsDeleteParam, IRecurringOrderLineItemsUpdateDateParam, IRecurringOrderProgramsByNamesParam, IRecurringOrderTemplateLineItemDeleteParam, IRecurringOrderTemplateLineItemUpdateParam, IRecurringOrderTemplateLineItemsDeleteParam, IRecurringOrderTemplateUpdateLineItemQuantityParam, IRecurringOrderUpdateLineItemQuantityParam, IRecurringOrderUpdateTemplateAddressParam, IRecurringOrderUpdateTemplatePaymentMethodParam } from '../IRecurringOrderParameters';
+import type { IRecurringOrderRepository } from './IRecurringOrderRepository';
+import { ComposerClient } from '../../../Mvc/ComposerClient';
 
-namespace Orckestra.Composer {
-    'use strict';
+export class RecurringOrderRepository implements IRecurringOrderRepository {
+    public updateLineItemsDate(updateLineItemsParam: IRecurringOrderLineItemsUpdateDateParam): Promise<any> {
+        return ComposerClient.put(`/api/recurringcart/reschedule`, updateLineItemsParam);
+    }
 
-    export class RecurringOrderRepository implements IRecurringOrderRepository {
-        public updateLineItemsDate(updateLineItemsParam: IRecurringOrderLineItemsUpdateDateParam): Promise<any> {
-            return ComposerClient.put(`/api/recurringcart/reschedule`, updateLineItemsParam);
+    public deleteLineItem(deleteLineItemParam: IRecurringOrderLineItemDeleteParam): Promise<any> {
+        const {lineItemId, cartName} = deleteLineItemParam;
+        if (!lineItemId) {
+            throw new Error('lineItemId is required');
+        }
+        if (!cartName) {
+            throw new Error('cartName is required');
         }
 
-        public deleteLineItem(deleteLineItemParam: IRecurringOrderLineItemDeleteParam): Promise<any> {
-            const {lineItemId, cartName} = deleteLineItemParam;
-            if (!lineItemId) {
-                throw new Error('lineItemId is required');
-            }
-            if (!cartName) {
-                throw new Error('cartName is required');
-            }
+        var data = {
+            CartName: cartName,
+            LineItemId: lineItemId
+        };
 
-            var data = {
-                CartName: cartName,
-                LineItemId: lineItemId
-            };
+        return ComposerClient.remove(`/api/recurringcart/lineitem/`, data);
+    }
 
-            return ComposerClient.remove(`/api/recurringcart/lineitem/`, data);
+    public deleteLineItems(deleteLineItemsParam: IRecurringOrderLineItemsDeleteParam): Promise<any> {
+        const {lineItemsIds, cartName} = deleteLineItemsParam;
+        if (!lineItemsIds) {
+            throw new Error('lineItemsIds is required');
+        }
+        if (!cartName) {
+            throw new Error('cartName is required');
         }
 
-        public deleteLineItems(deleteLineItemsParam: IRecurringOrderLineItemsDeleteParam): Promise<any> {
-            const {lineItemsIds, cartName} = deleteLineItemsParam;
-            if (!lineItemsIds) {
-                throw new Error('lineItemsIds is required');
-            }
-            if (!cartName) {
-                throw new Error('cartName is required');
-            }
+        const datas = {
+            LineItemsIds: lineItemsIds,
+            cartName: cartName
+        };
 
-            const datas = {
-                LineItemsIds: lineItemsIds,
-                cartName: cartName
-            };
+        return ComposerClient.remove(`/api/recurringordercart/${cartName}/lineitems/byIds`, datas);
+    }
 
-            return ComposerClient.remove(`/api/recurringordercart/${cartName}/lineitems/byIds`, datas);
+    public getCustomerAddresses() {
+
+        return ComposerClient.get(`/api/recurringordercart/get-customer-addresses`);
+    }
+
+    public getCustomerPaymentMethods() {
+
+        return ComposerClient.get(`/api/recurringordercart/get-customer-payment-methods`);
+    }
+
+    public getRecurringOrderCartsByUser() {
+        return ComposerClient.get(`/api/recurringcart/upcoming-orders`);
+    }
+
+    public getRecurringOrderTemplatesByUser() {
+        return ComposerClient.get(`/api/recurringordertemplate/getrecurringordertemplates`);
+    }
+
+    public updateCartShippingAddress(updateCartAddressParam: IRecurringOrderUpdateTemplateAddressParam): Promise<any> {
+
+        const {billingAddressId, shippingAddressId, cartName, useSameForShippingAndBilling} = updateCartAddressParam;
+        if (!billingAddressId && !shippingAddressId) {
+            throw new Error('billingAddressId or shippingAddressId is required');
+        }
+        if (!cartName) {
+            throw new Error('cartName is required');
         }
 
-        public getCustomerAddresses() {
+        var data = {
+            billingAddressId: billingAddressId,
+            shippingAddressId: shippingAddressId,
+            cartName: cartName,
+            UseSameForShippingAndBilling: useSameForShippingAndBilling
+        };
 
-            return ComposerClient.get(`/api/recurringordercart/get-customer-addresses`);
+        return ComposerClient.put(`/api/recurringcart/address`, data);
+    }
+
+    public updateCartBillingAddress(updateTemplateAddressParam: IRecurringOrderUpdateTemplateAddressParam): Promise<any> {
+
+        const {billingAddressId, shippingAddressId, cartName, useSameForShippingAndBilling} = updateTemplateAddressParam;
+        if (!billingAddressId && !shippingAddressId) {
+            throw new Error('billingAddressId or shippingAddressId is required');
+        }
+        if (!cartName) {
+            throw new Error('cartName is required');
         }
 
-        public getCustomerPaymentMethods() {
+        var data = {
+            billingAddressId: billingAddressId,
+            shippingAddressId: shippingAddressId,
+            cartName: cartName,
+            UseSameForShippingAndBilling: useSameForShippingAndBilling
+        };
 
-            return ComposerClient.get(`/api/recurringordercart/get-customer-payment-methods`);
+        return ComposerClient.put(`/api/recurringordercart/${cartName}/billing-address`, data);
+    }
+
+    public updateTemplatePaymentMethod(updateTemplatePaymentMethodParam: IRecurringOrderUpdateTemplatePaymentMethodParam): Promise<any> {
+
+        const {paymentMethodId, cartName, providerName} = updateTemplatePaymentMethodParam;
+        if (!paymentMethodId) {
+            throw new Error('paymentMethodId is required');
+        }
+        if (!cartName) {
+            throw new Error('cartName is required');
+        }
+        if (!providerName) {
+            throw new Error('paymentMethodId is required');
         }
 
-        public getRecurringOrderCartsByUser() {
-            return ComposerClient.get(`/api/recurringcart/upcoming-orders`);
+        var data = {
+            paymentMethodId: paymentMethodId,
+            cartName: cartName,
+            providerName: providerName
+        };
+
+        return ComposerClient.put(`/api/recurringordercart/${cartName}/paymentmethod`, data);
+
+    }
+
+    public updateLineItemQuantity(updateLineItemQuantityParam: IRecurringOrderUpdateLineItemQuantityParam): Promise<any> {
+
+        const {lineItemId, quantity, cartName, recurringProgramName, recurringFrequencyName} = updateLineItemQuantityParam;
+
+        if (!lineItemId) {
+            throw new Error('lineItemId is required');
+        }
+        if (!quantity) {
+            throw new Error('quantity is required');
+        }
+        if (!cartName) {
+            throw new Error('cartName is required');
         }
 
-        public getRecurringOrderTemplatesByUser() {
-            return ComposerClient.get(`/api/recurringordertemplate/getrecurringordertemplates`);
+        const data = {
+            LineItemId: lineItemId,
+            Quantity: quantity,
+            CartName: cartName,
+            RecurringOrderProgramName: recurringProgramName,
+            RecurringOrderFrequencyName : recurringFrequencyName
+        };
+
+        return ComposerClient.put(`/api/recurringcart/lineitem/`, data);
+    }
+
+    public updateTemplateLineItemQuantity(updateLineItemQuantityParam: IRecurringOrderTemplateUpdateLineItemQuantityParam): Promise<any> {
+
+        const {lineItemId, quantity} = updateLineItemQuantityParam;
+
+        if (!lineItemId) {
+            throw new Error('lineItemId is required');
+        }
+        if (!quantity) {
+            throw new Error('quantity is required');
         }
 
-        public updateCartShippingAddress(updateCartAddressParam: IRecurringOrderUpdateTemplateAddressParam): Promise<any> {
+        const data = {
+            RecurringLineItemId: lineItemId,
+            Quantity: quantity
+        };
 
-            const {billingAddressId, shippingAddressId, cartName, useSameForShippingAndBilling} = updateCartAddressParam;
-            if (!billingAddressId && !shippingAddressId) {
-                throw new Error('billingAddressId or shippingAddressId is required');
-            }
-            if (!cartName) {
-                throw new Error('cartName is required');
-            }
+        return ComposerClient.put(`/api/recurringordertemplate/lineitemquantity/`, data);
+    }
 
-            var data = {
-                billingAddressId: billingAddressId,
-                shippingAddressId: shippingAddressId,
-                cartName: cartName,
-                UseSameForShippingAndBilling: useSameForShippingAndBilling
-            };
+    public getRecurringOrderProgramsByUser(): Promise<any> {
+        return ComposerClient.get(`/api/recurringordertemplate/get-recurring-order-programs-by-user/`);
+    }
 
-            return ComposerClient.put(`/api/recurringcart/address`, data);
+    public getRecurringOrderProgramsByNames(programsByNamesParam: IRecurringOrderProgramsByNamesParam): Promise<any> {
+
+        const {recurringOrderProgramNames} = programsByNamesParam;
+
+        if (!recurringOrderProgramNames) {
+            throw new Error('recurringOrderProgramNames is required');
         }
 
-        public updateCartBillingAddress(updateTemplateAddressParam: IRecurringOrderUpdateTemplateAddressParam): Promise<any> {
+        const data = {
+            RecurringOrderProgramNames: recurringOrderProgramNames
+        };
 
-            const {billingAddressId, shippingAddressId, cartName, useSameForShippingAndBilling} = updateTemplateAddressParam;
-            if (!billingAddressId && !shippingAddressId) {
-                throw new Error('billingAddressId or shippingAddressId is required');
-            }
-            if (!cartName) {
-                throw new Error('cartName is required');
-            }
+        return ComposerClient.post(`/api/recurringordercart/get-recurring-order-programs-by-names/`, data);
+    }
 
-            var data = {
-                billingAddressId: billingAddressId,
-                shippingAddressId: shippingAddressId,
-                cartName: cartName,
-                UseSameForShippingAndBilling: useSameForShippingAndBilling
-            };
+    public updateTemplateLineItem(templateLineItemUpdateParam: IRecurringOrderTemplateLineItemUpdateParam): Promise<any> {
+        const {
+            lineItemId,
+            paymentMethodId,
+            shippingAddressId,
+            billingAddressId,
+            nextOccurence,
+            frequencyName,
+            shippingProviderId,
+            shippingMethodName
+        } = templateLineItemUpdateParam;
 
-            return ComposerClient.put(`/api/recurringordercart/${cartName}/billing-address`, data);
+        if (!lineItemId) {
+            throw new Error('lineItemId is required');
+        }
+        if (!paymentMethodId) {
+            throw new Error('paymentMethodId is required');
+        }
+        if (!billingAddressId) {
+            throw new Error('billingAddressId is required');
+        }
+        if (!shippingAddressId) {
+            throw new Error('shippingAddressId is required');
+        }
+        if (!nextOccurence) {
+            throw new Error('nextOccurence is required');
+        }
+        if (!frequencyName) {
+            throw new Error('frequencyName is required');
+        }
+        if (!shippingProviderId) {
+            throw new Error('shippingProviderId is required');
+        }
+        if (!shippingMethodName) {
+            throw new Error('shippingMethodName is required');
         }
 
-        public updateTemplatePaymentMethod(updateTemplatePaymentMethodParam: IRecurringOrderUpdateTemplatePaymentMethodParam): Promise<any> {
+        const data = {
+            LineItemId: lineItemId,
+            PaymentMethodId: paymentMethodId,
+            ShippingAddressId: shippingAddressId,
+            BillingAddressId: billingAddressId,
+            NextOccurence: nextOccurence,
+            RecurringOrderFrequencyName: frequencyName,
+            ShippingProviderId: shippingProviderId,
+            ShippingMethodName: shippingMethodName
+        };
 
-            const {paymentMethodId, cartName, providerName} = updateTemplatePaymentMethodParam;
-            if (!paymentMethodId) {
-                throw new Error('paymentMethodId is required');
-            }
-            if (!cartName) {
-                throw new Error('cartName is required');
-            }
-            if (!providerName) {
-                throw new Error('paymentMethodId is required');
-            }
+        return ComposerClient.put(`/api/recurringordertemplate/lineitem/`, data);
+    }
 
-            var data = {
-                paymentMethodId: paymentMethodId,
-                cartName: cartName,
-                providerName: providerName
-            };
-
-            return ComposerClient.put(`/api/recurringordercart/${cartName}/paymentmethod`, data);
-
+    public deleteTemplateLineItem(deleteTemplateLineItemParam: IRecurringOrderTemplateLineItemDeleteParam): Promise<any> {
+        const {lineItemId} = deleteTemplateLineItemParam;
+        if (!lineItemId) {
+            throw new Error('lineItemId is required');
         }
 
-        public updateLineItemQuantity(updateLineItemQuantityParam: IRecurringOrderUpdateLineItemQuantityParam): Promise<any> {
+        const data = {
+            LineItemId: lineItemId
+        };
+        return ComposerClient.remove(`/api/recurringordertemplate/lineitem/`, data);
+    }
 
-            const {lineItemId, quantity, cartName, recurringProgramName, recurringFrequencyName} = updateLineItemQuantityParam;
-
-            if (!lineItemId) {
-                throw new Error('lineItemId is required');
-            }
-            if (!quantity) {
-                throw new Error('quantity is required');
-            }
-            if (!cartName) {
-                throw new Error('cartName is required');
-            }
-
-            const data = {
-                LineItemId: lineItemId,
-                Quantity: quantity,
-                CartName: cartName,
-                RecurringOrderProgramName: recurringProgramName,
-                RecurringOrderFrequencyName : recurringFrequencyName
-            };
-
-            return ComposerClient.put(`/api/recurringcart/lineitem/`, data);
+    public deleteTemplateLineItems(deleteTemplateLineItemsParam: IRecurringOrderTemplateLineItemsDeleteParam): Promise<any> {
+        const {lineItemsIds} = deleteTemplateLineItemsParam;
+        if (!lineItemsIds) {
+            throw new Error('lineItemsIds is required');
         }
 
-        public updateTemplateLineItemQuantity(updateLineItemQuantityParam: IRecurringOrderTemplateUpdateLineItemQuantityParam): Promise<any> {
+        const datas = {
+            LineItemsIds: lineItemsIds,
+        };
 
-            const {lineItemId, quantity} = updateLineItemQuantityParam;
+        return ComposerClient.remove(`/api/recurringordertemplate/lineitems/byIds`, datas);
+    }
 
-            if (!lineItemId) {
-                throw new Error('lineItemId is required');
-            }
-            if (!quantity) {
-                throw new Error('quantity is required');
-            }
+    public getCartContainsRecurrence(): Promise<any> {
+        return ComposerClient.get(`/api/recurringordercart/get-cart-contains-recurrence`);
+    }
 
-            const data = {
-                RecurringLineItemId: lineItemId,
-                Quantity: quantity
-            };
+    public getRecurrenceConfigIsActive(): Promise<any> {
+        return ComposerClient.get(`/api/recurringordercart/get-recurrence-config-is-active`);
+    }
 
-            return ComposerClient.put(`/api/recurringordertemplate/lineitemquantity/`, data);
+    public getCanRemovePaymentMethod(paymentMethodId): Promise<any> {
+
+        const datas = {
+            PaymentMethodId: paymentMethodId,
+        };
+        return ComposerClient.post(`/api/recurringordertemplate/get-can-remove-payment-method`, datas);
+    }
+
+    public getRecurringOrderCartSummaries(): Promise<any> {
+        return ComposerClient.get(`/api/recurringordercart/customer-cart-summaries`);
+    }
+
+    public addRecurringOrderCartLineItem(addLineItemQuantityParam: IAddRecurringOrderCartLineItemParam): Promise<any> {
+        if (!addLineItemQuantityParam.cartName) {
+            throw new Error('billingAddressId is required');
+        }
+        if (!addLineItemQuantityParam.productId) {
+            throw new Error('productId is required');
+        }
+        if (!addLineItemQuantityParam.productDisplayName) {
+            throw new Error('productDisplayName is required');
+        }
+        if (!addLineItemQuantityParam.sku) {
+            throw new Error('sku is required');
+        }
+        if (!addLineItemQuantityParam.quantity) {
+            throw new Error('quantity is required');
         }
 
-        public getRecurringOrderProgramsByUser(): Promise<any> {
-            return ComposerClient.get(`/api/recurringordertemplate/get-recurring-order-programs-by-user/`);
+        return ComposerClient.post(`/api/recurringordercart/lineitem`, addLineItemQuantityParam);
+    }
+
+    public updateCartShippingMethod(updateCartShippingMethodParam: IRecurringOrderCartUpdateShippingMethodParam): Promise<any> {
+        if (!updateCartShippingMethodParam.shippingProviderId) {
+            throw new Error('shippingProviderId is required');
+        }
+        if (!updateCartShippingMethodParam.shippingMethodName) {
+            throw new Error('shippingMethodName is required');
+        }
+        if (!updateCartShippingMethodParam.cartName) {
+            throw new Error('cartName is required');
         }
 
-        public getRecurringOrderProgramsByNames(programsByNamesParam: IRecurringOrderProgramsByNamesParam): Promise<any> {
+        return ComposerClient.put(`/api/recurringcart/shippingmethod`,
+            updateCartShippingMethodParam);
+    }
 
-            const {recurringOrderProgramNames} = programsByNamesParam;
+    public getAnonymousCartSignInUrl(): Promise<any> {
+        return ComposerClient.get(`/api/recurringcart/getanonymouscartsigninurl`);
+    }
 
-            if (!recurringOrderProgramNames) {
-                throw new Error('recurringOrderProgramNames is required');
-            }
-
-            const data = {
-                RecurringOrderProgramNames: recurringOrderProgramNames
-            };
-
-            return ComposerClient.post(`/api/recurringordercart/get-recurring-order-programs-by-names/`, data);
+    public getCartShippingMethods(getCartShippingMethodsParam: IRecurringOrderGetCartShippingMethods): Promise<any> {
+        if (!getCartShippingMethodsParam.CartName) {
+            throw new Error('CartName is required');
         }
 
-        public updateTemplateLineItem(templateLineItemUpdateParam: IRecurringOrderTemplateLineItemUpdateParam): Promise<any> {
-            const {
-                lineItemId,
-                paymentMethodId,
-                shippingAddressId,
-                billingAddressId,
-                nextOccurence,
-                frequencyName,
-                shippingProviderId,
-                shippingMethodName
-            } = templateLineItemUpdateParam;
+        return ComposerClient.post(`/api/cart/shippingmethodsbycartname`,
+            getCartShippingMethodsParam);
+    }
 
-            if (!lineItemId) {
-                throw new Error('lineItemId is required');
-            }
-            if (!paymentMethodId) {
-                throw new Error('paymentMethodId is required');
-            }
-            if (!billingAddressId) {
-                throw new Error('billingAddressId is required');
-            }
-            if (!shippingAddressId) {
-                throw new Error('shippingAddressId is required');
-            }
-            if (!nextOccurence) {
-                throw new Error('nextOccurence is required');
-            }
-            if (!frequencyName) {
-                throw new Error('frequencyName is required');
-            }
-            if (!shippingProviderId) {
-                throw new Error('shippingProviderId is required');
-            }
-            if (!shippingMethodName) {
-                throw new Error('shippingMethodName is required');
-            }
+    public getOrderTemplateShippingMethods(): Promise<any> {
+        return ComposerClient.get(`/api/cart/shippingmethodsscope`);
+    }
 
-            const data = {
-                LineItemId: lineItemId,
-                PaymentMethodId: paymentMethodId,
-                ShippingAddressId: shippingAddressId,
-                BillingAddressId: billingAddressId,
-                NextOccurence: nextOccurence,
-                RecurringOrderFrequencyName: frequencyName,
-                ShippingProviderId: shippingProviderId,
-                ShippingMethodName: shippingMethodName
-            };
+    public getInactifProductsFromCustomer(): Promise<any> {
+        return ComposerClient.get(`/api/recurringordertemplate/inactifProducts`);
+    }
 
-            return ComposerClient.put(`/api/recurringordertemplate/lineitem/`, data);
+    public clearCustomerInactifItems(): Promise<any> {
+        return ComposerClient.get(`/api/recurringordertemplate/clear-customer-inactif-items`);
+    }
+
+    public getRecurringCart(getRecurringCartParam: IRecurringOrderCartParam): Promise<any> {
+        const {cartName} = getRecurringCartParam;
+        if (!cartName) {
+            throw new Error('cartName is required');
         }
 
-        public deleteTemplateLineItem(deleteTemplateLineItemParam: IRecurringOrderTemplateLineItemDeleteParam): Promise<any> {
-            const {lineItemId} = deleteTemplateLineItemParam;
-            if (!lineItemId) {
-                throw new Error('lineItemId is required');
-            }
+        const data = {
+            Name: cartName,
+        };
 
-            const data = {
-                LineItemId: lineItemId
-            };
-            return ComposerClient.remove(`/api/recurringordertemplate/lineitem/`, data);
+        return ComposerClient.post(`/api/recurringcart/getrecurringcart`, data);
+    }
+
+    public getCartPaymentMethods(getCartPaymentMethodsParam: IRecurringOrderGetCartPaymentMethods): Promise<any> {
+        const {cartName} = getCartPaymentMethodsParam;
+        if (!cartName) {
+            throw new Error('cartName is required');
         }
 
-        public deleteTemplateLineItems(deleteTemplateLineItemsParam: IRecurringOrderTemplateLineItemsDeleteParam): Promise<any> {
-            const {lineItemsIds} = deleteTemplateLineItemsParam;
-            if (!lineItemsIds) {
-                throw new Error('lineItemsIds is required');
-            }
+        const data = {
+            CartName: cartName,
+        };
 
-            const datas = {
-                LineItemsIds: lineItemsIds,
-            };
+        return ComposerClient.post(`/api/payment/recurringcartspaymentmethods`, data);
+    }
 
-            return ComposerClient.remove(`/api/recurringordertemplate/lineitems/byIds`, datas);
+    public updateCartPaymentMethod(updateCartPaymentMethodParam: IRecurringOrderCartUpdatePaymentMethodParam): Promise<any> {
+        if (!updateCartPaymentMethodParam.paymentId) {
+            throw new Error('paymentId is required');
+        }
+        if (!updateCartPaymentMethodParam.paymentProviderName) {
+            throw new Error('paymentProviderName is required');
+        }
+        if (!updateCartPaymentMethodParam.cartName) {
+            throw new Error('cartName is required');
+        }
+        if (!updateCartPaymentMethodParam.paymentMethodId) {
+            throw new Error('paymentMethodId is required');
+        }
+        if (!updateCartPaymentMethodParam.paymentType) {
+            throw new Error('paymentType is required');
         }
 
-        public getCartContainsRecurrence(): Promise<any> {
-            return ComposerClient.get(`/api/recurringordercart/get-cart-contains-recurrence`);
+        return ComposerClient.put(`/api/recurringcart/paymentmethod`,
+            updateCartPaymentMethodParam);
+    }
+
+    public getRecurringTemplateDetail(recurringOrderTemplateId: string): Promise<any> {
+        if (!recurringOrderTemplateId) {
+            throw new Error('recurringOrderTemplateId is required');
         }
 
-        public getRecurrenceConfigIsActive(): Promise<any> {
-            return ComposerClient.get(`/api/recurringordercart/get-recurrence-config-is-active`);
+        const data = {
+            RecurringOrderTemplateId: recurringOrderTemplateId,
+        };
+
+        return ComposerClient.post(`/api/recurringordertemplate/getrecurringordertemplatedetails`, data);
+    }
+
+    public getTemplatePaymentMethods(getTemplatePaymentMethodsParam: IRecurringOrderGetTemplatePaymentMethods): Promise<any> {
+        const {id} = getTemplatePaymentMethodsParam;
+        if (!id) {
+            throw new Error('id is required');
         }
 
-        public getCanRemovePaymentMethod(paymentMethodId): Promise<any> {
+        const data = {
+            Id: id,
+        };
 
-            const datas = {
-                PaymentMethodId: paymentMethodId,
-            };
-            return ComposerClient.post(`/api/recurringordertemplate/get-can-remove-payment-method`, datas);
-        }
-
-        public getRecurringOrderCartSummaries(): Promise<any> {
-            return ComposerClient.get(`/api/recurringordercart/customer-cart-summaries`);
-        }
-
-        public addRecurringOrderCartLineItem(addLineItemQuantityParam: IAddRecurringOrderCartLineItemParam): Promise<any> {
-            if (!addLineItemQuantityParam.cartName) {
-                throw new Error('billingAddressId is required');
-            }
-            if (!addLineItemQuantityParam.productId) {
-                throw new Error('productId is required');
-            }
-            if (!addLineItemQuantityParam.productDisplayName) {
-                throw new Error('productDisplayName is required');
-            }
-            if (!addLineItemQuantityParam.sku) {
-                throw new Error('sku is required');
-            }
-            if (!addLineItemQuantityParam.quantity) {
-                throw new Error('quantity is required');
-            }
-
-            return ComposerClient.post(`/api/recurringordercart/lineitem`, addLineItemQuantityParam);
-        }
-
-        public updateCartShippingMethod(updateCartShippingMethodParam: IRecurringOrderCartUpdateShippingMethodParam): Promise<any> {
-            if (!updateCartShippingMethodParam.shippingProviderId) {
-                throw new Error('shippingProviderId is required');
-            }
-            if (!updateCartShippingMethodParam.shippingMethodName) {
-                throw new Error('shippingMethodName is required');
-            }
-            if (!updateCartShippingMethodParam.cartName) {
-                throw new Error('cartName is required');
-            }
-
-            return ComposerClient.put(`/api/recurringcart/shippingmethod`,
-                updateCartShippingMethodParam);
-        }
-
-        public getAnonymousCartSignInUrl(): Promise<any> {
-            return ComposerClient.get(`/api/recurringcart/getanonymouscartsigninurl`);
-        }
-
-        public getCartShippingMethods(getCartShippingMethodsParam: IRecurringOrderGetCartShippingMethods): Promise<any> {
-            if (!getCartShippingMethodsParam.CartName) {
-                throw new Error('CartName is required');
-            }
-
-            return ComposerClient.post(`/api/cart/shippingmethodsbycartname`,
-                getCartShippingMethodsParam);
-        }
-
-        public getOrderTemplateShippingMethods(): Promise<any> {
-            return ComposerClient.get(`/api/cart/shippingmethodsscope`);
-        }
-
-        public getInactifProductsFromCustomer(): Promise<any> {
-            return ComposerClient.get(`/api/recurringordertemplate/inactifProducts`);
-        }
-
-        public clearCustomerInactifItems(): Promise<any> {
-            return ComposerClient.get(`/api/recurringordertemplate/clear-customer-inactif-items`);
-        }
-
-        public getRecurringCart(getRecurringCartParam: IRecurringOrderCartParam): Promise<any> {
-            const {cartName} = getRecurringCartParam;
-            if (!cartName) {
-                throw new Error('cartName is required');
-            }
-
-            const data = {
-                Name: cartName,
-            };
-
-            return ComposerClient.post(`/api/recurringcart/getrecurringcart`, data);
-        }
-
-        public getCartPaymentMethods(getCartPaymentMethodsParam: IRecurringOrderGetCartPaymentMethods): Promise<any> {
-            const {cartName} = getCartPaymentMethodsParam;
-            if (!cartName) {
-                throw new Error('cartName is required');
-            }
-
-            const data = {
-                CartName: cartName,
-            };
-
-            return ComposerClient.post(`/api/payment/recurringcartspaymentmethods`, data);
-        }
-
-
-        public updateCartPaymentMethod(updateCartPaymentMethodParam: IRecurringOrderCartUpdatePaymentMethodParam): Promise<any> {
-            if (!updateCartPaymentMethodParam.paymentId) {
-                throw new Error('paymentId is required');
-            }
-            if (!updateCartPaymentMethodParam.paymentProviderName) {
-                throw new Error('paymentProviderName is required');
-            }
-            if (!updateCartPaymentMethodParam.cartName) {
-                throw new Error('cartName is required');
-            }
-            if (!updateCartPaymentMethodParam.paymentMethodId) {
-                throw new Error('paymentMethodId is required');
-            }
-            if (!updateCartPaymentMethodParam.paymentType) {
-                throw new Error('paymentType is required');
-            }
-
-            return ComposerClient.put(`/api/recurringcart/paymentmethod`,
-                updateCartPaymentMethodParam);
-        }
-
-        public getRecurringTemplateDetail(recurringOrderTemplateId: string): Promise<any> {
-            if (!recurringOrderTemplateId) {
-                throw new Error('recurringOrderTemplateId is required');
-            }
-
-            const data = {
-                RecurringOrderTemplateId: recurringOrderTemplateId,
-            };
-
-            return ComposerClient.post(`/api/recurringordertemplate/getrecurringordertemplatedetails`, data);
-        }
-
-        public getTemplatePaymentMethods(getTemplatePaymentMethodsParam: IRecurringOrderGetTemplatePaymentMethods): Promise<any> {
-            const {id} = getTemplatePaymentMethodsParam;
-            if (!id) {
-                throw new Error('id is required');
-            }
-
-            const data = {
-                Id: id,
-            };
-
-            return ComposerClient.post(`/api/payment/recurringorderstemplatespaymentmethods`, data);
-        }
+        return ComposerClient.post(`/api/payment/recurringorderstemplatespaymentmethods`, data);
     }
 }

@@ -1,8 +1,5 @@
-namespace Orckestra.Composer {
+export enum CacheError {
 
-    export enum CacheError {
-
-        NotFound,
-        Expired
-    }
+    NotFound,
+    Expired
 }

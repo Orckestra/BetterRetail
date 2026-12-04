@@ -1,15 +1,12 @@
-namespace Orckestra.Composer {
+export interface IStorageItem<T> {
 
-    export interface IStorageItem<T> {
+    /**
+     * The unique identifier of the object stored or to be stored.
+     */
+    id: string;
 
-        /**
-         * The unique identifier of the object stored or to be stored.
-         */
-        id: string;
-
-        /**
-         * The object stored or to be stored.
-         */
-        value: T;
-    }
+    /**
+     * The object stored or to be stored.
+     */
+    value: T;
 }

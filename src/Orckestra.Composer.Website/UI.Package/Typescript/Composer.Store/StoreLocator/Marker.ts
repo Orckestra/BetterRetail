@@ -1,56 +1,49 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../../Typings/googlemaps/google.maps.d.ts' />
+export class Marker {
+    private _key: any;
+    private _value: MarkerWithLabel;
+    private _storeNumber: string;
+    private _isCluster: boolean;
 
-namespace Orckestra.Composer {
-    'use strict';
+    constructor(marker: MarkerWithLabel) {
+        this._value = marker;
+    }
 
-    export class Marker {
-        private _key: any;
-        private _value: MarkerWithLabel;
-        private _storeNumber: string;
-        private _isCluster: boolean;
+    get key(): any {
+        return this._key;
+    }
 
-        constructor(marker: MarkerWithLabel) {
-            this._value = marker;
-        }
+    get value(): MarkerWithLabel {
+        return this._value;
+    }
 
-        get key(): any {
-            return this._key;
-        }
+    set key(key: any) {
+        this._key = key;
+    }
 
-        get value(): MarkerWithLabel {
-            return this._value;
-        }
+    set value(marker: MarkerWithLabel) {
+        this._value = marker;
+    }
 
-        set key(key: any) {
-            this._key = key;
-        }
+    get storeNumber() {
+        return this._storeNumber;
+    }
+    set storeNumber(value: string) {
+        this._storeNumber = value;
+    }
 
-        set value(marker: MarkerWithLabel) {
-            this._value = marker;
-        }
+    get isCluster() {
+        return this._isCluster;
+    }
 
-        get storeNumber() {
-            return this._storeNumber;
-        }
-        set storeNumber(value: string) {
-            this._storeNumber = value;
-        }
+    set isCluster(value: boolean) {
+        this._isCluster = value;
+    }
 
-        get isCluster() {
-            return this._isCluster;
-        }
+    public setMap(map) {
+        this._value.setMap(map);
+    }
 
-        set isCluster(value: boolean) {
-            this._isCluster = value;
-        }
-
-        public setMap(map) {
-            this._value.setMap(map);
-        }
-
-        public setPosition(position: google.maps.LatLng) {
-            this._value.setPosition(position);
-        }
+    public setPosition(position: google.maps.LatLng) {
+        this._value.setPosition(position);
     }
 }

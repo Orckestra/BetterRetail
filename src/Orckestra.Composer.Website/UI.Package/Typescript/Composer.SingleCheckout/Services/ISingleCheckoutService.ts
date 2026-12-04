@@ -1,68 +1,69 @@
-///<reference path='../../../Typings/tsd.d.ts' />
+import type { BaseCheckoutPaymentProvider } from '../Payment/BaseCheckoutPaymentProvider';
+import type { IActivePaymentViewModel } from '../Payment/ViewModels/IActivePaymentViewModel';
+import type { ICheckoutPaymentViewModel } from '../Payment/ViewModels/ICheckoutPaymentViewModel';
+import type { ICompleteCheckoutResult, IUpdateCartResult } from '../../Repositories/ICartRepository';
+import type { IController } from '../../Mvc/IController';
 
-namespace Orckestra.Composer {
+export interface ISingleCheckoutService {
 
-    export interface ISingleCheckoutService {
+    VueCheckout: any;
+    VueCheckoutMixins: any;
 
-        VueCheckout: any;
-        VueCheckoutMixins: any;
+    registerController(controller: IController);
 
-        registerController(controller: IController);
+    unregisterController(controllerName: string);
 
-        unregisterController(controllerName: string);
+    getCart(): Promise<any>;
 
-        getCart(): Promise<any>;
+    calculateStartStep(cart: any, isAuthenticated: boolean): number;
 
-        calculateStartStep(cart: any, isAuthenticated: boolean): number;
+    customerFulfilled(cart: any): boolean;
 
-        customerFulfilled(cart: any): boolean;
+    shippingFulfilled(cart: any, isAuthenticated: boolean): boolean;
 
-        shippingFulfilled(cart: any, isAuthenticated: boolean): boolean;
+    billingFulfilled(cart: any, isAuthenticated: boolean): boolean;
 
-        billingFulfilled(cart: any, isAuthenticated: boolean): boolean;
+    removeCartItem(id, productId): Promise<any>;
 
-        removeCartItem(id, productId): Promise<any>;
+    updateCartItem(id: string, quantity: number, productId: string,
+        recurringOrderFrequencyName?: string,
+        recurringOrderProgramName?: string): Promise<any>;
 
-        updateCartItem(id: string, quantity: number, productId: string,
-            recurringOrderFrequencyName?: string,
-            recurringOrderProgramName?: string): Promise<any>;
+    updateCart(controllerNames?: Array<string>): Promise<IUpdateCartResult>;
 
-        updateCart(controllerNames?: Array<string>): Promise<IUpdateCartResult>;
+    updatePaymentMethod(param: any): Promise<IActivePaymentViewModel>;
 
-        updatePaymentMethod(param: any): Promise<IActivePaymentViewModel>;
+    completeCheckout(): Promise<ICompleteCheckoutResult>;
 
-        completeCheckout(): Promise<ICompleteCheckoutResult>;
+    updatePostalCode(postalCode: string): Promise<void>;
 
-        updatePostalCode(postalCode: string): Promise<void>;
+    invalidateCache(): Promise<void>;
 
-        invalidateCache(): Promise<void>;
+    getPaymentProviders(paymentProviders: Array<any>) : Array<BaseCheckoutPaymentProvider>;
 
-        getPaymentProviders(paymentProviders: Array<any>) : Array<BaseCheckoutPaymentProvider>;
+    getPaymentCheckout(): Promise<ICheckoutPaymentViewModel>;
 
-        getPaymentCheckout(): Promise<ICheckoutPaymentViewModel>;
+    updateBillingPostalCode(postalCode: string): Promise<void>;
 
-        updateBillingPostalCode(postalCode: string): Promise<void>;
+    collectViewModelNamesForUpdateCart():  Promise<any>;
 
-        collectViewModelNamesForUpdateCart():  Promise<any>;
+    setOrderConfirmationToCache(orderConfirmationviewModel : any) : void;
 
-        setOrderConfirmationToCache(orderConfirmationviewModel : any) : void;
+    clearOrderConfirmationFromCache(): void;
 
-        clearOrderConfirmationFromCache(): void;
+    setOrderToCache(orderConfirmationviewModel : any) : void;
 
-        setOrderToCache(orderConfirmationviewModel : any) : void;
+    saveAddressToMyAccountAddressBook(address: any): Promise<any>;
 
-        saveAddressToMyAccountAddressBook(address: any): Promise<any>;
+    updateAddressInMyAccountAddressBook(address: any): Promise<any>;
 
-        updateAddressInMyAccountAddressBook(address: any): Promise<any>;
+    deleteAddress(addressId: any): Promise<any>;
 
-        deleteAddress(addressId: any): Promise<any>;
+    loginUser(formData: any): Promise<any>;
 
-        loginUser(formData: any): Promise<any>;
+    checkUserExist(username: string): Promise<boolean>;
 
-        checkUserExist(username: string): Promise<boolean>;
+    loadUserAddresses(): Promise<any>;
 
-        loadUserAddresses(): Promise<any>;
-
-        isAddressBookIdEmpty(id): boolean;
-    }
+    isAddressBookIdEmpty(id): boolean;
 }

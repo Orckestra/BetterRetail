@@ -1,95 +1,91 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Mvc/Controller.ts' />
-///<reference path='../../Mvc/IControllerActionContext.ts' />
-///<reference path='../../Composer.Cart/WishList/WishListRepository.ts' />
-///<reference path='../../Composer.Cart/WishList/Services/WishListService.ts' />
-///<reference path='../../Composer.Cart/CartSummary/CartService.ts' />
-///<reference path='../../Repositories/CartRepository.ts' />
-///<reference path='../../Composer.Product/Product/ProductHelpers.ts' />
+import type { ICartService } from '../../Composer.Cart/CartSummary/ICartService';
+import type { IWishListService } from '../../Composer.Cart/WishList/Services/IWishListService';
+import { CartService } from '../../Composer.Cart/CartSummary/CartService';
+import { Controller } from '../../Mvc/Controller';
+import { ProductsHelper } from '../../Composer.Product/Product/ProductHelpers';
+import { WishListRepository } from '../../Composer.Cart/WishList/WishListRepository';
+import { WishListService } from '../../Composer.Cart/WishList/Services/WishListService';
 
-namespace Orckestra.Composer {
+export class WishListController extends Controller {
 
-    export class WishListController extends Orckestra.Composer.Controller {
+    protected _wishListService: IWishListService = new WishListService(new WishListRepository(), this.eventHub);
+    protected _cartService: ICartService = CartService.getInstance();
+    protected VueWishList: Vue;
 
-        protected _wishListService: IWishListService = new WishListService(new WishListRepository(), this.eventHub);
-        protected _cartService: ICartService = CartService.getInstance();
-        protected VueWishList: Vue;
+    public initialize() {
 
-        public initialize() {
+        super.initialize();
 
-            super.initialize();
+        const vueId = this.context.container.data("vueid");
+        const self = this;
 
-            const vueId = this.context.container.data("vueid");
-            const self = this;
+        this.VueWishList = new Vue({
+            el: '#' + vueId,
 
-            this.VueWishList = new Vue({
-                el: '#' + vueId,
-
-                data: {
-                    Items: [],
-                    ActiveProductId: undefined,
-                    ...this.context.viewModel
-                },
-                computed: {
-                    Total() {
-                        return this.Items.length;
-                    }
-                },
-                methods: {
-                    addToCart(item) {
-                        const price = item.IsOnSale ? item.ListPrice : item.DefaultListPrice;
-
-                        item.Loading = true;
-                        this.Items = [...this.Items];
-
-                        self.eventHub.publish('wishListLineItemAddingToCart', {
-                            data: ProductsHelper.getProductDataForAnalytics(
-                                item,
-                                item.VariantId,
-                                price,
-                                self.getListNameForAnalytics(), 1
-                            )
-                        });
-
-                        self._cartService.addLineItem(item, price, item.VariantId, 1, self.getListNameForAnalytics())
-                            .then(() => {
-                                item.Loading = false;
-                                this.Items = [...this.Items];
-                            })
-                    },
-                    copyShareUrl(shareUrl) {
-                        (navigator as any).clipboard.writeText(shareUrl);
-
-                        self.eventHub.publish('wishListCopyingShareUrl', {
-                            data: {}
-                        });
-                    },
-                    deleteLineItem(lineItemId) {
-                        const item = this.Items.find(x => x.Id === lineItemId)
-                        if (item) {
-                            item.Removing = true;
-                            this.Items = [...this.Items];
-                        }
-
-                        self._wishListService.removeLineItem(lineItemId)
-                            .then(wishList => {
-                                this.Items = this.Items.filter(x => x.Id !== lineItemId)
-                            })
-                    },
-                    onMouseover(searchProduct) {
-                        const { ProductId, VariantId } = searchProduct;
-                        if (this.ActiveProductId) return;
-                        this.ActiveProductId = VariantId ? VariantId: ProductId;
-                    },
-                    onMouseleave(searchProduct) {
-                        this.ActiveProductId = undefined;
-                    }
+            data: {
+                Items: [],
+                ActiveProductId: undefined,
+                ...this.context.viewModel
+            },
+            computed: {
+                Total() {
+                    return this.Items.length;
                 }
-            });
-        }
+            },
+            methods: {
+                addToCart(item) {
+                    const price = item.IsOnSale ? item.ListPrice : item.DefaultListPrice;
 
-        protected getListNameForAnalytics(): string {
-            throw new Error('ListName not defined for this controller');
-        }
+                    item.Loading = true;
+                    this.Items = [...this.Items];
+
+                    self.eventHub.publish('wishListLineItemAddingToCart', {
+                        data: ProductsHelper.getProductDataForAnalytics(
+                            item,
+                            item.VariantId,
+                            price,
+                            self.getListNameForAnalytics(), 1
+                        )
+                    });
+
+                    self._cartService.addLineItem(item, price, item.VariantId, 1, self.getListNameForAnalytics())
+                        .then(() => {
+                            item.Loading = false;
+                            this.Items = [...this.Items];
+                        })
+                },
+                copyShareUrl(shareUrl) {
+                    (navigator as any).clipboard.writeText(shareUrl);
+
+                    self.eventHub.publish('wishListCopyingShareUrl', {
+                        data: {}
+                    });
+                },
+                deleteLineItem(lineItemId) {
+                    const item = this.Items.find(x => x.Id === lineItemId)
+                    if (item) {
+                        item.Removing = true;
+                        this.Items = [...this.Items];
+                    }
+
+                    self._wishListService.removeLineItem(lineItemId)
+                        .then(wishList => {
+                            this.Items = this.Items.filter(x => x.Id !== lineItemId)
+                        })
+                },
+                onMouseover(searchProduct) {
+                    const { ProductId, VariantId } = searchProduct;
+                    if (this.ActiveProductId) return;
+                    this.ActiveProductId = VariantId ? VariantId: ProductId;
+                },
+                onMouseleave(searchProduct) {
+                    this.ActiveProductId = undefined;
+                }
+            }
+        });
+    }
+
+    protected getListNameForAnalytics(): string {
+        throw new Error('ListName not defined for this controller');
     }
 }

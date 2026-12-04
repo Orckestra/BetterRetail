@@ -1,13 +1,10 @@
-///<reference path='../../Typings/tsd.d.ts' />
-///<reference path='../Mvc/Controller.ts' />
+import type { IController } from '../Mvc/IController';
 
-namespace Orckestra.Composer {
-    export interface IBaseSingleCheckoutController extends IController {
+export interface IBaseSingleCheckoutController extends IController {
 
-        viewModelName: string;
+    viewModelName: string;
 
-        getUpdateModelPromise(): Promise<any>;
+    getUpdateModelPromise(): Promise<any>;
 
-        getViewModelNameForUpdatePromise(): Promise<any>;
-    }
+    getViewModelNameForUpdatePromise(): Promise<any>;
 }

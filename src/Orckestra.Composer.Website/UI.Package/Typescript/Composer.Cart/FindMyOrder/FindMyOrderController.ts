@@ -1,66 +1,62 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Mvc/Controller.ts' />
-///<reference path='../../Mvc/IControllerActionContext.ts' />
-///<reference path='../../JQueryPlugins/ISerializeObjectJqueryPlugin.ts' />
-///<reference path='./IFindOrderService.ts' />
-///<reference path='./FindOrderService.ts' />
-///<reference path='./IGetOrderDetailsUrlRequest.ts' />
-///<reference path='./IGuestOrderDetailsViewModel.ts' />
-///<reference path='./IFindMyOrderViewModel.ts' />
+import type { IControllerActionContext } from '../../Mvc/IControllerActionContext';
+import type { IFindMyOrderViewModel } from './IFindMyOrderViewModel';
+import type { IFindOrderService } from './IFindOrderService';
+import type { IGetOrderDetailsUrlRequest } from './IGetOrderDetailsUrlRequest';
+import type { IGuestOrderDetailsViewModel } from './IGuestOrderDetailsViewModel';
+import type { ISerializeObjectJqueryPlugin } from '../../JQueryPlugins/ISerializeObjectJqueryPlugin';
+import type { UIBusyHandle } from '../../UI/UIBusyHandle';
+import { Controller } from '../../Mvc/Controller';
+import { FindOrderService } from './FindOrderService';
 
-namespace Orckestra.Composer {
-    'use strict';
+export class FindMyOrderController extends Controller {
+    private findOrderService: IFindOrderService;
 
-    export class FindMyOrderController extends Orckestra.Composer.Controller {
-        private findOrderService: IFindOrderService;
+    public initialize() {
 
-        public initialize() {
+       super.initialize();
 
-           super.initialize();
+       this.registerFormsForValidation(this.context.container.find('form'));
 
-           this.registerFormsForValidation(this.context.container.find('form'));
+       this.findOrderService = new FindOrderService(this.eventHub);
+    }
 
-           this.findOrderService = new FindOrderService(this.eventHub);
-        }
+    public getWindow(): Window {
+        return window;
+    }
 
-        public getWindow(): Window {
-            return window;
-        }
+    public onFindMyOrder(actionContext: IControllerActionContext): void {
+        actionContext.event.preventDefault();
 
-        public onFindMyOrder(actionContext: IControllerActionContext): void {
-            actionContext.event.preventDefault();
+        var busy: UIBusyHandle = this.asyncBusy();
 
-            var busy: UIBusyHandle = this.asyncBusy();
+        var request = <IGetOrderDetailsUrlRequest>(<ISerializeObjectJqueryPlugin>actionContext.elementContext).serializeObject();
 
-            var request = <IGetOrderDetailsUrlRequest>(<ISerializeObjectJqueryPlugin>actionContext.elementContext).serializeObject();
+        this.findOrderAsync(request)
+            .then((vm: IGuestOrderDetailsViewModel) => {
+                this.getWindow().location.href = vm.Url;
+            })
+            .catch(reason => {
+                busy.done();
 
-            this.findOrderAsync(request)
-                .then((vm: IGuestOrderDetailsViewModel) => {
-                    this.getWindow().location.href = vm.Url;
-                })
-                .catch(reason => {
-                    busy.done();
+                if (reason.status && reason.status === 404) {
+                    this.handleOrderNotFound(reason, request);
+                } else {
+                    console.error(reason);
+                }
+            });
+    }
 
-                    if (reason.status && reason.status === 404) {
-                        this.handleOrderNotFound(reason, request);
-                    } else {
-                        console.error(reason);
-                    }
-                });
-        }
+    private findOrderAsync(request: IGetOrderDetailsUrlRequest): Promise<IGuestOrderDetailsViewModel> {
+        return this.findOrderService.getOrderDetailsUrl(request);
+    }
 
-        private findOrderAsync(request: IGetOrderDetailsUrlRequest): Promise<IGuestOrderDetailsViewModel> {
-            return this.findOrderService.getOrderDetailsUrl(request);
-        }
+    private handleOrderNotFound(reason: any, request: IGetOrderDetailsUrlRequest): void {
+        var vm: IFindMyOrderViewModel = {
+            Email: request.Email,
+            OrderNumber: request.OrderNumber,
+            OrderNotFound: true
+        };
 
-        private handleOrderNotFound(reason: any, request: IGetOrderDetailsUrlRequest): void {
-            var vm: IFindMyOrderViewModel = {
-                Email: request.Email,
-                OrderNumber: request.OrderNumber,
-                OrderNotFound: true
-            };
-
-            this.render('FindMyOrder', vm);
-        }
+        this.render('FindMyOrder', vm);
     }
 }

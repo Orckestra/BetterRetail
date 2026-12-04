@@ -1,34 +1,29 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Mvc/ComposerClient.ts' />
-///<reference path='./IInventoryService.ts' />
+import type { IInventoryService } from './IInventoryService';
+import { ComposerClient } from '../../Mvc/ComposerClient';
 
-namespace Orckestra.Composer {
-    'use strict';
+export class InventoryService implements IInventoryService {
 
-    export class InventoryService implements IInventoryService {
+    private _memoizeIsAvailableToSell: Function;
 
-        private _memoizeIsAvailableToSell: Function;
+    public isAvailableToSell(sku: string): Promise<boolean> {
 
-        public isAvailableToSell(sku: string): Promise<boolean> {
-
-            if (!sku) {
-                throw new Error('The sku is required');
-            }
-
-            if (!this._memoizeIsAvailableToSell) {
-
-                this._memoizeIsAvailableToSell = _.memoize(arg => this.isAvailableToSellImpl(arg));
-            }
-
-            return this._memoizeIsAvailableToSell(sku);
+        if (!sku) {
+            throw new Error('The sku is required');
         }
 
-        private isAvailableToSellImpl(sku: string): Promise<boolean> {
+        if (!this._memoizeIsAvailableToSell) {
 
-            var data = { skus: [sku] };
-
-            return ComposerClient.post('/api/inventory/findInventoryItems', data)
-                                 .then(availableSkus => _.includes(availableSkus, sku));
+            this._memoizeIsAvailableToSell = _.memoize(arg => this.isAvailableToSellImpl(arg));
         }
+
+        return this._memoizeIsAvailableToSell(sku);
+    }
+
+    private isAvailableToSellImpl(sku: string): Promise<boolean> {
+
+        var data = { skus: [sku] };
+
+        return ComposerClient.post('/api/inventory/findInventoryItems', data)
+                             .then(availableSkus => _.includes(availableSkus, sku));
     }
 }

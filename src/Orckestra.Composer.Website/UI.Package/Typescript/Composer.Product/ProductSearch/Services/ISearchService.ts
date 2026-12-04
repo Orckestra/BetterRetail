@@ -1,21 +1,19 @@
-/// <reference path='../../../Events/IEventInformation.ts' />
-/// <reference path='../../../Generics/Collections/IHashTable.ts' />
-/// <reference path='../ISearchCriteriaOptions.ts' />
+import type { IEventInformation } from '../../../Events/IEventInformation';
+import type { IHashTable } from '../../../Generics/Collections/IHashTable';
+import type { ISearchCriteriaOptions } from '../ISearchCriteriaOptions';
 
-namespace Orckestra.Composer {
-    export interface ISearchService {
-        initialize(options: ISearchCriteriaOptions);
+export interface ISearchService {
+    initialize(options: ISearchCriteriaOptions);
 
-        updateFacetRegistry(facetRegistry: IHashTable<string>): void;
+    updateFacetRegistry(facetRegistry: IHashTable<string>): void;
 
-        singleFacetsChanged(eventInformation: IEventInformation);
+    singleFacetsChanged(eventInformation: IEventInformation);
 
-        multiFacetChanged(eventInformation: IEventInformation);
+    multiFacetChanged(eventInformation: IEventInformation);
 
-        clearFacets(eventInformation: IEventInformation);
+    clearFacets(eventInformation: IEventInformation);
 
-        removeFacet(eventInformation: IEventInformation);
+    removeFacet(eventInformation: IEventInformation);
 
-        getSelectedFacets(): IHashTable<string|string[]>;
-    }
+    getSelectedFacets(): IHashTable<string|string[]>;
 }

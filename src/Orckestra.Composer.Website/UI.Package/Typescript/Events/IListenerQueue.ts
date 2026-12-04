@@ -1,7 +1,5 @@
-/// <reference path='./IListener.ts' />
+import type { IListener } from './IListener';
 
-namespace Orckestra.Composer {
-    export interface IListenerQueue {
-        queue: IListener[];
-    }
+export interface IListenerQueue {
+    queue: IListener[];
 }

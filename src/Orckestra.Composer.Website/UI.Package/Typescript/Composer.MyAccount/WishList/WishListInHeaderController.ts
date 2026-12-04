@@ -1,71 +1,67 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Mvc/Controller.ts' />
-///<reference path='../../Events/EventScheduler.ts' />
-///<reference path='../../Composer.Cart/WishList/WishListRepository.ts' />
-///<reference path='../../Events/EventHub.ts' />
-///<reference path='../../Events/IEventInformation.ts' />
-///<reference path='../Common/MyAccountEvents.ts' />
-///<reference path='../../Composer.Cart/WishList/Services/WishListService.ts' />
+import type { IEventInformation } from '../../Events/IEventInformation';
+import type { IWishListService } from '../../Composer.Cart/WishList/Services/IWishListService';
+import { Controller } from '../../Mvc/Controller';
+import { EventScheduler } from '../../Events/EventScheduler';
+import { MyAccountEvents } from '../Common/MyAccountEvents';
+import { ProductEvents } from '../../Composer.Product/ProductEvents';
+import { WishListRepository } from '../../Composer.Cart/WishList/WishListRepository';
+import { WishListService } from '../../Composer.Cart/WishList/Services/WishListService';
 
-namespace Orckestra.Composer {
-    'use strict';
+export class WishListInHeaderController extends Controller {
 
-    export class WishListInHeaderController extends Orckestra.Composer.Controller {
+    private _wishListService: IWishListService = new WishListService(new WishListRepository(), this.eventHub);
 
-        private _wishListService: IWishListService = new WishListService(new WishListRepository(), this.eventHub);
+    public initialize() {
 
-        public initialize() {
+        super.initialize();
 
-            super.initialize();
+        this.initializeWishListQuantity();
+        this.registerSubscriptions();
+    }
 
-            this.initializeWishListQuantity();
-            this.registerSubscriptions();
+    private initializeWishListQuantity(): void {
+
+        if (this.context.viewModel.IsAuthenticated === false) {
+            this._wishListService.clearCache();
         }
 
-        private initializeWishListQuantity(): void {
+        this._wishListService.getWishListSummary()
+            .then(wishList => {
 
-            if (this.context.viewModel.IsAuthenticated === false) {
-                this._wishListService.clearCache();
-            }
+                if (!_.isEmpty(wishList)) {
+                    this.renderWishList(wishList);
+                }
+            });
+    }
 
-            this._wishListService.getWishListSummary()
-                .then(wishList => {
+    protected registerSubscriptions(): void {
 
-                    if (!_.isEmpty(wishList)) {
-                        this.renderWishList(wishList);
-                    }
-                });
-        }
+        var loggedInScheduler = EventScheduler.instance(MyAccountEvents[MyAccountEvents.LoggedIn]);
+        var loggedOutScheduler = EventScheduler.instance(MyAccountEvents[MyAccountEvents.LoggedOut]);
 
-        protected registerSubscriptions(): void {
+        this.eventHub.subscribe(ProductEvents.WishListUpdated, (e: IEventInformation) => this.onWishListUpdated(e));
 
-            var loggedInScheduler = EventScheduler.instance(MyAccountEvents[MyAccountEvents.LoggedIn]);
-            var loggedOutScheduler = EventScheduler.instance(MyAccountEvents[MyAccountEvents.LoggedOut]);
+        loggedOutScheduler.subscribe((e: IEventInformation) => this.onRefreshUser(e));
+        loggedInScheduler.subscribe((e: IEventInformation) => this.onRefreshUser(e));
+    }
 
-            this.eventHub.subscribe(ProductEvents.WishListUpdated, (e: IEventInformation) => this.onWishListUpdated(e));
+    protected onWishListUpdated(e: IEventInformation): void {
 
-            loggedOutScheduler.subscribe((e: IEventInformation) => this.onRefreshUser(e));
-            loggedInScheduler.subscribe((e: IEventInformation) => this.onRefreshUser(e));
-        }
+        var wishList = e.data;
+        this.renderWishList(wishList);
+    }
 
-        protected onWishListUpdated(e: IEventInformation): void {
+    protected onRefreshUser(e: IEventInformation): Promise<any> {
 
-            var wishList = e.data;
-            this.renderWishList(wishList);
-        }
+        return this._wishListService.clearCache();
+    }
 
-        protected onRefreshUser(e: IEventInformation): Promise<any> {
+    protected renderWishList(wishList: any): void {
 
-            return this._wishListService.clearCache();
-        }
+        this.render('WishListQuantity', wishList);
+    }
 
-        protected renderWishList(wishList: any): void {
-
-            this.render('WishListQuantity', wishList);
-        }
-
-        protected onError(reason: any): void {
-            console.error(`An error occured while rendering the wishList with the WishListInHeader.`, reason);
-        }
+    protected onError(reason: any): void {
+        console.error(`An error occured while rendering the wishList with the WishListInHeader.`, reason);
     }
 }

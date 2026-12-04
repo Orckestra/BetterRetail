@@ -1,74 +1,68 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Mvc/Controller.ts' />
-///<reference path='../../Events/EventScheduler.ts' />
-///<reference path='../../Repositories/CartRepository.ts' />
-///<reference path='../../Events/EventHub.ts' />
-///<reference path='../../Events/IEventInformation.ts' />
-///<reference path='../CartSummary/CartService.ts' />
-///<reference path='../../Composer.MyAccount/Common/MyAccountEvents.ts' />
+import type { ICartService } from '../CartSummary/ICartService';
+import type { IEventInformation } from '../../Events/IEventInformation';
+import { CartService } from '../CartSummary/CartService';
+import { Controller } from '../../Mvc/Controller';
+import { EventScheduler } from '../../Events/EventScheduler';
+import { MyAccountEvents } from '../../Composer.MyAccount/Common/MyAccountEvents';
 
-namespace Orckestra.Composer {
-    'use strict';
+export class MiniCartController extends Controller {
 
-    export class MiniCartController extends Orckestra.Composer.Controller {
+    private cartService: ICartService = CartService.getInstance();
 
-        private cartService: ICartService = CartService.getInstance();
+    public initialize() {
 
-        public initialize() {
+        super.initialize();
 
-            super.initialize();
+        this.initializeMiniCartQuantity();
+        this.registerSubscriptions();
+    }
 
-            this.initializeMiniCartQuantity();
-            this.registerSubscriptions();
-        }
+    private initializeMiniCartQuantity(): void {
 
-        private initializeMiniCartQuantity(): void {
+        this.cartService.getCart()
+            .then(cart => {
 
-            this.cartService.getCart()
-                .then(cart => {
+                if (!_.isEmpty(cart)) {
+                    this.renderCart(cart);
+                }
+            });
+    }
 
-                    if (!_.isEmpty(cart)) {
-                        this.renderCart(cart);
-                    }
-                });
-        }
+    protected registerSubscriptions(): void {
 
-        protected registerSubscriptions(): void {
+        var loggedInScheduler = EventScheduler.instance(MyAccountEvents[MyAccountEvents.LoggedIn]);
+        var loggedOutScheduler = EventScheduler.instance(MyAccountEvents[MyAccountEvents.LoggedOut]);
 
-            var loggedInScheduler = EventScheduler.instance(MyAccountEvents[MyAccountEvents.LoggedIn]);
-            var loggedOutScheduler = EventScheduler.instance(MyAccountEvents[MyAccountEvents.LoggedOut]);
-    
-            this.eventHub.subscribe('cartUpdated', (e: IEventInformation) => this.onCartUpdated(e));
-            this.eventHub.subscribe(MyAccountEvents.EditOrderStarted, (e: IEventInformation) => this.onEditOrderStarted(e));
+        this.eventHub.subscribe('cartUpdated', (e: IEventInformation) => this.onCartUpdated(e));
+        this.eventHub.subscribe(MyAccountEvents.EditOrderStarted, (e: IEventInformation) => this.onEditOrderStarted(e));
 
-            loggedOutScheduler.subscribe((e: IEventInformation) => this.onRefreshUser(e));
-            loggedInScheduler.subscribe((e: IEventInformation) => this.onRefreshUser(e));
-        }
+        loggedOutScheduler.subscribe((e: IEventInformation) => this.onRefreshUser(e));
+        loggedInScheduler.subscribe((e: IEventInformation) => this.onRefreshUser(e));
+    }
 
-        protected onEditOrderStarted(e: IEventInformation): void {
-            this.cartService.invalidateCache()
-                .then(() => window.location = e.data.redirectUrl);
-        }
+    protected onEditOrderStarted(e: IEventInformation): void {
+        this.cartService.invalidateCache()
+            .then(() => window.location = e.data.redirectUrl);
+    }
 
-        protected onCartUpdated(e: IEventInformation): void {
+    protected onCartUpdated(e: IEventInformation): void {
 
-            var cart = e.data;
-            this.renderCart(cart);
-        }
+        var cart = e.data;
+        this.renderCart(cart);
+    }
 
-        protected onRefreshUser(e: IEventInformation): Promise<any> {
+    protected onRefreshUser(e: IEventInformation): Promise<any> {
 
-            return this.cartService.invalidateCache();
-        }
+        return this.cartService.invalidateCache();
+    }
 
-        protected renderCart(cart: any): void {
+    protected renderCart(cart: any): void {
 
-            var viewModel: any = (_.isEmpty(cart) || cart.TotalQuantity === 0) ? {} : cart;
-            this.render('MinicartQuantity', viewModel);
-        }
+        var viewModel: any = (_.isEmpty(cart) || cart.TotalQuantity === 0) ? {} : cart;
+        this.render('MinicartQuantity', viewModel);
+    }
 
-        protected onError(reason: any): void {
-            console.error(`An error occured while rendering the cart with the MiniCartController.`, reason);
-        }
+    protected onError(reason: any): void {
+        console.error(`An error occured while rendering the cart with the MiniCartController.`, reason);
     }
 }

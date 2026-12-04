@@ -1,164 +1,159 @@
-/// <reference path='../../Typings/tsd.d.ts' />
-/// <reference path='../Mvc/ComposerClient.ts' />
-/// <reference path='./ICartRepository.ts' />
+import type { ICartRepository, ICompleteCheckoutResult, IUpdateCartResult } from './ICartRepository';
+import { ComposerClient } from '../Mvc/ComposerClient';
 
-namespace Orckestra.Composer {
-    'use strict';
+export class CartRepository implements ICartRepository {
 
-    export class CartRepository implements ICartRepository {
+    public getCart(): Promise<any> {
 
-        public getCart(): Promise<any> {
+        return ComposerClient.get('/api/cart/getcart');
+    }
 
-            return ComposerClient.get('/api/cart/getcart');
+    public addLineItem(productId: string, variantId?: string, quantity: number = 1,
+        recurringOrderFrequencyName?: string,
+        recurringOrderProgramName?: string): Promise<any> {
+
+        if (!productId) {
+            throw new Error('The product id is required');
         }
 
-        public addLineItem(productId: string, variantId?: string, quantity: number = 1,
-            recurringOrderFrequencyName?: string,
-            recurringOrderProgramName?: string): Promise<any> {
+        if (quantity <= 0) {
+            throw new Error('The quantity must be greater than zero');
+        }
 
-            if (!productId) {
-                throw new Error('The product id is required');
-            }
+        var data = {
+            ProductId: productId,
+            VariantId: variantId,
+            Quantity: quantity,
+            RecurringOrderFrequencyName: recurringOrderFrequencyName,
+            RecurringOrderProgramName: recurringOrderProgramName
+        };
 
-            if (quantity <= 0) {
-                throw new Error('The quantity must be greater than zero');
-            }
+        return ComposerClient.post('/api/cart/lineitem', data);
+    }
 
+    public updateLineItem(lineItemId: string, quantity: number,
+        recurringOrderFrequencyName?: string,
+        recurringOrderProgramName?: string): Promise<any> {
+
+        if (!lineItemId) {
+            throw new Error('The line item id is required');
+        }
+
+        if (quantity <= 0) {
+            throw new Error('The quantity must be greater than zero');
+        }
+
+        var data = {
+            LineItemId: lineItemId,
+            Quantity: quantity,
+            RecurringOrderFrequencyName: recurringOrderFrequencyName,
+            RecurringOrderProgramName: recurringOrderProgramName
+        };
+
+        return ComposerClient.put('/api/cart/lineitem', data);
+    }
+
+    public deleteLineItem(lineItemId: string): Promise<any> {
+
+        if (!lineItemId) {
+            throw new Error('The line item id is required');
+        }
+
+        var data = {
+            LineItemId: lineItemId
+        };
+
+        return ComposerClient.remove('/api/cart/lineitem', data);
+    }
+
+    public updateBillingMethodPostalCode(postalCode: string): Promise<any> {
+
+        if (!postalCode) {
+            throw new Error('The postal code is required');
+        }
+
+        var data = {
+            PostalCode: postalCode
+        };
+
+        return ComposerClient.post('/api/cart/billingaddress', data);
+    }
+
+    public updateShippingMethodPostalCode(postalCode: string): Promise<any> {
+
+        if (!postalCode) {
+            throw new Error('The postal code is required');
+        }
+
+        var data = {
+            PostalCode: postalCode
+        };
+
+        return ComposerClient.post('/api/cart/shippingaddress', data);
+    }
+
+    public setCheapestShippingMethod(): Promise<any> {
+
+        var data = {
+            UseCheapest: true
+        };
+
+        return ComposerClient.post('/api/cart/shippingmethod', data);
+    }
+
+    public addCoupon(couponCode: string): Promise<any> {
+
+        if (!couponCode) {
+            throw new Error('The coupon code is required');
+        }
+
+        var data = {
+            CouponCode: couponCode
+        };
+
+        return ComposerClient.post('/api/cart/coupon', data);
+    }
+
+    public removeCoupon(couponCode: string): Promise<any> {
+
+        if (!couponCode) {
+            throw new Error('The coupon code is required');
+        }
+
+        var data = {
+            CouponCode: couponCode
+        };
+
+        return ComposerClient.remove('/api/cart/coupon', data);
+    }
+
+    public clean(): Promise<any> {
+
+        var data = { };
+
+        return ComposerClient.remove('/api/cart/clean', data);
+    }
+
+    public updateCart(param: any): Promise<IUpdateCartResult> {
+
+        if (!param) {
+            throw new Error('The param is required');
+        }
+
+        return ComposerClient.post('/api/cart/updateCart', param);
+    }
+
+    public completeCheckout(currentStep: number): Promise<ICompleteCheckoutResult> {
+
+        if (currentStep) {
+            //TODO: this is for old checkout, need to clean later
             var data = {
-                ProductId: productId,
-                VariantId: variantId,
-                Quantity: quantity,
-                RecurringOrderFrequencyName: recurringOrderFrequencyName,
-                RecurringOrderProgramName: recurringOrderProgramName
+                CurrentStep: currentStep
             };
 
-            return ComposerClient.post('/api/cart/lineitem', data);
+            return ComposerClient.post('/api/cart/completecheckout', data);
         }
 
-        public updateLineItem(lineItemId: string, quantity: number,
-            recurringOrderFrequencyName?: string,
-            recurringOrderProgramName?: string): Promise<any> {
-
-            if (!lineItemId) {
-                throw new Error('The line item id is required');
-            }
-
-            if (quantity <= 0) {
-                throw new Error('The quantity must be greater than zero');
-            }
-
-            var data = {
-                LineItemId: lineItemId,
-                Quantity: quantity,
-                RecurringOrderFrequencyName: recurringOrderFrequencyName,
-                RecurringOrderProgramName: recurringOrderProgramName
-            };
-
-            return ComposerClient.put('/api/cart/lineitem', data);
-        }
-
-        public deleteLineItem(lineItemId: string): Promise<any> {
-
-            if (!lineItemId) {
-                throw new Error('The line item id is required');
-            }
-
-            var data = {
-                LineItemId: lineItemId
-            };
-
-            return ComposerClient.remove('/api/cart/lineitem', data);
-        }
-
-        public updateBillingMethodPostalCode(postalCode: string): Promise<any> {
-
-            if (!postalCode) {
-                throw new Error('The postal code is required');
-            }
-
-            var data = {
-                PostalCode: postalCode
-            };
-
-            return ComposerClient.post('/api/cart/billingaddress', data);
-        }
-
-        public updateShippingMethodPostalCode(postalCode: string): Promise<any> {
-
-            if (!postalCode) {
-                throw new Error('The postal code is required');
-            }
-
-            var data = {
-                PostalCode: postalCode
-            };
-
-            return ComposerClient.post('/api/cart/shippingaddress', data);
-        }
-
-        public setCheapestShippingMethod(): Promise<any> {
-
-            var data = {
-                UseCheapest: true
-            };
-
-            return ComposerClient.post('/api/cart/shippingmethod', data);
-        }
-
-        public addCoupon(couponCode: string): Promise<any> {
-
-            if (!couponCode) {
-                throw new Error('The coupon code is required');
-            }
-
-            var data = {
-                CouponCode: couponCode
-            };
-
-            return ComposerClient.post('/api/cart/coupon', data);
-        }
-
-        public removeCoupon(couponCode: string): Promise<any> {
-
-            if (!couponCode) {
-                throw new Error('The coupon code is required');
-            }
-
-            var data = {
-                CouponCode: couponCode
-            };
-
-            return ComposerClient.remove('/api/cart/coupon', data);
-        }
-
-        public clean(): Promise<any> {
-
-            var data = { };
-
-            return ComposerClient.remove('/api/cart/clean', data);
-        }
-
-        public updateCart(param: any): Promise<IUpdateCartResult> {
-
-            if (!param) {
-                throw new Error('The param is required');
-            }
-
-            return ComposerClient.post('/api/cart/updateCart', param);
-        }
-
-        public completeCheckout(currentStep: number): Promise<ICompleteCheckoutResult> {
-
-            if (currentStep) {
-                //TODO: this is for old checkout, need to clean later
-                var data = {
-                    CurrentStep: currentStep
-                };
-
-                return ComposerClient.post('/api/cart/completecheckout', data);
-            }
-
-            return ComposerClient.post('/api/cart/completecheckout', null);
-        }
+        return ComposerClient.post('/api/cart/completecheckout', null);
     }
 }

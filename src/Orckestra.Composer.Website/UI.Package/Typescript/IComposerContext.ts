@@ -1,8 +1,4 @@
-///<reference path='../Typings/tsd.d.ts' />
+export interface IComposerContext {
 
-namespace Orckestra.Composer {
-    export interface IComposerContext {
-
-        language: string;
-    }
+    language: string;
 }

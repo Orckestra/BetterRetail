@@ -1,105 +1,100 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Repositories/MembershipRepository.ts' />
-///<reference path='./IMembershipService.ts' />
+import type { IMembershipRepository } from '../../Repositories/IMembershipRepository';
+import type { IMembershipService } from './IMembershipService';
 
-namespace Orckestra.Composer {
-    'use strict';
+export class MembershipService implements IMembershipService {
 
-    export class MembershipService implements IMembershipService {
+    protected memoizeIsAuthenticated: Function;
+    protected membershipRepository: IMembershipRepository;
 
-        protected memoizeIsAuthenticated: Function;
-        protected membershipRepository: IMembershipRepository;
+    constructor(membershipRepository: IMembershipRepository) {
 
-        constructor(membershipRepository: IMembershipRepository) {
-
-            if (!membershipRepository) {
-                throw new Error('Error: membershipRepository is required');
-            }
-
-            this.membershipRepository = membershipRepository;
+        if (!membershipRepository) {
+            throw new Error('Error: membershipRepository is required');
         }
 
-        /**
-        * Attempt to Log In using Composer API.
-        * @param
-        */
-        public login(formData: any, returnUrl: string): Promise<any> {
+        this.membershipRepository = membershipRepository;
+    }
 
-            return this.membershipRepository.login(formData, returnUrl);
+    /**
+    * Attempt to Log In using Composer API.
+    * @param
+    */
+    public login(formData: any, returnUrl: string): Promise<any> {
+
+        return this.membershipRepository.login(formData, returnUrl);
+    }
+
+    /**
+    * Logout using Composer API.
+    * @param
+    */
+    public logout(returnUrl: string = '', preserveCustomerInfo: boolean = false): Promise<any> {
+
+        return this.membershipRepository.logout(returnUrl, preserveCustomerInfo);
+    }
+
+    /**
+    * Attempt to register using Composer API.
+    * @param
+    */
+    public register(formData: any, returnUrl: string): Promise<any> {
+
+        return this.membershipRepository.register(formData, returnUrl);
+    }
+
+    /**
+    * Attempt to trigger the forgot password email using Composer API.
+    * @param
+    */
+    public forgotPassword(formData: any): Promise<any> {
+
+        return this.membershipRepository.forgotPassword(formData);
+    }
+
+    /**
+    * Attempt to reset password for the Customer identified by the ticket using Composer API.
+    * @param
+    */
+    public resetPassword(formData: any, ticket: string, returnUrl: string): Promise<any> {
+
+        return this.membershipRepository.resetPassword(formData, ticket, returnUrl);
+    }
+
+    /**
+    * Attempt to change the password for the connected Customer using Composer API.
+    * @param
+    */
+    public changePassword(formData: any, returnUrl: string): Promise<any> {
+
+        return this.membershipRepository.changePassword(formData, returnUrl);
+    }
+
+    /**
+     * If the current user is authenticated or not
+     */
+     public isAuthenticated(): Promise<any> {
+
+        if (_.isUndefined(this.memoizeIsAuthenticated)) {
+
+            this.memoizeIsAuthenticated = _.memoize(arg => this.isAuthenticatedImpl());
         }
 
-        /**
-        * Logout using Composer API.
-        * @param
-        */
-        public logout(returnUrl: string = '', preserveCustomerInfo: boolean = false): Promise<any> {
+        return this.memoizeIsAuthenticated();
+    }
 
-            return this.membershipRepository.logout(returnUrl, preserveCustomerInfo);
-        }
+    /**
+     * If the current user is authenticated or not
+     */
+     protected isAuthenticatedImpl(): Promise<any> {
 
-        /**
-        * Attempt to register using Composer API.
-        * @param
-        */
-        public register(formData: any, returnUrl: string): Promise<any> {
+        return this.membershipRepository.isAuthenticated();
+    }
 
-            return this.membershipRepository.register(formData, returnUrl);
-        }
+    /**
+    * If user with this username exist
+    */
+    public isUserExist(email: string): Promise<any> {
 
-        /**
-        * Attempt to trigger the forgot password email using Composer API.
-        * @param
-        */
-        public forgotPassword(formData: any): Promise<any> {
-
-            return this.membershipRepository.forgotPassword(formData);
-        }
-
-        /**
-        * Attempt to reset password for the Customer identified by the ticket using Composer API.
-        * @param
-        */
-        public resetPassword(formData: any, ticket: string, returnUrl: string): Promise<any> {
-
-            return this.membershipRepository.resetPassword(formData, ticket, returnUrl);
-        }
-
-        /**
-        * Attempt to change the password for the connected Customer using Composer API.
-        * @param
-        */
-        public changePassword(formData: any, returnUrl: string): Promise<any> {
-
-            return this.membershipRepository.changePassword(formData, returnUrl);
-        }
-
-        /**
-         * If the current user is authenticated or not
-         */
-         public isAuthenticated(): Promise<any> {
-
-            if (_.isUndefined(this.memoizeIsAuthenticated)) {
-
-                this.memoizeIsAuthenticated = _.memoize(arg => this.isAuthenticatedImpl());
-            }
-
-            return this.memoizeIsAuthenticated();
-        }
-
-        /**
-         * If the current user is authenticated or not
-         */
-         protected isAuthenticatedImpl(): Promise<any> {
-
-            return this.membershipRepository.isAuthenticated();
-        }
-
-        /**
-        * If user with this username exist
-        */
-        public isUserExist(email: string): Promise<any> {
-
-            return this.membershipRepository.isUserExist(email);
-        }
+        return this.membershipRepository.isUserExist(email);
     }
 }

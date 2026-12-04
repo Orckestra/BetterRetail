@@ -1,8 +1,5 @@
-/// <reference path='../../Typings/tsd.d.ts' />
-/// <reference path='./IError.ts' />
+import type { IError } from './IError';
 
-namespace Orckestra.Composer {
-    export interface IErrorCollection {
-        Errors: IError[];
-    }
+export interface IErrorCollection {
+    Errors: IError[];
 }

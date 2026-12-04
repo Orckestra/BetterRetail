@@ -1,11 +1,8 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='./IGetOrderDetailsUrlRequest.ts' />
-///<reference path='./IGuestOrderDetailsViewModel.ts' />
+import type { IGetOrderDetailsUrlRequest } from './IGetOrderDetailsUrlRequest';
+import type { IGuestOrderDetailsViewModel } from './IGuestOrderDetailsViewModel';
 
-namespace Orckestra.Composer {
-    export interface IFindOrderService {
-        getOrderDetailsUrl(req: IGetOrderDetailsUrlRequest): Promise<IGuestOrderDetailsViewModel>;
+export interface IFindOrderService {
+    getOrderDetailsUrl(req: IGetOrderDetailsUrlRequest): Promise<IGuestOrderDetailsViewModel>;
 
-        addOrderToCurrentUser(orderNumber: string): Promise<any>;
-    }
+    addOrderToCurrentUser(orderNumber: string): Promise<any>;
 }

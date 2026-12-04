@@ -1,19 +1,15 @@
-///<reference path='./IPaymentMethodViewModel.ts' />
-///<reference path='./IActivePaymentViewModel.ts' />
+import type { IActivePaymentViewModel } from './IActivePaymentViewModel';
+import type { IPaymentMethodViewModel } from './IPaymentMethodViewModel';
 
-namespace Orckestra.Composer {
-    'use strict';
-
-    export interface ICheckoutPaymentViewModel {
-        PaymentMethods: Array<IPaymentMethodViewModel>;
-        PaymentProviders: Array<{
-            ProviderName: string;
-            ProviderType: string;
-        }>;
-        ActivePaymentViewModel: IActivePaymentViewModel;
-        CreditCardTrustImage: {
-            Url: string;
-            Alt: string;
-        };
-    }
+export interface ICheckoutPaymentViewModel {
+    PaymentMethods: Array<IPaymentMethodViewModel>;
+    PaymentProviders: Array<{
+        ProviderName: string;
+        ProviderType: string;
+    }>;
+    ActivePaymentViewModel: IActivePaymentViewModel;
+    CreditCardTrustImage: {
+        Url: string;
+        Alt: string;
+    };
 }

@@ -1,5 +1,4 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='./IHandlebarsLocalization.ts' />
+import type { IHandlebarsLocalization } from './IHandlebarsLocalization';
 
 Handlebars.registerHelper('localizeFormat', function(categoryName, keyName) {
     var args = [];
@@ -7,7 +6,7 @@ Handlebars.registerHelper('localizeFormat', function(categoryName, keyName) {
         args = Array.prototype.slice.call(arguments, 2);
     }
 
-    var value = (<Orckestra.Composer.IHandlebarsLocalization>Handlebars).localizationProvider
+    var value = (<IHandlebarsLocalization>Handlebars).localizationProvider
         .handleBarsHelper_localizeFormat(categoryName, keyName, args);
 
     return new Handlebars.SafeString(value);

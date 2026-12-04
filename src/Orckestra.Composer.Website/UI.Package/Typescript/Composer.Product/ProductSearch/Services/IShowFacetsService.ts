@@ -1,12 +1,8 @@
-///<reference path='../../../../Typings/tsd.d.ts' />
+export interface IShowFacetsService  {
 
-namespace Orckestra.Composer {
-    export interface IShowFacetsService  {
+    setShowFacets(show: any): Promise<any>;
 
-        setShowFacets(show: any): Promise<any>;
+    getShowFacets(): Promise<any>;
 
-        getShowFacets(): Promise<any>;
-
-        clearShowFacets(): Promise<any>;
-    }
+    clearShowFacets(): Promise<any>;
 }

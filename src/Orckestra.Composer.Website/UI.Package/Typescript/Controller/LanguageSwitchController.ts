@@ -1,21 +1,19 @@
-///<reference path='../../Typings/tsd.d.ts' />
-///<reference path='../Mvc/Controller.ts' />
+import type { ICacheProvider } from '../Cache/ICacheProvider';
+import { CacheProvider } from '../Cache/CacheProvider';
+import { Controller } from '../Mvc/Controller';
 
-namespace Orckestra.Composer {
-    export class LanguageSwitchController extends Controller {
+export class LanguageSwitchController extends Controller {
 
-        private languageSwitchEvent: string = 'languageSwitchEvent';
-        private cacheProvider: ICacheProvider;
+    private languageSwitchEvent: string = 'languageSwitchEvent';
+    private cacheProvider: ICacheProvider;
 
-        public initialize() {
-            super.initialize();
+    public initialize() {
+        super.initialize();
 
-            this.cacheProvider = CacheProvider.instance();
-        }
-
-        public onLanguageSwitch() {
-            this.cacheProvider.defaultCache.set(this.languageSwitchEvent, true);
-        }
+        this.cacheProvider = CacheProvider.instance();
     }
 
+    public onLanguageSwitch() {
+        this.cacheProvider.defaultCache.set(this.languageSwitchEvent, true);
+    }
 }

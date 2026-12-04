@@ -1,8 +1,6 @@
-namespace Orckestra.Composer {
-    /*
-    * A generic hashtable
-     */
-    export interface IHashTable<T> {
-        [key: string]: T;
-    }
+/*
+* A generic hashtable
+ */
+export interface IHashTable<T> {
+    [key: string]: T;
 }

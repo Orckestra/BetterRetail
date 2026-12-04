@@ -1,21 +1,19 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Composer.MyAccount/ReturningCustomer/ReturningCustomerController.ts' />
+import type { IControllerActionContext } from '../../Mvc/IControllerActionContext';
+import type { ISerializeObjectJqueryPlugin } from '../../JQueryPlugins/ISerializeObjectJqueryPlugin';
+import { ReturningCustomerController } from '../../Composer.MyAccount/ReturningCustomer/ReturningCustomerController';
 
-namespace Orckestra.Composer {
+export class RecurringOrderSignInFormController extends ReturningCustomerController {
 
-    export class RecurringOrderSignInFormController extends ReturningCustomerController {
+    protected returnUrl: string;
+    public initialize() {
+        super.initialize();
 
-        protected returnUrl: string;
-        public initialize() {
-            super.initialize();
+        this.returnUrl = this.context.container.data('product-url');
+    }
 
-            this.returnUrl = this.context.container.data('product-url');
-        }
+    protected loginImpl(actionContext: IControllerActionContext): Promise<any> {
+        let formData: any = (<ISerializeObjectJqueryPlugin>actionContext.elementContext).serializeObject();
 
-        protected loginImpl(actionContext: IControllerActionContext): Promise<any> {
-            let formData: any = (<ISerializeObjectJqueryPlugin>actionContext.elementContext).serializeObject();
-
-            return this.membershipService.login(formData, this.returnUrl);
-        }
+        return this.membershipService.login(formData, this.returnUrl);
     }
 }

@@ -1,82 +1,89 @@
-///<reference path='../Typings/tsd.d.ts' />
-///<reference path='./Bootstrap.ts' />
-///<reference path='./JQueryPlugins/IPopOverJqueryPlugin.ts' />
-///<reference path='./IComposerConfiguration.ts' />
-///<reference path='./Plugins/AntiIFrameClickJackingPlugin.ts' />
-///<reference path='./Plugins/ComposerValidationPlugin.ts' />
-///<reference path='./Plugins/HelpBubblesPlugin.ts' />
-///<reference path='./Plugins/SlickCarouselPlugin.ts' />
-///<reference path='./Plugins/FocusElementPlugin.ts' />
-///<reference path='./Composer.Analytics/Analytics/GoogleAnalyticsPlugin.ts' />
-///<reference path='./Composer.SingleCheckout/Payment/MonerisPaymentProvider/MonerisCanadaPaymentProvider.ts' />
-///<reference path='./Composer.SingleCheckout/Payment/OnSitePaymentProvider/OnSitePOSPaymentProvider.ts' />
-///<reference path='./Controller/SearchBoxController.ts' />
-///<reference path='./Controller/AutocompleteSearchBoxVueController.ts' />
-///<reference path='./Controller/PageNotFoundAnalyticsController.ts' />
-///<reference path='./Controller/LanguageSwitchController.ts' />
-///<reference path='./Controller/LazyController.ts' />
-///<reference path='./Composer.Product/ProductSearch/SortBySearchController.ts' />
-///<reference path='./Composer.Product/ProductSearch/FacetSearchController.ts' />
-///<reference path='./Composer.Product/ProductSearch/SearchResultsController.ts' />
-///<reference path='./Composer.Product/ProductSearch/SearchSummaryController.ts' />
-///<reference path='./Composer.Product/ProductSearch/SelectedFacetSearchController.ts' />
-///<reference path='./Composer.Cart/AddToCartNotification/AddToCartNotificationController.ts' />
-///<reference path='./Composer.Cart/CartSummary/CartSummaryController.ts' />
-///<reference path='./Composer.Cart/CartSummary/CartChangeRecurringFrequencyController.ts' />
-///<reference path='./Composer.Cart/MiniCart/MiniCartController.ts' />
-///<reference path='./Composer.Cart/MiniCart/MiniCartSummaryController.ts' />
-///<reference path='./Composer.Cart/MiniCartButton/MiniCartButtonController.ts' />
-///<reference path='./Composer.Cart/Coupons/CouponController.ts' />
-///<reference path='./Composer.Product/ProductDetail/ProductDetailController.ts' />
-///<reference path='./Composer.Product/RelatedProducts/RelatedProductsController.ts' />
-///<reference path='./Composer.Product/ProductDetail/ProductZoomController.ts' />
-///<reference path='./Composer.Product/ProductDetail/ProductVideoController.ts' />
-///<reference path='./Composer.Product/ProductDetail/RecurringOrderSignInFormController.ts' />
-///<reference path='./Composer.ContentSearch/SearchResultsController.ts' />
-///<reference path='./Composer.ContentSearch/FacetSearchController.ts' />
-///<reference path='./Composer.Cart/OrderSummary/OrderSummaryController.ts' />
-///<reference path='./Composer.MyAccount/AddressList/AddressListController.ts' />
-///<reference path='./Composer.MyAccount/ChangePassword/ChangePasswordController.ts' />
-///<reference path='./Composer.MyAccount/CreateAccount/CreateAccountController.ts' />
-///<reference path='./Composer.MyAccount/EditAddress/EditAddressController.ts' />
-///<reference path='./Composer.MyAccount/ForgotPassword/ForgotPasswordController.ts' />
-///<reference path='./Composer.MyAccount/AccountHeader/AccountHeaderController.ts' />
-///<reference path='./Composer.MyAccount/UpdateAccount/UpdateAccountController.ts' />
-///<reference path='./Composer.MyAccount/NewPassword/NewPasswordController.ts' />
-///<reference path='./Composer.MyAccount/ReturningCustomer/ReturningCustomerController.ts' />
-///<reference path='./Composer.MyAccount/WishList/MyWishListController.ts' />
-///<reference path='./Composer.MyAccount/WishListShared/SharedWishListController.ts' />
-///<reference path='./Composer.MyAccount/WishList/WishListInHeaderController.ts' />
-///<reference path='./Composer.MyAccount/SignInHeader/SignInHeaderController.ts' />
-///<reference path='./Composer.MyAccount/MyAccount/MyAccountController.ts' />
-///<reference path='./Composer.Cart/OrderHistory/CurrentOrdersController.ts' />
-///<reference path='./Composer.Cart/OrderHistory/PastOrdersController.ts' />
-///<reference path='./Composer.Cart/OrderDetails/OrderDetailsController.ts' />
-///<reference path='./Composer.Cart/FindMyOrder/FindMyOrderController.ts' />
-///<reference path='./Composer.Cart/EditOrder/EditOrderBannerController.ts' />
-///<reference path='./ErrorHandling/ErrorController.ts' />
-
-///<reference path='./Composer.Store/StoreLocator/StoreLocatorController.ts' />
-///<reference path='./Composer.Store/StoreLocator/StoreDetailsController.ts' />
-///<reference path='./Composer.Store/StoreDirectory/StoresDirectoryController.ts' />
-///<reference path='./Composer.Store/StoreInventory/StoreInventoryController.ts' />
-///<reference path='./Composer.MyAccount/RecurringSchedule/MyRecurringScheduleController.ts' />
-///<reference path='./Composer.MyAccount/RecurringSchedule/MyRecurringScheduleDetailsController.ts' />
-///<reference path='./Composer.MyAccount/RecurringCart/MyRecurringCartsController.ts' />
-///<reference path='./Composer.MyAccount/RecurringCart/MyRecurringCartDetailsController.ts' />
-
-///<reference path='./Composer.SingleCheckout/GuestCustomerInfoSingleCheckoutController.ts' />
-///<reference path='./Composer.SingleCheckout/ShippingSingleCheckoutController.ts' />
-///<reference path='./Composer.SingleCheckout/ShippingAddressSingleCheckoutController.ts' />
-///<reference path='./Composer.SingleCheckout/ShippingAddressRegisteredSingleCheckoutController.ts' />
-///<reference path='./Composer.SingleCheckout/ReviewCartSingleCheckoutController.ts' />
-///<reference path='./Composer.SingleCheckout/OrderSummarySingleCheckoutController.ts' />
-///<reference path='./Composer.SingleCheckout/PaymentSingleCheckoutController.ts' />
-///<reference path='./Composer.SingleCheckout/BillingAddressSingleCheckoutController.ts' />
-///<reference path='./Composer.SingleCheckout/BillingAddressRegisteredSingleCheckoutController.ts' />
-///<reference path='./Composer.SingleCheckout/PickUpAddressSingleCheckoutController.ts' />
-///<reference path='./Composer.SingleCheckout/ChangeRecurringFrequencyCheckoutController.ts' />
-///<reference path='./Composer.SingleCheckout/OrderConfirmationController.ts' />
+import type { IComposerConfiguration } from './IComposerConfiguration';
+import { AccountHeaderController } from './Composer.MyAccount/AccountHeader/AccountHeaderController';
+import { AddToCartNotificationController } from './Composer.Cart/AddToCartNotification/AddToCartNotificationController';
+import { AddressListController } from './Composer.MyAccount/AddressList/AddressListController';
+import { AntiIFrameClickJackingPlugin } from './Plugins/AntiIFrameClickJackingPlugin';
+import { AutocompleteSearchBoxVueController } from './Controller/AutocompleteSearchBoxVueController';
+import { BillingAddressRegisteredSingleCheckoutController } from './Composer.SingleCheckout/BillingAddressRegisteredSingleCheckoutController';
+import { BillingAddressSingleCheckoutController } from './Composer.SingleCheckout/BillingAddressSingleCheckoutController';
+import { CartChangeRecurringFrequencyController } from './Composer.Cart/CartSummary/CartChangeRecurringFrequencyController';
+import { CartSummaryController } from './Composer.Cart/CartSummary/CartSummaryController';
+import { ChangePasswordController } from './Composer.MyAccount/ChangePassword/ChangePasswordController';
+import { ChangeRecurringFrequencyCheckoutController } from './Composer.SingleCheckout/ChangeRecurringFrequencyCheckoutController';
+import { ComposerValidationLocalizationPlugin } from './Plugins/ComposerValidationPlugin';
+import { ContentFacetSearchController } from './Composer.ContentSearch/FacetSearchController';
+import { ContentSearchResultsController } from './Composer.ContentSearch/SearchResultsController';
+import { CouponController } from './Composer.Cart/Coupons/CouponController';
+import { CreateAccountController } from './Composer.MyAccount/CreateAccount/CreateAccountController';
+import { CurrentOrdersController } from './Composer.Cart/OrderHistory/CurrentOrdersController';
+import { EditAddressController } from './Composer.MyAccount/EditAddress/EditAddressController';
+import { EditOrderBannerController } from './Composer.Cart/EditOrder/EditOrderBannerController';
+import { ErrorController } from './ErrorHandling/ErrorController';
+import { FacetSearchController } from './Composer.Product/ProductSearch/FacetSearchController';
+import { FindMyOrderController } from './Composer.Cart/FindMyOrder/FindMyOrderController';
+import { FocusElementPlugin } from './Plugins/FocusElementPlugin';
+import { ForgotPasswordController } from './Composer.MyAccount/ForgotPassword/ForgotPasswordController';
+import { GoogleAnalyticsPlugin } from './Composer.Analytics/Analytics/GoogleAnalyticsPlugin';
+import { GuestCustomerInfoSingleCheckoutController } from './Composer.SingleCheckout/GuestCustomerInfoSingleCheckoutController';
+import { HelpBubblesPlugin } from './Plugins/HelpBubblesPlugin';
+import { LanguageSwitchController } from './Controller/LanguageSwitchController';
+import { LazyController } from './Controller/LazyController';
+import { MiniCartButtonController } from './Composer.Cart/MiniCartButton/MiniCartButtonController';
+import { MiniCartController } from './Composer.Cart/MiniCart/MiniCartController';
+import { MiniCartSummaryController } from './Composer.Cart/MiniCart/MiniCartSummaryController';
+import { MonerisCanadaPaymentProvider } from './Composer.SingleCheckout/Payment/MonerisPaymentProvider/MonerisCanadaPaymentProvider';
+import { MyRecurringCartDetailsController } from './Composer.MyAccount/RecurringCart/MyRecurringCartDetailsController';
+import { MyRecurringCartsController } from './Composer.MyAccount/RecurringCart/MyRecurringCartsController';
+import { MyRecurringScheduleController } from './Composer.MyAccount/RecurringSchedule/MyRecurringScheduleController';
+import { MyRecurringScheduleDetailsController } from './Composer.MyAccount/RecurringSchedule/MyRecurringScheduleDetailsController';
+import { MyWishListController } from './Composer.MyAccount/WishList/MyWishListController';
+import { NewPasswordController } from './Composer.MyAccount/NewPassword/NewPasswordController';
+import { OnSitePOSPaymentProvider } from './Composer.SingleCheckout/Payment/OnSitePaymentProvider/OnSitePOSPaymentProvider';
+import { OrderConfirmationController } from './Composer.SingleCheckout/OrderConfirmationController';
+import { OrderDetailsController } from './Composer.Cart/OrderDetails/OrderDetailsController';
+import { OrderSummaryController } from './Composer.Cart/OrderSummary/OrderSummaryController';
+import { OrderSummarySingleCheckoutController } from './Composer.SingleCheckout/OrderSummarySingleCheckoutController';
+import { PageNotFoundAnalyticsController } from './Controller/PageNotFoundAnalyticsController';
+import { PastOrdersController } from './Composer.Cart/OrderHistory/PastOrdersController';
+import { PaymentSingleCheckoutController } from './Composer.SingleCheckout/PaymentSingleCheckoutController';
+import { PickUpAddressSingleCheckoutController } from './Composer.SingleCheckout/PickUpAddressSingleCheckoutController';
+import { ProductDetailController } from './Composer.Product/ProductDetail/ProductDetailController';
+import { ProductVideoController } from './Composer.Product/ProductDetail/ProductVideoController';
+import { ProductZoomController } from './Composer.Product/ProductDetail/ProductZoomController';
+import { RecurringOrderSignInFormController } from './Composer.Product/ProductDetail/RecurringOrderSignInFormController';
+import { RelatedProductController } from './Composer.Product/RelatedProducts/RelatedProductsController';
+import { ReturningCustomerController } from './Composer.MyAccount/ReturningCustomer/ReturningCustomerController';
+import { ReviewCartSingleCheckoutController } from './Composer.SingleCheckout/ReviewCartSingleCheckoutController';
+import { SearchBoxController } from './Controller/SearchBoxController';
+import { SearchResultsController } from './Composer.Product/ProductSearch/SearchResultsController';
+import { SearchSummaryController } from './Composer.Product/ProductSearch/SearchSummaryController';
+import { SelectedFacetSearchController } from './Composer.Product/ProductSearch/SelectedFacetSearchController';
+import { SharedWishListController } from './Composer.MyAccount/WishListShared/SharedWishListController';
+import { ShippingAddressRegisteredSingleCheckoutController } from './Composer.SingleCheckout/ShippingAddressRegisteredSingleCheckoutController';
+import { ShippingAddressSingleCheckoutController } from './Composer.SingleCheckout/ShippingAddressSingleCheckoutController';
+import { ShippingSingleCheckoutController } from './Composer.SingleCheckout/ShippingSingleCheckoutController';
+import { SignInHeaderController } from './Composer.MyAccount/SignInHeader/SignInHeaderController';
+import { SingleCheckoutCouponsController } from './Composer.SingleCheckout/SingleCheckoutCouponsController';
+import { SlickCarouselPlugin } from './Plugins/SlickCarouselPlugin';
+import { SortBySearchController } from './Composer.Product/ProductSearch/SortBySearchController';
+import { StoreDetailsController } from './Composer.Store/StoreLocator/StoreDetailsController';
+import { StoreInventoryController } from './Composer.Store/StoreInventory/StoreInventoryController';
+import { StoreLocatorController } from './Composer.Store/StoreLocator/StoreLocatorController';
+import { StoresDirectoryController } from './Composer.Store/StoreDirectory/StoresDirectoryController';
+import { UpdateAccountController } from './Composer.MyAccount/UpdateAccount/UpdateAccountController';
+import { WishListInHeaderController } from './Composer.MyAccount/WishList/WishListInHeaderController';
+import { bootstrap } from './Bootstrap';
+import './Handlebars/Helpers/EscapeHelper';
+import './Handlebars/Helpers/IfEqualsHelper';
+import './Handlebars/Helpers/IfExistsHelper';
+import './Handlebars/Helpers/IfGreaterThanHelper';
+import './Handlebars/Helpers/IfGreaterThanOrEqualHelper';
+import './Handlebars/Helpers/IfLessThanHelper';
+import './Handlebars/Helpers/IfLessThanOrEqualHelper';
+import './Handlebars/Helpers/IfLocalizedHelper';
+import './Handlebars/Helpers/IfNotEqualsHelper';
+import './Handlebars/Helpers/LocalizeFormatHelper';
+import './Handlebars/Helpers/LocalizeHelper';
 
 (() => {
     'use strict';
@@ -86,100 +93,100 @@
     // that will look like this.
 
     $(document).ready(() => {
-        let composerConfiguration: Orckestra.Composer.IComposerConfiguration = {
+        let composerConfiguration: IComposerConfiguration = {
             plugins: [
-                Orckestra.Composer.AntiIFrameClickJackingPlugin,
-                Orckestra.Composer.ComposerValidationLocalizationPlugin,
-                Orckestra.Composer.HelpBubblesPlugin,
+                AntiIFrameClickJackingPlugin,
+                ComposerValidationLocalizationPlugin,
+                HelpBubblesPlugin,
                 //Orckestra.Composer.StickyAffixPlugin,
-                Orckestra.Composer.SlickCarouselPlugin,
-                Orckestra.Composer.FocusElementPlugin,
-                Orckestra.Composer.GoogleAnalyticsPlugin
+                SlickCarouselPlugin,
+                FocusElementPlugin,
+                GoogleAnalyticsPlugin
             ],
 
             paymentProviders: [
-                Orckestra.Composer.MonerisCanadaPaymentProvider,
-                Orckestra.Composer.OnSitePOSPaymentProvider
+                MonerisCanadaPaymentProvider,
+                OnSitePOSPaymentProvider
             ],
 
             controllers: [
-                { name: 'General.ErrorController', controller: Orckestra.Composer.ErrorController },
-                { name: 'General.SearchBox', controller: Orckestra.Composer.SearchBoxController },
-                { name: 'General.LanguageSwitch', controller: Orckestra.Composer.LanguageSwitchController },
-                { name: 'General.AutocompleteSearchBoxVue', controller: Orckestra.Composer.AutocompleteSearchBoxVueController },
-                { name: 'General.Lazy', controller: Orckestra.Composer.LazyController },
+                { name: 'General.ErrorController', controller: ErrorController },
+                { name: 'General.SearchBox', controller: SearchBoxController },
+                { name: 'General.LanguageSwitch', controller: LanguageSwitchController },
+                { name: 'General.AutocompleteSearchBoxVue', controller: AutocompleteSearchBoxVueController },
+                { name: 'General.Lazy', controller: LazyController },
 
-                { name: 'Cart.CartSummary', controller: Orckestra.Composer.CartSummaryController },
-                { name: 'Cart.OrderSummary', controller: Orckestra.Composer.OrderSummaryController },
-                { name: 'Cart.MiniCart', controller: Orckestra.Composer.MiniCartController },
-                { name: 'Cart.MiniCartSummary', controller: Orckestra.Composer.MiniCartSummaryController },
-                { name: 'Cart.MiniCartButton', controller: Orckestra.Composer.MiniCartButtonController },
-                { name: 'Cart.Coupons', controller: Orckestra.Composer.CouponController },
-                { name: 'Cart.AddToCartNotification', controller: Orckestra.Composer.AddToCartNotificationController },
-                { name: 'Cart.ChangeRecurringFrequency', controller: Orckestra.Composer.CartChangeRecurringFrequencyController },
-                { name: 'Cart.EditOrderBanner', controller: Orckestra.Composer.EditOrderBannerController },
+                { name: 'Cart.CartSummary', controller: CartSummaryController },
+                { name: 'Cart.OrderSummary', controller: OrderSummaryController },
+                { name: 'Cart.MiniCart', controller: MiniCartController },
+                { name: 'Cart.MiniCartSummary', controller: MiniCartSummaryController },
+                { name: 'Cart.MiniCartButton', controller: MiniCartButtonController },
+                { name: 'Cart.Coupons', controller: CouponController },
+                { name: 'Cart.AddToCartNotification', controller: AddToCartNotificationController },
+                { name: 'Cart.ChangeRecurringFrequency', controller: CartChangeRecurringFrequencyController },
+                { name: 'Cart.EditOrderBanner', controller: EditOrderBannerController },
 
-                { name: 'Product.SortBySearch', controller: Orckestra.Composer.SortBySearchController },
-                { name: 'Product.FacetSearch', controller: Orckestra.Composer.FacetSearchController },
-                { name: 'Product.ProductDetail', controller: Orckestra.Composer.ProductDetailController },
-                { name: 'Product.RelatedProducts', controller: Orckestra.Composer.RelatedProductController },
-                { name: 'Product.SearchResults', controller: Orckestra.Composer.SearchResultsController },
-                { name: 'Product.SearchSummary', controller: Orckestra.Composer.SearchSummaryController },
-                { name: 'Product.SelectedSearchFacets', controller: Orckestra.Composer.SelectedFacetSearchController },
-                { name: 'Product.ProductZoom', controller: Orckestra.Composer.ProductZoomController },
-                { name: 'Product.Videos', controller: Orckestra.Composer.ProductVideoController },
-                { name: 'Product.RecurringOrderSignInForm', controller: Orckestra.Composer.RecurringOrderSignInFormController },
-                { name: 'ContentSearch.SearchResults', controller: Orckestra.Composer.ContentSearchResultsController },
-                { name: 'ContentSearch.Facets', controller: Orckestra.Composer.ContentFacetSearchController },
+                { name: 'Product.SortBySearch', controller: SortBySearchController },
+                { name: 'Product.FacetSearch', controller: FacetSearchController },
+                { name: 'Product.ProductDetail', controller: ProductDetailController },
+                { name: 'Product.RelatedProducts', controller: RelatedProductController },
+                { name: 'Product.SearchResults', controller: SearchResultsController },
+                { name: 'Product.SearchSummary', controller: SearchSummaryController },
+                { name: 'Product.SelectedSearchFacets', controller: SelectedFacetSearchController },
+                { name: 'Product.ProductZoom', controller: ProductZoomController },
+                { name: 'Product.Videos', controller: ProductVideoController },
+                { name: 'Product.RecurringOrderSignInForm', controller: RecurringOrderSignInFormController },
+                { name: 'ContentSearch.SearchResults', controller: ContentSearchResultsController },
+                { name: 'ContentSearch.Facets', controller: ContentFacetSearchController },
 
-                { name: 'SingleCheckout.GuestCustomerInfo', controller: Orckestra.Composer.GuestCustomerInfoSingleCheckoutController },
-                { name: 'SingleCheckout.Shipping', controller: Orckestra.Composer.ShippingSingleCheckoutController },
-                { name: 'SingleCheckout.ShippingAddress', controller: Orckestra.Composer.ShippingAddressSingleCheckoutController },
+                { name: 'SingleCheckout.GuestCustomerInfo', controller: GuestCustomerInfoSingleCheckoutController },
+                { name: 'SingleCheckout.Shipping', controller: ShippingSingleCheckoutController },
+                { name: 'SingleCheckout.ShippingAddress', controller: ShippingAddressSingleCheckoutController },
                 {
                     name: 'SingleCheckout.ShippingAddressRegistered',
-                    controller: Orckestra.Composer.ShippingAddressRegisteredSingleCheckoutController
+                    controller: ShippingAddressRegisteredSingleCheckoutController
                 },
-                { name: 'SingleCheckout.ReviewCart', controller: Orckestra.Composer.ReviewCartSingleCheckoutController },
-                { name: 'SingleCheckout.OrderSummary', controller: Orckestra.Composer.OrderSummarySingleCheckoutController },
-                { name: 'SingleCheckout.Payment', controller: Orckestra.Composer.PaymentSingleCheckoutController },
-                { name: 'SingleCheckout.BillingAddress', controller: Orckestra.Composer.BillingAddressSingleCheckoutController },
-                { name: 'SingleCheckout.BillingAddressRegistered', controller: Orckestra.Composer.BillingAddressRegisteredSingleCheckoutController },
-                { name: 'SingleCheckout.PickUpStoreAddress', controller: Orckestra.Composer.PickUpAddressSingleCheckoutController },
-                { name: 'SingleCheckout.ChangeRecurringFrequency', controller: Orckestra.Composer.ChangeRecurringFrequencyCheckoutController },
-                { name: 'SingleCheckout.OrderConfirmation', controller: Orckestra.Composer.OrderConfirmationController },
-                { name: 'SingleCheckout.Coupons', controller: Orckestra.Composer.SingleCheckoutCouponsController },
+                { name: 'SingleCheckout.ReviewCart', controller: ReviewCartSingleCheckoutController },
+                { name: 'SingleCheckout.OrderSummary', controller: OrderSummarySingleCheckoutController },
+                { name: 'SingleCheckout.Payment', controller: PaymentSingleCheckoutController },
+                { name: 'SingleCheckout.BillingAddress', controller: BillingAddressSingleCheckoutController },
+                { name: 'SingleCheckout.BillingAddressRegistered', controller: BillingAddressRegisteredSingleCheckoutController },
+                { name: 'SingleCheckout.PickUpStoreAddress', controller: PickUpAddressSingleCheckoutController },
+                { name: 'SingleCheckout.ChangeRecurringFrequency', controller: ChangeRecurringFrequencyCheckoutController },
+                { name: 'SingleCheckout.OrderConfirmation', controller: OrderConfirmationController },
+                { name: 'SingleCheckout.Coupons', controller: SingleCheckoutCouponsController },
 
-                { name: 'MyAccount.AddressList', controller: Orckestra.Composer.AddressListController },
-                { name: 'MyAccount.ChangePassword', controller: Orckestra.Composer.ChangePasswordController },
-                { name: 'MyAccount.CreateAccount', controller: Orckestra.Composer.CreateAccountController },
-                { name: 'MyAccount.EditAddress', controller: Orckestra.Composer.EditAddressController },
-                { name: 'MyAccount.ForgotPassword', controller: Orckestra.Composer.ForgotPasswordController },
-                { name: 'MyAccount.AccountHeader', controller: Orckestra.Composer.AccountHeaderController },
-                { name: 'MyAccount.UpdateAccount', controller: Orckestra.Composer.UpdateAccountController },
-                { name: 'MyAccount.NewPassword', controller: Orckestra.Composer.NewPasswordController },
-                { name: 'MyAccount.ReturningCustomer', controller: Orckestra.Composer.ReturningCustomerController },
-                { name: 'MyAccount.SignInHeader', controller: Orckestra.Composer.SignInHeaderController },
-                { name: 'MyAccount.MyWishList', controller: Orckestra.Composer.MyWishListController },
-                { name: 'MyAccount.SharedWishList', controller: Orckestra.Composer.SharedWishListController },
-                { name: 'MyAccount.WishListInHeader', controller: Orckestra.Composer.WishListInHeaderController },
-                { name: 'MyAccount.MyRecurringSchedule', controller: Orckestra.Composer.MyRecurringScheduleController },
-                { name: 'MyAccount.MyRecurringScheduleDetails', controller: Orckestra.Composer.MyRecurringScheduleDetailsController },
-                { name: 'MyAccount.MyRecurringCarts', controller: Orckestra.Composer.MyRecurringCartsController },
-                { name: 'MyAccount.MyRecurringCartDetails', controller: Orckestra.Composer.MyRecurringCartDetailsController },
+                { name: 'MyAccount.AddressList', controller: AddressListController },
+                { name: 'MyAccount.ChangePassword', controller: ChangePasswordController },
+                { name: 'MyAccount.CreateAccount', controller: CreateAccountController },
+                { name: 'MyAccount.EditAddress', controller: EditAddressController },
+                { name: 'MyAccount.ForgotPassword', controller: ForgotPasswordController },
+                { name: 'MyAccount.AccountHeader', controller: AccountHeaderController },
+                { name: 'MyAccount.UpdateAccount', controller: UpdateAccountController },
+                { name: 'MyAccount.NewPassword', controller: NewPasswordController },
+                { name: 'MyAccount.ReturningCustomer', controller: ReturningCustomerController },
+                { name: 'MyAccount.SignInHeader', controller: SignInHeaderController },
+                { name: 'MyAccount.MyWishList', controller: MyWishListController },
+                { name: 'MyAccount.SharedWishList', controller: SharedWishListController },
+                { name: 'MyAccount.WishListInHeader', controller: WishListInHeaderController },
+                { name: 'MyAccount.MyRecurringSchedule', controller: MyRecurringScheduleController },
+                { name: 'MyAccount.MyRecurringScheduleDetails', controller: MyRecurringScheduleDetailsController },
+                { name: 'MyAccount.MyRecurringCarts', controller: MyRecurringCartsController },
+                { name: 'MyAccount.MyRecurringCartDetails', controller: MyRecurringCartDetailsController },
 
-                { name: 'Orders.CurrentOrders', controller: Orckestra.Composer.CurrentOrdersController },
-                { name: 'Orders.PastOrders', controller: Orckestra.Composer.PastOrdersController },
-                { name: 'Orders.OrderDetails', controller: Orckestra.Composer.OrderDetailsController },
-                { name: 'Orders.FindMyOrder', controller: Orckestra.Composer.FindMyOrderController },
+                { name: 'Orders.CurrentOrders', controller: CurrentOrdersController },
+                { name: 'Orders.PastOrders', controller: PastOrdersController },
+                { name: 'Orders.OrderDetails', controller: OrderDetailsController },
+                { name: 'Orders.FindMyOrder', controller: FindMyOrderController },
 
-                { name: 'Store.Locator', controller: Orckestra.Composer.StoreLocatorController },
-                { name: 'Store.Details', controller: Orckestra.Composer.StoreDetailsController },
-                { name: 'Store.Directory', controller: Orckestra.Composer.StoresDirectoryController },
-                { name: 'Store.Inventory', controller: Orckestra.Composer.StoreInventoryController },
-                { name: 'PageNotFound.Analytics', controller: Orckestra.Composer.PageNotFoundAnalyticsController }
+                { name: 'Store.Locator', controller: StoreLocatorController },
+                { name: 'Store.Details', controller: StoreDetailsController },
+                { name: 'Store.Directory', controller: StoresDirectoryController },
+                { name: 'Store.Inventory', controller: StoreInventoryController },
+                { name: 'PageNotFound.Analytics', controller: PageNotFoundAnalyticsController }
             ]
         };
 
-        Orckestra.Composer.bootstrap(window, document, composerConfiguration);
+        bootstrap(window, document, composerConfiguration);
     });
 })();

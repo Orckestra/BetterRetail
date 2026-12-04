@@ -1,5 +1,3 @@
-namespace Orckestra.Composer {
-    export interface IGetOrderParameters {
-        page: number;
-    }
+export interface IGetOrderParameters {
+    page: number;
 }

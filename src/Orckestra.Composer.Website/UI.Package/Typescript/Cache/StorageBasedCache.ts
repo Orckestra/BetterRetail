@@ -1,135 +1,131 @@
-/// <reference path='../../Typings/tsd.d.ts' />
-/// <reference path='../Storage/IStorage.ts' />
-/// <reference path='../Storage/IStorageItem.ts' />
-/// <reference path='./CacheError.ts' />
-/// <reference path='./ICache.ts' />
-/// <reference path='./ICacheItem.ts' />
-/// <reference path='./ICachePolicy.ts' />
+import type { ICache } from './ICache';
+import type { ICacheItem } from './ICacheItem';
+import type { ICachePolicy } from './ICachePolicy';
+import type { IStorage } from '../Storage/IStorage';
+import type { IStorageItem } from '../Storage/IStorageItem';
+import { CacheError } from './CacheError';
 
-namespace Orckestra.Composer {
+var NoExpirationPolicy: ICachePolicy = { };
 
-    var NoExpirationPolicy: ICachePolicy = { };
+/**
+ * This cache uses a client-side storage engine to provide object caching
+ */
+export class StorageBasedCache implements ICache {
 
-    /**
-     * This cache uses a client-side storage engine to provide object caching
-     */
-    export class StorageBasedCache implements Orckestra.Composer.ICache {
+    private _storageInitializing: Promise<void>;
+    private _storage: IStorage;
+    private _type: string;
 
-        private _storageInitializing: Promise<void>;
-        private _storage: IStorage;
-        private _type: string;
+    constructor(storage: IStorage, type: string) {
 
-        constructor(storage: IStorage, type: string) {
-
-            if (!storage) {
-                throw new Error('The storage is required');
-            }
-
-            if (!type) {
-                throw new Error('The type is required');
-            }
-
-            this._type = type;
-            this._storage = storage;
-            this._storageInitializing =
-                storage.init().then(() => storage.initObjectStore(this._type));
+        if (!storage) {
+            throw new Error('The storage is required');
         }
 
-        public get<T>(key: string): Promise<T> {
-
-            if (!key) {
-                throw new Error('The key is required');
-            }
-
-            return this._storageInitializing
-                       .then(() => this._storage.get<ICacheItem<T>>(this._type, key))
-                       .then(cacheItem => this.validate(key, cacheItem)
-                       .then(() => cacheItem.value));
+        if (!type) {
+            throw new Error('The type is required');
         }
 
-        private validate<T>(key: string, item: ICacheItem<T>): Promise<void> {
+        this._type = type;
+        this._storage = storage;
+        this._storageInitializing =
+            storage.init().then(() => storage.initObjectStore(this._type));
+    }
 
-            return new Promise<void>((resolve, reject) => {
+    public get<T>(key: string): Promise<T> {
 
-                if (_.isNull(item) || _.isNull(item.value)) {
-
-                    reject(CacheError.NotFound);
-
-                } else if (this.isExpired(item)) {
-
-                    this._storageInitializing
-                        .then(() => this._storage.remove(this._type, key))
-                        .then(() => reject(CacheError.Expired), reason => reject(reason));
-
-                } else {
-
-                    item.lastAccessed = new Date().getTime();
-
-                    var storageItem: IStorageItem<ICacheItem<T>> = {
-                        id: key,
-                        value: item
-                    };
-
-                    this._storageInitializing
-                        .then(() => this._storage.set(this._type, storageItem))
-                        .then(() => resolve(void 0), reason => reject(reason));
-                }
-            });
+        if (!key) {
+            throw new Error('The key is required');
         }
 
-        private isExpired<T>(item: ICacheItem<T>): boolean {
+        return this._storageInitializing
+                   .then(() => this._storage.get<ICacheItem<T>>(this._type, key))
+                   .then(cacheItem => this.validate(key, cacheItem)
+                   .then(() => cacheItem.value));
+    }
 
-            var expirationTime: number, now: number = new Date().getTime();
+    private validate<T>(key: string, item: ICacheItem<T>): Promise<void> {
 
-            if (item.policy && item.policy.absoluteExpiration) {
-                expirationTime = item.policy.absoluteExpiration;
-            } else if (item.policy && item.policy.slidingExpiration) {
-                expirationTime = item.lastAccessed + (item.policy.slidingExpiration * 1000);
+        return new Promise<void>((resolve, reject) => {
+
+            if (_.isNull(item) || _.isNull(item.value)) {
+
+                reject(CacheError.NotFound);
+
+            } else if (this.isExpired(item)) {
+
+                this._storageInitializing
+                    .then(() => this._storage.remove(this._type, key))
+                    .then(() => reject(CacheError.Expired), reason => reject(reason));
+
             } else {
-                return false;
+
+                item.lastAccessed = new Date().getTime();
+
+                var storageItem: IStorageItem<ICacheItem<T>> = {
+                    id: key,
+                    value: item
+                };
+
+                this._storageInitializing
+                    .then(() => this._storage.set(this._type, storageItem))
+                    .then(() => resolve(void 0), reason => reject(reason));
             }
+        });
+    }
 
-            return expirationTime < now;
+    private isExpired<T>(item: ICacheItem<T>): boolean {
+
+        var expirationTime: number, now: number = new Date().getTime();
+
+        if (item.policy && item.policy.absoluteExpiration) {
+            expirationTime = item.policy.absoluteExpiration;
+        } else if (item.policy && item.policy.slidingExpiration) {
+            expirationTime = item.lastAccessed + (item.policy.slidingExpiration * 1000);
+        } else {
+            return false;
         }
 
-        public set<T>(key: string, value: T, policy?: ICachePolicy, type?: string): Promise<T> {
+        return expirationTime < now;
+    }
 
-            if (!key) {
-                throw new Error('The key is required');
-            }
+    public set<T>(key: string, value: T, policy?: ICachePolicy, type?: string): Promise<T> {
 
-            var typeItem = !type ? this._type : type;
-
-            var cacheItem: ICacheItem<T> = {
-                value: value,
-                policy: !policy ? NoExpirationPolicy : policy,
-                lastAccessed: new Date().getTime()
-            };
-
-            var storageItem: IStorageItem<ICacheItem<T>> = {
-                id: key,
-                value: cacheItem
-            };
-
-            return this._storageInitializing
-                       .then(() => this._storage.set(typeItem, storageItem))
-                       .then(() => value);
+        if (!key) {
+            throw new Error('The key is required');
         }
 
-        public clear(key: string): Promise<void> {
+        var typeItem = !type ? this._type : type;
 
-            if (!key) {
-                throw new Error('The key is required');
-            }
+        var cacheItem: ICacheItem<T> = {
+            value: value,
+            policy: !policy ? NoExpirationPolicy : policy,
+            lastAccessed: new Date().getTime()
+        };
 
-            return this._storageInitializing
-                .then(() => this._storage.remove(this._type, key));
+        var storageItem: IStorageItem<ICacheItem<T>> = {
+            id: key,
+            value: cacheItem
+        };
+
+        return this._storageInitializing
+                   .then(() => this._storage.set(typeItem, storageItem))
+                   .then(() => value);
+    }
+
+    public clear(key: string): Promise<void> {
+
+        if (!key) {
+            throw new Error('The key is required');
         }
 
-        public fullClear(): Promise<void> {
+        return this._storageInitializing
+            .then(() => this._storage.remove(this._type, key));
+    }
 
-            return this._storageInitializing
-                .then(() => this._storage.fullRemove(this._type));
-        }
+    public fullClear(): Promise<void> {
+
+        return this._storageInitializing
+            .then(() => this._storage.fullRemove(this._type));
     }
 }

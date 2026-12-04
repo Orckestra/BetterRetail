@@ -1,34 +1,25 @@
-/// <reference path="../../Typings/tsd.d.ts" />
-/// <reference path="./IController.ts" />
-/// <reference path="./ControllerRegistry.ts" />
-/// <reference path="./ICreateControllerOptions.ts" />
-/// <reference path="../Cache/ICache.ts" />
-/// <reference path="../Events/IEventHub.ts" />
-/// <reference path="../IComposerContext.ts" />
-/// <reference path="../IComposerConfiguration.ts" />
+import type { IController } from './IController';
+import type { ICreateControllerOptions } from './ICreateControllerOptions';
+import { ControllerRegistry } from './ControllerRegistry';
 
-namespace Orckestra.Composer {
-    'use strict';
+/**
+* Factory for creating controllers.
+*/
+export class ControllerFactory {
+    private static _controllerRegistry = new ControllerRegistry();
 
     /**
-    * Factory for creating controllers.
+    * Creates and returns an instance of a controller.
     */
-    export class ControllerFactory {
-        private static _controllerRegistry = new Orckestra.Composer.ControllerRegistry();
+    static createController(options: ICreateControllerOptions) : IController {
 
-        /**
-        * Creates and returns an instance of a controller.
-        */
-        static createController(options: ICreateControllerOptions) : IController {
+        var controllerConstructor =
+            ControllerFactory._controllerRegistry.retrieveController(options.controllerName);
 
-            var controllerConstructor =
-                ControllerFactory._controllerRegistry.retrieveController(options.controllerName);
-
-            return new controllerConstructor(
-                options.context,
-                options.eventHub,
-                options.composerContext,
-                options.composerConfiguration);
-        }
+        return new controllerConstructor(
+            options.context,
+            options.eventHub,
+            options.composerContext,
+            options.composerConfiguration);
     }
 }

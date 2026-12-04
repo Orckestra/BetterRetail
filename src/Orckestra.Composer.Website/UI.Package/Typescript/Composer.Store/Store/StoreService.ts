@@ -1,20 +1,14 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Mvc/IControllerContext.ts' />
-///<reference path='../../Mvc/ComposerClient.ts' />
-///<reference path='./IStoreService.ts' />
+import type { IStoreService } from './IStoreService';
+import { ComposerClient } from '../../Mvc/ComposerClient';
 
-namespace Orckestra.Composer {
-    'use strict';
+export class StoreService implements IStoreService {
+    private static _instance: StoreService = new StoreService();
 
-    export class StoreService implements IStoreService {
-        private static _instance: StoreService = new StoreService();
+    public static instance(): StoreService {
+        return StoreService._instance;
+    }
 
-        public static instance(): StoreService {
-            return StoreService._instance;
-        }
-
-        public getStores() {
-            return ComposerClient.get('/api/store/stores');
-        }
+    public getStores() {
+        return ComposerClient.get('/api/store/stores');
     }
 }

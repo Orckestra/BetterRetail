@@ -1,13 +1,10 @@
-///<reference path='../../Typings/tsd.d.ts' />
-///<reference path='./Payment/ViewModels/ICheckoutPaymentViewModel.ts' />
+import type { ICheckoutPaymentViewModel } from './Payment/ViewModels/ICheckoutPaymentViewModel';
 
-namespace Orckestra.Composer {
-    export interface ISingleCheckoutContext {
-        IsAuthenticated: boolean;
-        UseEmailAsUsername: boolean;
-        Cart: any;
-        Regions: any;
-        ShippingMethodTypes: any;
-        Payment: ICheckoutPaymentViewModel;
-    }
+export interface ISingleCheckoutContext {
+    IsAuthenticated: boolean;
+    UseEmailAsUsername: boolean;
+    Cart: any;
+    Regions: any;
+    ShippingMethodTypes: any;
+    Payment: ICheckoutPaymentViewModel;
 }

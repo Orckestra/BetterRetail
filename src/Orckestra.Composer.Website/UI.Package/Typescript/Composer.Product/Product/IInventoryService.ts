@@ -1,9 +1,4 @@
-///<reference path='../RelatedProducts/ProductIdentifierDto.ts' />
+export interface IInventoryService {
 
-namespace Orckestra.Composer {
-
-    export interface IInventoryService {
-
-        isAvailableToSell(sku: string): Promise<boolean>;
-    }
+    isAvailableToSell(sku: string): Promise<boolean>;
 }

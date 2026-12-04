@@ -1,12 +1,9 @@
-///<reference path='../../../../Typings/tsd.d.ts' />
-///<reference path='./GetStoresInventoryParam.ts' />
+import type { GetStoresInventoryParam } from './GetStoresInventoryParam';
 
-namespace Orckestra.Composer {
-    export interface IStoreInventoryService {
-        getStoresInventory(param: GetStoresInventoryParam): Promise<any>;
+export interface IStoreInventoryService {
+    getStoresInventory(param: GetStoresInventoryParam): Promise<any>;
 
-        getDefaultAddress(): Promise<any>;
+    getDefaultAddress(): Promise<any>;
 
-        getSkuSelection(productId: string): Promise<any>;
-    }
+    getSkuSelection(productId: string): Promise<any>;
 }

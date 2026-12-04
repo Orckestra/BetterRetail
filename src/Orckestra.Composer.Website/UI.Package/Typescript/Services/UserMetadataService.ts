@@ -1,85 +1,82 @@
-///<reference path='../../Typings/tsd.d.ts' />
-///<reference path='../Repositories/CustomerRepository.ts' />
-///<reference path='../Repositories/IMembershipRepository.ts' />
-///<reference path='../Repositories/MembershipRepository.ts' />
-///<reference path='../Cache/CacheProvider.ts' />
-///<reference path='../Utils/Utils.ts' />
+import type { ICachePolicy } from '../Cache/ICachePolicy';
+import type { ICacheProvider } from '../Cache/ICacheProvider';
+import type { IMembershipRepository } from '../Repositories/IMembershipRepository';
+import { CacheError } from '../Cache/CacheError';
+import { CacheProvider } from '../Cache/CacheProvider';
+import { MembershipRepository } from '../Repositories/MembershipRepository';
+import { Utils } from '../Utils/Utils';
 
-namespace Orckestra.Composer {
-    'use strict';
+export class UserMetadataService {
 
-    export class UserMetadataService {
+    private cacheKey: string = 'UserMetadata';
+    private cachePolicy: ICachePolicy = { slidingExpiration: 300 }; // 5min
+    private cacheProvider: ICacheProvider;
+    private membershipRepository: IMembershipRepository;
+    private static instance: UserMetadataService;
 
-        private cacheKey: string = 'UserMetadata';
-        private cachePolicy: ICachePolicy = { slidingExpiration: 300 }; // 5min
-        private cacheProvider: ICacheProvider;
-        private membershipRepository: IMembershipRepository;
-        private static instance: UserMetadataService;
+    constructor(membershipRepository: IMembershipRepository) {
 
-        constructor(membershipRepository: IMembershipRepository) {
-
-            if (!membershipRepository) {
-                throw new Error('Error: membershipRepository is required');
-            }
-
-            this.cacheProvider = CacheProvider.instance();
-            this.membershipRepository = membershipRepository;
-            UserMetadataService.instance = this;
+        if (!membershipRepository) {
+            throw new Error('Error: membershipRepository is required');
         }
 
-        public static getInstance(): UserMetadataService {
+        this.cacheProvider = CacheProvider.instance();
+        this.membershipRepository = membershipRepository;
+        UserMetadataService.instance = this;
+    }
 
-            if (!UserMetadataService.instance) {
-                UserMetadataService.instance = new UserMetadataService(new MembershipRepository());
-            }
+    public static getInstance(): UserMetadataService {
 
-            return UserMetadataService.instance;
+        if (!UserMetadataService.instance) {
+            UserMetadataService.instance = new UserMetadataService(new MembershipRepository());
         }
 
-        public getUserMetadata(): Promise<any> {
+        return UserMetadataService.instance;
+    }
 
-            return this.getFromCache()
-                .catch(reason => {
+    public getUserMetadata(): Promise<any> {
 
-                    if (this.canHandle(reason)) {
-                        return this.getFreshMetadata();
-                    }
+        return this.getFromCache()
+            .catch(reason => {
 
-                    throw reason;
-                });
-        }
+                if (this.canHandle(reason)) {
+                    return this.getFreshMetadata();
+                }
 
-        private canHandle(reason: any): boolean {
+                throw reason;
+            });
+    }
 
-            return reason === CacheError.Expired || reason === CacheError.NotFound;
-        }
+    private canHandle(reason: any): boolean {
 
-        public getFreshMetadata(): Promise<any> {
+        return reason === CacheError.Expired || reason === CacheError.NotFound;
+    }
 
-            return this.membershipRepository.userMetadata()
-                .then(result => this.setToCache(result));
-        }
+    public getFreshMetadata(): Promise<any> {
 
-        public buildCacheKey(): string {
+        return this.membershipRepository.userMetadata()
+            .then(result => this.setToCache(result));
+    }
 
-            return `${this.cacheKey}.${Utils.getCulture()}.${Utils.getWebsiteId()}`;
-        }
+    public buildCacheKey(): string {
 
-        public invalidateCache(): Promise<void> {
+        return `${this.cacheKey}.${Utils.getCulture()}.${Utils.getWebsiteId()}`;
+    }
 
-            return this.cacheProvider.defaultCache.clear(this.buildCacheKey());
-        }
+    public invalidateCache(): Promise<void> {
 
-        private getFromCache(): Promise<any> {
+        return this.cacheProvider.defaultCache.clear(this.buildCacheKey());
+    }
 
-            var composedKey = this.buildCacheKey();
-            return this.cacheProvider.defaultCache.get<any>(composedKey);
-        }
+    private getFromCache(): Promise<any> {
 
-        private setToCache(cart: any): Promise<any> {
+        var composedKey = this.buildCacheKey();
+        return this.cacheProvider.defaultCache.get<any>(composedKey);
+    }
 
-            var composedKey = this.buildCacheKey();
-            return this.cacheProvider.defaultCache.set(composedKey, cart, this.cachePolicy);
-        }
+    private setToCache(cart: any): Promise<any> {
+
+        var composedKey = this.buildCacheKey();
+        return this.cacheProvider.defaultCache.set(composedKey, cart, this.cachePolicy);
     }
 }

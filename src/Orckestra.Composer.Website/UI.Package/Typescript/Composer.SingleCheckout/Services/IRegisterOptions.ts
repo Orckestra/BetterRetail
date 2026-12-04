@@ -1,21 +1,16 @@
-///<reference path='../../../Typings/tsd.d.ts' />
+export interface IValidationCallback {
+    (): Promise<boolean>;
+}
 
-namespace Orckestra.Composer {
+export interface IUpdateCallback {
+    (): Promise<any>;
+}
 
-    export interface IValidationCallback {
-        (): Promise<boolean>;
-    }
+export interface IRegisterOptions {
+    validationCallback: Function;
+    updateCallback: Function;
+}
 
-    export interface IUpdateCallback {
-        (): Promise<any>;
-    }
-
-    export interface IRegisterOptions {
-        validationCallback: Function;
-        updateCallback: Function;
-    }
-
-    export interface IRegisterControlOptions extends IRegisterOptions {
-        isReady: boolean;
-    }
+export interface IRegisterControlOptions extends IRegisterOptions {
+    isReady: boolean;
 }

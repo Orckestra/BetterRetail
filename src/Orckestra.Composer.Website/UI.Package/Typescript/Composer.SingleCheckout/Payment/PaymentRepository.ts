@@ -1,56 +1,54 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Mvc/ComposerClient.ts' />
-///<reference path="./IPaymentRepository.ts" />
-///<reference path="./ViewModels/IPaymentViewModel.ts" />
-///<reference path="./ViewModels/IActivePaymentViewModel.ts" />
-///<reference path="./ViewModels/IPaymentProfileListViewModel.ts" />
+import type { IActivePaymentViewModel } from './ViewModels/IActivePaymentViewModel';
+import type { ICheckoutPaymentViewModel } from './ViewModels/ICheckoutPaymentViewModel';
+import type { IPaymentMethodViewModel } from './ViewModels/IPaymentMethodViewModel';
+import type { IPaymentRepository } from './IPaymentRepository';
+import type { IPaymentViewModel } from './ViewModels/IPaymentViewModel';
+import { ComposerClient } from '../../Mvc/ComposerClient';
 
-namespace Orckestra.Composer {
-    export class PaymentRepository implements IPaymentRepository {
+export class PaymentRepository implements IPaymentRepository {
 
-        /**
-         * Return a list of saved payment methods for a specified array of payment provider names
-         * @param  {providers: Array<string>}       Array of provider names.
-         * @return {Array<IPaymentMethodViewModel>} Instance of the provider.
-         */
-        public getPaymentMethods(providers: Array<string>): Promise<IPaymentViewModel> {
-            return <Promise<IPaymentViewModel>>
-                ComposerClient.post('/api/payment/paymentmethods', { Providers : providers});
-        }
+    /**
+     * Return a list of saved payment methods for a specified array of payment provider names
+     * @param  {providers: Array<string>}       Array of provider names.
+     * @return {Array<IPaymentMethodViewModel>} Instance of the provider.
+     */
+    public getPaymentMethods(providers: Array<string>): Promise<IPaymentViewModel> {
+        return <Promise<IPaymentViewModel>>
+            ComposerClient.post('/api/payment/paymentmethods', { Providers : providers});
+    }
 
-        /**
-         * Return the active payment for the active cart
-         * @return {IActivePaymentViewModel} Active payment for the active cart.
-         */
-        public getActivePayment() : Promise<IActivePaymentViewModel> {
-            return <Promise<IActivePaymentViewModel>>
-                ComposerClient.get('/api/payment/activepayment');
-        }
+    /**
+     * Return the active payment for the active cart
+     * @return {IActivePaymentViewModel} Active payment for the active cart.
+     */
+    public getActivePayment() : Promise<IActivePaymentViewModel> {
+        return <Promise<IActivePaymentViewModel>>
+            ComposerClient.get('/api/payment/activepayment');
+    }
 
-        public removePaymentMethod(paymentMethodId: string, paymentProviderName: string): Promise<void> {
-            return <Promise<void>>
-                ComposerClient.remove('/api/payment/removemethod',
-                                        {
-                                            PaymentMethodId: paymentMethodId,
-                                            PaymentProviderName: paymentProviderName
-                                        });
-        }
+    public removePaymentMethod(paymentMethodId: string, paymentProviderName: string): Promise<void> {
+        return <Promise<void>>
+            ComposerClient.remove('/api/payment/removemethod',
+                                    {
+                                        PaymentMethodId: paymentMethodId,
+                                        PaymentProviderName: paymentProviderName
+                                    });
+    }
 
-        public setPaymentMethod(request : any) : Promise<IPaymentViewModel> {
-            return <Promise<IPaymentViewModel>>
-                ComposerClient.put('/api/payment/paymentMethod', request);
-        }
+    public setPaymentMethod(request : any) : Promise<IPaymentViewModel> {
+        return <Promise<IPaymentViewModel>>
+            ComposerClient.put('/api/payment/paymentMethod', request);
+    }
 
-        /**
-         * Return a list of payment methods and payment provider
-         * @return {ICheckoutPaymentViewModel} Instance of the provider.
-         */
-        public getCheckoutPayment(): Promise<ICheckoutPaymentViewModel> {
-            return <Promise<ICheckoutPaymentViewModel>> ComposerClient.get('/api/payment/checkoutpayment');
-        }
+    /**
+     * Return a list of payment methods and payment provider
+     * @return {ICheckoutPaymentViewModel} Instance of the provider.
+     */
+    public getCheckoutPayment(): Promise<ICheckoutPaymentViewModel> {
+        return <Promise<ICheckoutPaymentViewModel>> ComposerClient.get('/api/payment/checkoutpayment');
+    }
 
-        public updatePaymentMethod(request : any) : Promise<IActivePaymentViewModel> {
-            return <Promise<IActivePaymentViewModel>> ComposerClient.put('/api/payment/checkoutpayment', request);
-        }
+    public updatePaymentMethod(request : any) : Promise<IActivePaymentViewModel> {
+        return <Promise<IActivePaymentViewModel>> ComposerClient.put('/api/payment/checkoutpayment', request);
     }
 }

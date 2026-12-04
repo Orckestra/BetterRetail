@@ -1,54 +1,49 @@
-///<reference path='../../Typings/tsd.d.ts' />
+export class UIBusyHandle {
 
-namespace Orckestra.Composer {
+    protected loadingIndicatorContext: JQuery;
+    protected containerContext: JQuery;
+    protected timeoutHandle;
+    protected _isLoading = false;
 
-    export class UIBusyHandle {
+    /*
+     * Start the busy state, to be called before the async call
+     * @param loadingIndicatorContext JQuery element of what the handler will remove/add class "hidden".
+     * @param containerContext JQuery element containing inputs that will be disabled while busy.
+     * @param msDelay Number of ms before activating async. If done is called before the end
+     *        of the delay, the loadingIndicatorContext will not be shown.
+     */
+    public constructor(loadingIndicatorContext: JQuery, containerContext: JQuery, msDelay: number) {
 
-        protected loadingIndicatorContext: JQuery;
-        protected containerContext: JQuery;
-        protected timeoutHandle;
-        protected _isLoading = false;
+        this.loadingIndicatorContext = loadingIndicatorContext;
+        this.containerContext = containerContext;
 
-        /*
-         * Start the busy state, to be called before the async call
-         * @param loadingIndicatorContext JQuery element of what the handler will remove/add class "hidden".
-         * @param containerContext JQuery element containing inputs that will be disabled while busy.
-         * @param msDelay Number of ms before activating async. If done is called before the end
-         *        of the delay, the loadingIndicatorContext will not be shown.
-         */
-        public constructor(loadingIndicatorContext: JQuery, containerContext: JQuery, msDelay: number) {
+        this.startBusy(msDelay);
+    }
 
-            this.loadingIndicatorContext = loadingIndicatorContext;
-            this.containerContext = containerContext;
+    /*
+     * Ends the busy state, to be called in the then of the async call
+     */
+    public done() {
+        this.endBusy();
+    }
 
-            this.startBusy(msDelay);
-        }
+    public isLoading() {
+        return this._isLoading;
+    }
 
-        /*
-         * Ends the busy state, to be called in the then of the async call
-         */
-        public done() {
-            this.endBusy();
-        }
+    private startBusy(msDelay: number) {
+        this._isLoading = true;
+        this.timeoutHandle = setTimeout(() => {
+            this.containerContext.find(':input:enabled').addClass('async-busy').prop('disabled', true);
+            this.loadingIndicatorContext.removeClass('d-none');
+        }, msDelay);
+    }
 
-        public isLoading() {
-            return this._isLoading;
-        }
+    private endBusy() {
 
-        private startBusy(msDelay: number) {
-            this._isLoading = true;
-            this.timeoutHandle = setTimeout(() => {
-                this.containerContext.find(':input:enabled').addClass('async-busy').prop('disabled', true);
-                this.loadingIndicatorContext.removeClass('d-none');
-            }, msDelay);
-        }
-
-        private endBusy() {
-
-            clearTimeout(this.timeoutHandle);
-            this._isLoading = false;
-            this.loadingIndicatorContext.addClass('d-none');
-            this.containerContext.find(':input.async-busy').removeClass('async-busy').prop('disabled', false);
-        }
+        clearTimeout(this.timeoutHandle);
+        this._isLoading = false;
+        this.loadingIndicatorContext.addClass('d-none');
+        this.containerContext.find(':input.async-busy').removeClass('async-busy').prop('disabled', false);
     }
 }

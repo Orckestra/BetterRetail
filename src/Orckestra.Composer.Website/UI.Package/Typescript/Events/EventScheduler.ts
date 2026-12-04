@@ -1,110 +1,109 @@
-///<reference path='../../Typings/tsd.d.ts' />
-///<reference path='./IScheduledCallback.ts' />
-///<reference path='./EventHub.ts' />
+import type { IEventInformation } from './IEventInformation';
+import type { IHashTable } from '../Generics/Collections/IHashTable';
+import type { IScheduledCallback } from './IScheduledCallback';
+import { EventHub } from './EventHub';
 
-namespace Orckestra.Composer {
+/**
+ * Class in charge of scheduling multiple calls to an event.
+ * This class is a multiton. Please use the instance() method to get an instance.
+ */
+export class EventScheduler {
+    private static instances: IHashTable<EventScheduler> = {};
+
+    private eventName: string;
+    private onEventCallbacks: IScheduledCallback[];
+    private postEventCallback: IScheduledCallback;
+
     /**
-     * Class in charge of scheduling multiple calls to an event.
-     * This class is a multiton. Please use the instance() method to get an instance.
+     * Get an instance of the EventScheduler for a specific event.
+     * @param eventName The name of the event to listen to.
      */
-    export class EventScheduler {
-        private static instances: IHashTable<EventScheduler> = {};
+    public static instance(eventName: string): EventScheduler {
+        var instance: EventScheduler = EventScheduler.instances[eventName];
 
-        private eventName: string;
-        private onEventCallbacks: IScheduledCallback[];
-        private postEventCallback: IScheduledCallback;
-
-        /**
-         * Get an instance of the EventScheduler for a specific event.
-         * @param eventName The name of the event to listen to.
-         */
-        public static instance(eventName: string): EventScheduler {
-            var instance: EventScheduler = EventScheduler.instances[eventName];
-
-            if (!instance) {
-                instance = new EventScheduler(eventName);
-                EventScheduler.instances[eventName] = instance;
-            }
-
-            return instance;
+        if (!instance) {
+            instance = new EventScheduler(eventName);
+            EventScheduler.instances[eventName] = instance;
         }
 
-        /**
-         * Constructor. Should be used for testing purposes and inside the multiton only.
-         * @param eventName The name of the event to subscribe to.
-         */
-        constructor(eventName: string) {
-            var instance: EventScheduler = EventScheduler.instances[eventName];
+        return instance;
+    }
 
-            if (instance) {
-                throw new Error('Error: Instantiation failed: Use EventScheduler.instance(eventName: string) instead of new.');
-            }
+    /**
+     * Constructor. Should be used for testing purposes and inside the multiton only.
+     * @param eventName The name of the event to subscribe to.
+     */
+    constructor(eventName: string) {
+        var instance: EventScheduler = EventScheduler.instances[eventName];
 
-            this.eventName = eventName;
-            this.onEventCallbacks = [];
-
-            EventHub.instance().subscribe(this.eventName, (e: IEventInformation) => this.trigger(e.data));
+        if (instance) {
+            throw new Error('Error: Instantiation failed: Use EventScheduler.instance(eventName: string) instead of new.');
         }
 
-        /**
-         * Subscribes a callback to the EventScheduler.
-         * @param callback Function to call when the event arises. Must return a promise.
-         */
-        public subscribe(callback: IScheduledCallback): void {
-            this.onEventCallbacks.push(callback);
+        this.eventName = eventName;
+        this.onEventCallbacks = [];
+
+        EventHub.instance().subscribe(this.eventName, (e: IEventInformation) => this.trigger(e.data));
+    }
+
+    /**
+     * Subscribes a callback to the EventScheduler.
+     * @param callback Function to call when the event arises. Must return a promise.
+     */
+    public subscribe(callback: IScheduledCallback): void {
+        this.onEventCallbacks.push(callback);
+    }
+
+    /**
+     * Sets the callback method that will be invoked after all the others are done executing.
+     * @param postEventCallback Function to call when all other callbacks have been executed.
+     */
+    public setPostEventCallback(postEventCallback: IScheduledCallback): void {
+        this.postEventCallback = postEventCallback;
+    }
+
+    private trigger(data: any): void {
+        var promise: Promise<any> = this.triggerCallbacks(data);
+
+        promise
+            .then((data: any) => this.triggerPostEvent(data))
+            .then(() => console.log(`Event '${this.eventName}' fulfilled by the Event Schedule successfully.`),
+                (reason: any) => this.onError(reason));
+    }
+
+    private triggerCallbacks(data: any): Promise<any> {
+        var promise: Promise<any>;
+
+        if (_.isEmpty(this.onEventCallbacks)) {
+            promise = Promise.resolve(data);
+        } else {
+           var promises: Promise<any>[] = _.map(this.onEventCallbacks, (callback: IScheduledCallback) => callback(data));
+
+           promise = Promise.all(promises)
+            .then((values: any[]) => {
+                return data;
+            });
         }
 
-        /**
-         * Sets the callback method that will be invoked after all the others are done executing.
-         * @param postEventCallback Function to call when all other callbacks have been executed.
-         */
-        public setPostEventCallback(postEventCallback: IScheduledCallback): void {
-            this.postEventCallback = postEventCallback;
+        return promise;
+    }
+
+    private triggerPostEvent(data: any): Promise<any> {
+        var promise: Promise<any>;
+
+        if (this.postEventCallback) {
+            promise = this.postEventCallback(data);
+        } else {
+            promise = Promise.resolve(data);
         }
 
-        private trigger(data: any): void {
-            var promise: Promise<any> = this.triggerCallbacks(data);
+        return promise;
+    }
 
-            promise
-                .then((data: any) => this.triggerPostEvent(data))
-                .then(() => console.log(`Event '${this.eventName}' fulfilled by the Event Schedule successfully.`),
-                    (reason: any) => this.onError(reason));
-        }
-
-        private triggerCallbacks(data: any): Promise<any> {
-            var promise: Promise<any>;
-
-            if (_.isEmpty(this.onEventCallbacks)) {
-                promise = Promise.resolve(data);
-            } else {
-               var promises: Promise<any>[] = _.map(this.onEventCallbacks, (callback: IScheduledCallback) => callback(data));
-
-               promise = Promise.all(promises)
-                .then((values: any[]) => {
-                    return data;
-                });
-            }
-
-            return promise;
-        }
-
-        private triggerPostEvent(data: any): Promise<any> {
-            var promise: Promise<any>;
-
-            if (this.postEventCallback) {
-                promise = this.postEventCallback(data);
-            } else {
-                promise = Promise.resolve(data);
-            }
-
-            return promise;
-        }
-
-        /**
-         * Gets invoked when an error occurs while executing the promises chain.
-         */
-        protected onError(reason: any): void {
-            console.error(`An error occured while processing the event '${this.eventName}' with the EventScheduler.`, reason);
-        }
+    /**
+     * Gets invoked when an error occurs while executing the promises chain.
+     */
+    protected onError(reason: any): void {
+        console.error(`An error occured while processing the event '${this.eventName}' with the EventScheduler.`, reason);
     }
 }
