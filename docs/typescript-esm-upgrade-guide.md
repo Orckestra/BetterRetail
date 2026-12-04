@@ -13,13 +13,14 @@ This guide is for projects built on this starter site that have their own TypeSc
 
 ## Upgrade steps
 
-1. **Merge upstream** into a dedicated branch.
-2. **Run the codemod on your own files.** It's the same tool used for the base code. It converts namespaces, references and qualified names into imports and exports. _TBD: command and location._
-3. **Type-check:** `tsc --noEmit -p Build/tsconfigs/orckestra.json`. Fix what the codemod couldn't resolve. The usual causes are listed below.
-4. **Register custom plugins and payment providers** (see below).
-5. **Update your `App.ts`** controller list to use imports (see below).
-6. **Check for code outside TypeScript** that uses `Orckestra.Composer.*`, such as inline scripts in `.cshtml` or `.hbs`, or other JS files. Only the three members listed above still exist.
-7. **Build, run the tests, and click through your custom pages.**
+1. **Merge upstream up to the commit before the conversion** into a dedicated branch. That commit adds the codemod in `Build/codemods/esm`. _TBD: commit id._
+2. **Run the codemod on your whole tree** (see its [README](../Build/codemods/esm/README.md)), then commit. It must run while every file is still in the namespace, which is why the merge stops before the conversion. It converts namespaces, references and qualified names into imports and exports.
+3. **Merge the conversion commit.** The codemod is deterministic, so files you never changed come out the same as upstream's. Conflicts only show up in files you changed: keep your version.
+4. **Type-check:** `tsc -p Build/tsconfigs/typecheck.json`. Fix what the codemod couldn't resolve. The usual causes are listed below.
+5. **Register custom plugins and payment providers** (see below).
+6. **Update your `App.ts`** controller list to use imports (see below).
+7. **Check for code outside TypeScript** that uses `Orckestra.Composer.*`, such as inline scripts in `.cshtml` or `.hbs`, or other JS files. Only the three members listed above still exist.
+8. **Build, run the tests, and click through your custom pages.**
 
 ## Before and after
 

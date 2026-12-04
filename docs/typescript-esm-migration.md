@@ -47,6 +47,10 @@ Converting a few files at a time doesn't work well here. Once a file has a top-l
    - turns the 18 non-namespace global files into side-effect imports (for example, the Handlebars helpers register themselves when imported)
 
    Check on a git branch: `tsc --noEmit` passes with no errors.
+   - Done: `Build/codemods/esm` (ts-morph 28, run with Node 24). It converted 294 files and added 990 imports (501 type-only) plus 11 side-effect imports in `App.ts`. `Build/tsconfigs/typecheck.json` passes with the native `tsc` 7.0.1. It needs `allowUmdGlobalAccess`, because lodash, Vue and VueAutosuggest stay `<script>` globals.
+   - Before running it, `getTemplates()` was changed to read `window.Orckestra.Composer`, since a module can't refer to the namespace object.
+   - The codemod and its output are separate commits, so projects built on this starter site can run the codemod themselves before merging the output (see the upgrade guide).
+   - From here until steps 5 and 6, the cake bundle and Karma don't work.
 4. **Look for circular imports.** Namespaces tolerated cycles, but ES modules fail at runtime on `class A extends B` when A and B import each other. Detect them with esbuild's metafile or `madge` and fix them one at a time.
 5. **Replace the cake bundling.** Add `esbuild` to `Build/package.json`. Replace `BundleTypeScripts` with one esbuild call, and add the `window.Orckestra.Composer` object to the entry file.
    - Check: the bundle builds, and you click through the main pages (search, product page, cart, checkout with Moneris and on-site payment, my account, store locator).

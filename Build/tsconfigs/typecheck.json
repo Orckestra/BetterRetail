@@ -1,0 +1,14 @@
+{
+  "extends": "./base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": true,
+    "allowUmdGlobalAccess": true
+  },
+  "include": [
+    "../../src/Orckestra.Composer.Website/UI.Package/Typescript/**/*.ts",
+    "../../src/Orckestra.Composer.Website/UI.Package/Typings/**/*.d.ts"
+  ]
+}
