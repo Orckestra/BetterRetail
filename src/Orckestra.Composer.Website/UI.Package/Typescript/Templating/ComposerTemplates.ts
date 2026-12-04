@@ -1,0 +1,11 @@
+///<reference path='./IComposerTemplates.ts' />
+
+namespace Orckestra.Composer {
+    /**
+     * Returns the compiled Handlebars templates written to the global by composer-templates.min.js.
+     * This is the only place that reads them from the global.
+     */
+    export function getTemplates(): IHashTable<Function> {
+        return (<IComposerTemplates><any>Orckestra.Composer).Templates;
+    }
+}

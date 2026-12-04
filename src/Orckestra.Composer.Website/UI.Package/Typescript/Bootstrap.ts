@@ -1,8 +1,7 @@
 ///<reference path='../Typings/tsd.d.ts' />
 ///<reference path='./Mvc/ControllerRegistry.ts' />
 ///<reference path='./Mvc/ControllerFactory.ts' />
-///<reference path='./Templating/IComposerTemplates.ts' />
-///<reference path='./Templating/IComposerTemplates.ts' />
+///<reference path='./Templating/ComposerTemplates.ts' />
 ///<reference path='./Mvc/Localization/LocalizationProvider.ts' />
 ///<reference path='./Mvc/Localization/ILocalizationProvider.ts' />
 ///<reference path='./Validation/IParsleyValidator.ts' />
@@ -66,7 +65,7 @@ namespace Orckestra.Composer {
         (composerConfiguration.paymentProviders || []).forEach(CheckoutPaymentProviderFactory.register);
 
         // TODO: Need a better solution that <any>.
-        (<any>Handlebars).partials = (<any>Orckestra.Composer).Templates;
+        (<any>Handlebars).partials = getTemplates();
         (<any>Handlebars).localizationProvider = localizationProvider;
 
         localizationProvider.initialize(composerContext).catch(function() {

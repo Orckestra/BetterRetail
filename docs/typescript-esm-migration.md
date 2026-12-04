@@ -36,6 +36,10 @@ Converting a few files at a time doesn't work well here. Once a file has a top-l
    - **Manual test needed:** `CheckoutPaymentProviderFactory` has no unit test. In checkout, confirm that both Moneris (credit card and saved credit card) and on-site POS payment load and submit.
 2. **Put the remaining global access in one place.** Read templates through one function that returns `Orckestra.Composer.Templates`, and list everything else that uses `window`.
    - Check: same as above.
+   - Done: `Templating/ComposerTemplates.ts` exports `getTemplates()`, now used by `Bootstrap.ts`, `Mvc/Controller.ts` and `ComposerValidationPlugin.ts`. Other `window` use that isn't plain DOM, and none of it touches `Orckestra.Composer`:
+     - `window[data-context-var]` view models set by Razor: `Bootstrap.ts`, `Controller/LazyController.ts`
+     - `window.dataLayer`: `GoogleAnalyticsPlugin.ts`
+     - `window.ParsleyConfig`: `ComposerValidationPlugin.ts`
 3. **Write a codemod with ts-morph** and commit it to the repo, so projects built on this starter site can run it too. For each file it:
    - removes the `///<reference>` lines and the namespace wrapper, and adds `export` to the top-level declarations
    - turns `Orckestra.Composer.X` into `X`

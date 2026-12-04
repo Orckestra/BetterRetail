@@ -2,6 +2,7 @@
 /// <reference path='../Validation/IParsleyValidator.ts' />
 /// <reference path='../ComposerContext.ts' />
 /// <reference path='./IPlugin.ts' />
+/// <reference path='../Templating/ComposerTemplates.ts' />
 
 namespace Orckestra.Composer {
     export class ComposerValidationLocalizationPlugin implements IPlugin {
@@ -9,7 +10,7 @@ namespace Orckestra.Composer {
             var locale: string,
                 parlseyConfig = (<IParsleyValidator>window).ParsleyConfig,
                 parsleyLocaleMessages =
-                    JSON.parse((<any>Orckestra.Composer).Templates['GlobalValidation']()),
+                    JSON.parse(getTemplates()['GlobalValidation']()),
                 composerContext = new ComposerContext();
 
             locale = composerContext.language;

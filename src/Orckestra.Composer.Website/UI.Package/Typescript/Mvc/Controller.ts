@@ -5,8 +5,7 @@
 /// <reference path='./IControllerContext.ts' />
 /// <reference path='./IRegisterActionOptions.ts' />
 /// <reference path='./IControllerActionContext.ts' />
-///<reference path='../Templating/IComposerTemplates.ts' />
-///<reference path='../Templating/IComposerTemplates.ts' />
+///<reference path='../Templating/ComposerTemplates.ts' />
 /// <reference path='../JQueryPlugins/IParsleyJqueryPlugin.ts' />
 /// <reference path='../Validation/IParsley.ts' />
 /// <reference path='../UI/UIBusyParam.ts' />
@@ -132,7 +131,7 @@ without specifying overwrite = true in the registerActionOptions.`);
         }
 
         protected getRenderedTemplateContents(templateId: string, viewModel: any): string {
-            var template = (<any>Orckestra.Composer).Templates[templateId];
+            var template = getTemplates()[templateId];
 
             if (!_.isFunction(template)) {
                 console.error(`Template '${templateId}' not found in compiled templates.`);
