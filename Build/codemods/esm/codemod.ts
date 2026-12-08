@@ -1,7 +1,7 @@
 /**
  * Converts the Orckestra.Composer namespace files to ES modules, in place.
  * Usage: node codemod.ts <UI.Package folder> <entry file> <folder to convert>...
- * Example: node codemod.ts ../../../src/Orckestra.Composer.Website/UI.Package Typescript/App.ts Typescript
+ * Example: node codemod.ts ../../../src/Orckestra.Composer.Website/UI.Package Typescript/App.ts Typescript Tests
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,7 +22,9 @@ function isSideEffectOnly(file: SourceFile): boolean {
     return statements.length > 0 && statements.every(s => Node.isExpressionStatement(s));
 }
 
-const sideEffects = files.filter(f => f !== entry && isSideEffectOnly(f));
+/** Only files under the entry's folder are imported by it: specs that only run code are not. */
+const entryFolder = path.join(uiPackageDir, path.dirname(entryArg));
+const sideEffects = files.filter(f => f !== entry && isSideEffectOnly(f) && !path.relative(entryFolder, f.getFilePath()).startsWith('..'));
 const imports = collectImports(files);
 const output = files.map(file => ({
     file,
