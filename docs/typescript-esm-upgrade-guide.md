@@ -10,6 +10,7 @@ This guide is for projects built on this starter site that have their own TypeSc
 - `orckestra.composer.js` is built by esbuild from the entry point `App.ts`. The file name and path don't change, so the Razor views don't either.
 - The `window.Orckestra.Composer` global only exposes `bootstrap`, `AnalyticsPlugin` and `Templates`. Nothing else is reachable through it.
 - Plugins and payment providers are no longer found by name on the global. They must be registered explicitly.
+- tslint is replaced by ESLint. `Build/tslint.json` is gone, and the cake tasks `Tslint-Tests` and `Tslint-Fix` are now `Eslint-Tests` and `Eslint-Fix`.
 
 ## Upgrade steps
 
@@ -21,7 +22,8 @@ This guide is for projects built on this starter site that have their own TypeSc
 6. **Update your `App.ts`** controller list to use imports (see below).
 7. **Check for code outside TypeScript** that uses `Orckestra.Composer.*`, such as inline scripts in `.cshtml` or `.hbs`, or other JS files. Only the three members listed above still exist.
 8. **If the website uses the `Orckestra.Web.Typescript` package** to rebuild scripts when a `.ts` file changes, upgrade it to 3.0, and update the website's `tsconfig.json` as its README describes. Version 2.x joins the compiled files, which no longer works with modules.
-9. **Build, run the tests, and click through your custom pages.**
+9. **Move your lint rules to ESLint** (see below).
+10. **Build, run the tests, and click through your custom pages.**
 
 ## Before and after
 
@@ -89,6 +91,14 @@ A provider class needs:
 ### Templates
 
 `.hbs` templates don't change. Code that read `Orckestra.Composer.Templates` directly must call `getTemplates()` from `Templating/ComposerTemplates.ts` instead.
+
+### Linting
+
+`Build/eslint.config.mjs` (ESLint with `typescript-eslint`) carries over the tslint rules that still matter: `curly`, `eqeqeq`, `radix`, `no-eval`, `no-debugger`, `no-console`, `no-unused-expressions`, `quotes` and `semi`. Line length is not checked.
+
+- Run `Eslint-Tests` to lint `UI.Package/Typescript`, or `Eslint-Fix` to fix what can be fixed automatically.
+- If you changed `Build/tslint.json`, the merge shows a delete/modify conflict. Delete the file and add your rules to `eslint.config.mjs`.
+- Run `Eslint-Fix` after the conversion, and review the rest by hand. Upstream's pass changed quotes, semicolons and braces only. The `==` findings need a look: a value from an input event is a string, and `null` and `undefined` are equal under `==` but not under `===`.
 
 ## Common problems
 
