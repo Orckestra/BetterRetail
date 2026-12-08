@@ -1,26 +1,26 @@
-///<reference path='../../../../Typings/tsd.d.ts' />
-///<reference path='../../../../Typescript/Composer.SingleCheckout/Payment/MonerisPaymentProvider/MonerisCanadaPaymentProvider.ts' />
-///<reference path='../../../../Typescript/Composer.SingleCheckout/Payment/MonerisPaymentProvider/Providers/CreditCardMonerisCanadaPaymentProvider.ts' />
-///<reference path='../../../../Typescript/Composer.SingleCheckout/Payment/MonerisPaymentProvider/ICreateVaultTokenOptions.ts' />
-///<reference path='../../../../Typescript/Composer.SingleCheckout/Payment/MonerisPaymentProvider/IMonerisResponseData.ts' />
-///<reference path='../../../../Typescript/Composer.SingleCheckout/Payment/MonerisPaymentProvider/MonerisPaymentService.ts' />
-///<reference path='../../../../Typescript/Composer.SingleCheckout/Payment//ViewModels/IActivePaymentViewModel.ts' />
+import type { IActivePaymentViewModel } from '../../../../Typescript/Composer.SingleCheckout/Payment/ViewModels/IActivePaymentViewModel';
+import type { IEventHub } from '../../../../Typescript/Events/IEventHub';
+import type { IMonerisResponseData } from '../../../../Typescript/Composer.SingleCheckout/Payment/MonerisPaymentProvider/IMonerisResponseData';
+import { ComposerClient } from '../../../../Typescript/Mvc/ComposerClient';
+import { CreditCardMonerisCanadaPaymentProvider } from '../../../../Typescript/Composer.SingleCheckout/Payment/MonerisPaymentProvider/Providers/CreditCardMonerisCanadaPaymentProvider';
+import { EventHub } from '../../../../Typescript/Events/EventHub';
+import { MonerisPaymentService } from '../../../../Typescript/Composer.SingleCheckout/Payment/MonerisPaymentProvider/MonerisPaymentService';
 
 (() => {
     //Used to test constructor's logic and dispose logic.
     describe('When CreditCardMonerisCanadaPaymentProvider is built or disposed', () => {
         let onSpy: SinonSpy;
         let offSpy: SinonSpy;
-        let provider: Orckestra.Composer.CreditCardMonerisCanadaPaymentProvider;
-        let paymentService: Orckestra.Composer.MonerisPaymentService;
-        let eventHub: Orckestra.Composer.IEventHub;
+        let provider: CreditCardMonerisCanadaPaymentProvider;
+        let paymentService: MonerisPaymentService;
+        let eventHub: IEventHub;
 
         beforeEach(() => {
             let jQueryStub: SinonStub;
 
             onSpy = sinon.spy();
             offSpy = sinon.spy();
-            eventHub = Orckestra.Composer.EventHub.instance();
+            eventHub = EventHub.instance();
 
             jQueryStub = sinon.stub().withArgs(jasmine.any(Object)).returns({
                 on: onSpy,
@@ -28,9 +28,9 @@
             });
             $ = <any>jQueryStub;
 
-            paymentService = new Orckestra.Composer.MonerisPaymentService();
+            paymentService = new MonerisPaymentService();
 
-            provider = new Orckestra.Composer.CreditCardMonerisCanadaPaymentProvider(
+            provider = new CreditCardMonerisCanadaPaymentProvider(
                 <Window>{ },
                 paymentService,
                 eventHub);
@@ -60,11 +60,11 @@
         let showErrorSpy: SinonSpy;
         let hideErrorSpy: SinonSpy;
         let jQueryStub: any;
-        let eventData: Orckestra.Composer.IMonerisResponseData;
+        let eventData: IMonerisResponseData;
         let cardholderName: string;
-        let sut: Orckestra.Composer.CreditCardMonerisCanadaPaymentProvider;
-        let paymentService: Orckestra.Composer.MonerisPaymentService;
-        let eventHub: Orckestra.Composer.IEventHub = Orckestra.Composer.EventHub.instance();
+        let sut: CreditCardMonerisCanadaPaymentProvider;
+        let paymentService: MonerisPaymentService;
+        let eventHub: IEventHub = EventHub.instance();
 
         beforeEach(() => {
             let monerisFrameRegex = new RegExp('^#monerisFrame$');
@@ -141,8 +141,8 @@
             };
             $ = jQueryStub;
 
-            paymentService = new Orckestra.Composer.MonerisPaymentService();
-            sut = new Orckestra.Composer.CreditCardMonerisCanadaPaymentProvider(windowStub, paymentService, eventHub);
+            paymentService = new MonerisPaymentService();
+            sut = new CreditCardMonerisCanadaPaymentProvider(windowStub, paymentService, eventHub);
             sut.registerDomEvents();
         });
 
@@ -305,16 +305,16 @@
     describe('WHEN CreditCardMonerisCanadaPaymentProvider.addVaultProfileToken is invoked', () => {
         let composerClientStub: SinonStub;
         let isSuccess: boolean;
-        let paymentProvider: Orckestra.Composer.CreditCardMonerisCanadaPaymentProvider;
-        let paymentService: Orckestra.Composer.MonerisPaymentService;
-        let eventHub: Orckestra.Composer.IEventHub = Orckestra.Composer.EventHub.instance();
+        let paymentProvider: CreditCardMonerisCanadaPaymentProvider;
+        let paymentService: MonerisPaymentService;
+        let eventHub: IEventHub = EventHub.instance();
 
         beforeEach(() => {
             let jQueryStub: SinonStub;
             let windowStub: Window = <Window> {};
             let cardholder = chance.name();
 
-            composerClientStub = sinon.stub(Orckestra.Composer.ComposerClient, 'post', (url: string, data: any) => {
+            composerClientStub = sinon.stub(ComposerClient, 'post', (url: string, data: any) => {
                 return Promise.resolve({
                     Success: isSuccess
                 });
@@ -332,9 +332,9 @@
             });
             $ = <any>jQueryStub;
 
-            paymentService = new Orckestra.Composer.MonerisPaymentService();
+            paymentService = new MonerisPaymentService();
 
-            paymentProvider = new Orckestra.Composer.CreditCardMonerisCanadaPaymentProvider(
+            paymentProvider = new CreditCardMonerisCanadaPaymentProvider(
                 windowStub, paymentService, eventHub);
 
             paymentProvider._formData = { cardholder };
@@ -349,7 +349,7 @@
 
         describe('USING ShouldCapturePayment=true and successful AJAX call', () => {
             let value: any;
-            let vm: Orckestra.Composer.IActivePaymentViewModel;
+            let vm: IActivePaymentViewModel;
 
             beforeEach((done) => {
                 let promise: Promise<any>;
@@ -396,7 +396,7 @@
 
         describe('USING ShouldCapturePayment=false', () => {
             var value: any;
-            var vm: Orckestra.Composer.IActivePaymentViewModel;
+            var vm: IActivePaymentViewModel;
 
             beforeEach((done) => {
                 var promise: Promise<any>;
@@ -439,7 +439,7 @@
 
         describe('USING ShouldCapturePayment=true and failed AJAX call', () => {
             let failureReason: any;
-            let vm: Orckestra.Composer.IActivePaymentViewModel;
+            let vm: IActivePaymentViewModel;
 
             beforeEach((done) => {
                 let promise: Promise<any>;
@@ -477,7 +477,7 @@
 
         describe('USING two consecutives calls', () => {
             let values: Array<any>;
-            let vm: Orckestra.Composer.IActivePaymentViewModel;
+            let vm: IActivePaymentViewModel;
 
             beforeEach((done) => {
                 let promise: Promise<any>;

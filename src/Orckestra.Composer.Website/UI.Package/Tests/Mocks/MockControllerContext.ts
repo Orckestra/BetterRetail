@@ -1,14 +1,9 @@
-///<reference path='../../Typings/tsd.d.ts' />
-///<reference path='../../Typescript/Mvc/IControllerContext.ts' />
+import type { IControllerContext } from '../../Typescript/Mvc/IControllerContext';
 
-namespace Orckestra.Composer {
-    'use strict';
-
-    export var MockControllerContext: IControllerContext = {
-        container: $(),
-        dataItemId: 'SomeDataItemId',
-        templateName: 'SomeTemplateName',
-        viewModel: {},
-        window: window
-    };
-}
+export var MockControllerContext: IControllerContext = {
+    container: $(),
+    dataItemId: 'SomeDataItemId',
+    templateName: 'SomeTemplateName',
+    viewModel: {},
+    window: window
+};

@@ -1,15 +1,12 @@
-///<reference path='../../Typings/tsd.d.ts' />
-///<reference path='../../Typescript/Repositories/CartRepository.ts' />
-///<reference path='../../Typescript/Mvc/ComposerClient.ts' />
-///<reference path='../../Typescript/Events/EventHub.ts' />
-///<reference path='../../Typescript/Composer.SingleCheckout/Services/SingleCheckoutService.ts' />
+import type { ISingleCheckoutService } from '../../Typescript/Composer.SingleCheckout/Services/ISingleCheckoutService';
+import { CheckoutStepNumbers, FulfillmentMethodTypes, SingleCheckoutService } from '../../Typescript/Composer.SingleCheckout/Services/SingleCheckoutService';
 
 (() => {
 
     'use strict';
 
     describe('Getting an instance of CheckoutService', () => {
-        var checkoutService: Orckestra.Composer.ISingleCheckoutService;
+        var checkoutService: ISingleCheckoutService;
 
         beforeEach(() => {
             //
@@ -19,9 +16,8 @@
             //
         });
 
-
         describe('calculateStartStep function', () => {
-            checkoutService = Orckestra.Composer.SingleCheckoutService.getInstance();
+            checkoutService = SingleCheckoutService.getInstance();
             describe('Guest Cutomer', () => {
                 let isAuthenticated = false;
                 it('SHOULD return Information(0) step when Customer data is missing', () => {
@@ -37,7 +33,7 @@
                     var step = checkoutService.calculateStartStep(cart, isAuthenticated);
 
                     ///Assert
-                    expect(step).toEqual(Orckestra.Composer.CheckoutStepNumbers.Information);
+                    expect(step).toEqual(CheckoutStepNumbers.Information);
                 });
 
                 it('SHOULD return Information (0) step when Customer Email is missing', () => {
@@ -53,7 +49,7 @@
                     var step = checkoutService.calculateStartStep(cart, isAuthenticated);
 
                     ///Assert
-                    expect(step).toEqual(Orckestra.Composer.CheckoutStepNumbers.Information);
+                    expect(step).toEqual(CheckoutStepNumbers.Information);
                 });
 
                 it('SHOULD return Shipping (1) step when Customer data is present', () => {
@@ -69,7 +65,7 @@
                     var step = checkoutService.calculateStartStep(cart, isAuthenticated);
 
                     ///Assert
-                    expect(step).toEqual(Orckestra.Composer.CheckoutStepNumbers.Shipping);
+                    expect(step).toEqual(CheckoutStepNumbers.Shipping);
                 });
 
                 it('SHOULD return Shipping (1) step when ShippingMethod is undefined', () => {
@@ -90,9 +86,9 @@
                     var step3 = checkoutService.calculateStartStep(cart, isAuthenticated);
 
                     ///Assert
-                    expect(step1).toEqual(Orckestra.Composer.CheckoutStepNumbers.Shipping);
-                    expect(step2).toEqual(Orckestra.Composer.CheckoutStepNumbers.Shipping);
-                    expect(step3).toEqual(Orckestra.Composer.CheckoutStepNumbers.Shipping);
+                    expect(step1).toEqual(CheckoutStepNumbers.Shipping);
+                    expect(step2).toEqual(CheckoutStepNumbers.Shipping);
+                    expect(step3).toEqual(CheckoutStepNumbers.Shipping);
                 });
 
                 it('SHOULD return Shipping (1) step when ShippingAddress is not fulfilled for Shipping Method type', () => {
@@ -104,7 +100,7 @@
                             Email: 'email@domain.com',
                         },
                         ShippingMethod: {
-                            FulfillmentMethodTypeString: Orckestra.Composer.FulfillmentMethodTypes.Shipping
+                            FulfillmentMethodTypeString: FulfillmentMethodTypes.Shipping
                         },
                         ShippingAddress: {
                             Line1: 'Line1',
@@ -121,9 +117,9 @@
                     var step3 = checkoutService.calculateStartStep(cart, isAuthenticated);
 
                     ///Assert
-                    expect(step1).toEqual(Orckestra.Composer.CheckoutStepNumbers.Shipping);
-                    expect(step2).toEqual(Orckestra.Composer.CheckoutStepNumbers.Shipping);
-                    expect(step3).toEqual(Orckestra.Composer.CheckoutStepNumbers.Shipping);
+                    expect(step1).toEqual(CheckoutStepNumbers.Shipping);
+                    expect(step2).toEqual(CheckoutStepNumbers.Shipping);
+                    expect(step3).toEqual(CheckoutStepNumbers.Shipping);
                 });
 
                 it('SHOULD return Billing step when ShippingAddress is fulfilled for Shipping method type', () => {
@@ -135,7 +131,7 @@
                             Email: 'email@domain.com',
                         },
                         ShippingMethod: {
-                            FulfillmentMethodTypeString: Orckestra.Composer.FulfillmentMethodTypes.Shipping
+                            FulfillmentMethodTypeString: FulfillmentMethodTypes.Shipping
                         },
                         ShippingAddress: {
                             Line1: 'Line1',
@@ -149,7 +145,7 @@
                     var step = checkoutService.calculateStartStep(cart, isAuthenticated);
 
                     ///Assert
-                    expect(step).toEqual(Orckestra.Composer.CheckoutStepNumbers.Billing);
+                    expect(step).toEqual(CheckoutStepNumbers.Billing);
                 });
 
                 it('SHOULD return Shipping step when PickUpLocationId is not set for PickUp method type', () => {
@@ -161,7 +157,7 @@
                             Email: 'email@domain.com',
                         },
                         ShippingMethod: {
-                            FulfillmentMethodTypeString: Orckestra.Composer.FulfillmentMethodTypes.PickUp
+                            FulfillmentMethodTypeString: FulfillmentMethodTypes.PickUp
                         },
                         ShippingAddress: {
                             AddressName: '',
@@ -175,7 +171,7 @@
                     var step = checkoutService.calculateStartStep(cart, isAuthenticated);
 
                     ///Assert
-                    expect(step).toEqual(Orckestra.Composer.CheckoutStepNumbers.Shipping);
+                    expect(step).toEqual(CheckoutStepNumbers.Shipping);
                 });
 
                 it('SHOULD return Billing  step when PickUpLocationId is set for PickUp method type', () => {
@@ -187,7 +183,7 @@
                             Email: 'email@domain.com',
                         },
                         ShippingMethod: {
-                            FulfillmentMethodTypeString: Orckestra.Composer.FulfillmentMethodTypes.PickUp
+                            FulfillmentMethodTypeString: FulfillmentMethodTypes.PickUp
                         },
                         PickUpLocationId: '123',
                         ShippingAddress: {
@@ -203,7 +199,7 @@
                     var step = checkoutService.calculateStartStep(cart, isAuthenticated);
 
                     ///Assert
-                    expect(step).toEqual(Orckestra.Composer.CheckoutStepNumbers.Billing);
+                    expect(step).toEqual(CheckoutStepNumbers.Billing);
                 });
             });
 
@@ -222,7 +218,7 @@
                     var step = checkoutService.calculateStartStep(cart, isAuthenticated);
 
                     ///Assert
-                    expect(step).toEqual(Orckestra.Composer.CheckoutStepNumbers.Information);
+                    expect(step).toEqual(CheckoutStepNumbers.Information);
                 });
 
                 it('SHOULD return Information step when Customer Email is missing', () => {
@@ -238,7 +234,7 @@
                     var step = checkoutService.calculateStartStep(cart, isAuthenticated);
 
                     ///Assert
-                    expect(step).toEqual(Orckestra.Composer.CheckoutStepNumbers.Information);
+                    expect(step).toEqual(CheckoutStepNumbers.Information);
                 });
 
                 it('SHOULD return Shipping step when Customer data is present', () => {
@@ -254,7 +250,7 @@
                     var step = checkoutService.calculateStartStep(cart, isAuthenticated);
 
                     ///Assert
-                    expect(step).toEqual(Orckestra.Composer.CheckoutStepNumbers.Shipping);
+                    expect(step).toEqual(CheckoutStepNumbers.Shipping);
                 });
 
                 it('SHOULD return Shipping step when ShippingMethod is undefined', () => {
@@ -275,9 +271,9 @@
                     var step3 = checkoutService.calculateStartStep(cart, isAuthenticated);
 
                     ///Assert
-                    expect(step1).toEqual(Orckestra.Composer.CheckoutStepNumbers.Shipping);
-                    expect(step2).toEqual(Orckestra.Composer.CheckoutStepNumbers.Shipping);
-                    expect(step3).toEqual(Orckestra.Composer.CheckoutStepNumbers.Shipping);
+                    expect(step1).toEqual(CheckoutStepNumbers.Shipping);
+                    expect(step2).toEqual(CheckoutStepNumbers.Shipping);
+                    expect(step3).toEqual(CheckoutStepNumbers.Shipping);
                 });
 
                 it('SHOULD return Shipping step when ShippingAddress is not fulfilled for Shipping Method type', () => {
@@ -289,7 +285,7 @@
                             Email: 'email@domain.com',
                         },
                         ShippingMethod: {
-                            FulfillmentMethodTypeString: Orckestra.Composer.FulfillmentMethodTypes.Shipping
+                            FulfillmentMethodTypeString: FulfillmentMethodTypes.Shipping
                         },
                         ShippingAddress: {
                             AddressBookId: '',
@@ -307,9 +303,9 @@
                     var step3 = checkoutService.calculateStartStep(cart, isAuthenticated);
 
                     ///Assert
-                    expect(step1).toEqual(Orckestra.Composer.CheckoutStepNumbers.Shipping);
-                    expect(step2).toEqual(Orckestra.Composer.CheckoutStepNumbers.Shipping);
-                    expect(step3).toEqual(Orckestra.Composer.CheckoutStepNumbers.Shipping);
+                    expect(step1).toEqual(CheckoutStepNumbers.Shipping);
+                    expect(step2).toEqual(CheckoutStepNumbers.Shipping);
+                    expect(step3).toEqual(CheckoutStepNumbers.Shipping);
                 });
 
                 it('SHOULD return Billing step when ShippingAddress is fulfilled for Shipping method type', () => {
@@ -321,7 +317,7 @@
                             Email: 'email@domain.com',
                         },
                         ShippingMethod: {
-                            FulfillmentMethodTypeString: Orckestra.Composer.FulfillmentMethodTypes.Shipping
+                            FulfillmentMethodTypeString: FulfillmentMethodTypes.Shipping
                         },
                         ShippingAddress: {
                             AddressBookId: '123456',
@@ -336,7 +332,7 @@
                     var step = checkoutService.calculateStartStep(cart, isAuthenticated);
 
                     ///Assert
-                    expect(step).toEqual(Orckestra.Composer.CheckoutStepNumbers.Billing);
+                    expect(step).toEqual(CheckoutStepNumbers.Billing);
                 });
 
                 it('SHOULD return Shipping step when PickUpLocationId is not set for PickUp method type', () => {
@@ -348,7 +344,7 @@
                             Email: 'email@domain.com',
                         },
                         ShippingMethod: {
-                            FulfillmentMethodTypeString: Orckestra.Composer.FulfillmentMethodTypes.PickUp
+                            FulfillmentMethodTypeString: FulfillmentMethodTypes.PickUp
                         },
                         ShippingAddress: {
                             AddressName: 'Some',
@@ -362,7 +358,7 @@
                     var step = checkoutService.calculateStartStep(cart, isAuthenticated);
 
                     ///Assert
-                    expect(step).toEqual(Orckestra.Composer.CheckoutStepNumbers.Shipping);
+                    expect(step).toEqual(CheckoutStepNumbers.Shipping);
                 });
 
                 it('SHOULD return Billing step when PickUpLocationId is set for PickUp method type', () => {
@@ -374,7 +370,7 @@
                             Email: 'email@domain.com',
                         },
                         ShippingMethod: {
-                            FulfillmentMethodTypeString: Orckestra.Composer.FulfillmentMethodTypes.PickUp
+                            FulfillmentMethodTypeString: FulfillmentMethodTypes.PickUp
                         },
                         PickUpLocationId: '123',
                         ShippingAddress: {
@@ -390,7 +386,7 @@
                     var step = checkoutService.calculateStartStep(cart, isAuthenticated);
 
                     ///Assert
-                    expect(step).toEqual(Orckestra.Composer.CheckoutStepNumbers.Billing);
+                    expect(step).toEqual(CheckoutStepNumbers.Billing);
                 });
             })
         });

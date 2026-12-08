@@ -1,18 +1,12 @@
-/// <reference path='../../../Typings/tsd.d.ts' />
-/// <reference path='../../Mocks/MockControllerContext.ts' />
-/// <reference path='../../Mocks/MockJqueryEventObject.ts' />
-/// <reference path='../../../Typescript/Events/EventHub.ts' />
-/// <reference path='../../../Typescript/Events/IEventHub.ts' />
-/// <reference path='../../../Typescript/Events/IEventInformation.ts' />
-/// <reference path='../../../Typescript/Mvc/IControllerActionContext.ts' />
-/// <reference path='../../../Typescript/Composer.Product/Product/KeyVariantAttributeItemsBuilder.ts' />
+import type { IControllerContext } from '../../../Typescript/Mvc/IControllerContext';
+import { KeyVariantAttributeItemsBuilder } from '../../../Typescript/Composer.Product/Product/KeyVariantAttributeItemsBuilder';
 
 (() => {
     'use strict';
 
     describe('WHEN calling the KeyVariantAttributeItemsBuilder.BuildKeyVariantAttributeItemsFor method', () => {
         describe('WITH the context.viewModel of a Product without variant', () => {
-            var context = <Orckestra.Composer.IControllerContext>{
+            var context = <IControllerContext>{
                 viewModel: {
                     /*Without Variants*/
                 },
@@ -24,7 +18,7 @@
 
             it('SHOULD return an empty ViewModel', () => {
                 //Arrange
-                var builder = new Orckestra.Composer.KeyVariantAttributeItemsBuilder(context);
+                var builder = new KeyVariantAttributeItemsBuilder(context);
                 var selectedKvas = {};
 
                 //Act
@@ -36,7 +30,7 @@
         });
 
         describe('WITH the context.viewModel of a Product without variant', () => {
-            var context = <Orckestra.Composer.IControllerContext>{
+            var context = <IControllerContext>{
                 viewModel: {
                     'keyVariantAttributeItems': []
                 },
@@ -48,7 +42,7 @@
 
             it('SHOULD return an empty ViewModel', () => {
                 //Arrange
-                var builder = new Orckestra.Composer.KeyVariantAttributeItemsBuilder(context);
+                var builder = new KeyVariantAttributeItemsBuilder(context);
                 var selectedKvas = {};
 
                 //Act
@@ -60,7 +54,7 @@
         });
 
         describe('WITH the context.viewModel of a Product with only 1 KVA', () => {
-            var context = <Orckestra.Composer.IControllerContext>{
+            var context = <IControllerContext>{
                 viewModel: {
                     'allVariants': [
                         { 'Id': '87403173', 'Kvas': { 'Size': 'large' } },
@@ -83,7 +77,7 @@
 
             it('SHOULD return the ViewModel with the selected variant (small)', () => {
                 //Arrange
-                var builder = new Orckestra.Composer.KeyVariantAttributeItemsBuilder(context);
+                var builder = new KeyVariantAttributeItemsBuilder(context);
                 var selectedKvas = {'Size': 'small'};
 
                 //Act
@@ -105,7 +99,7 @@
 
             it('SHOULD return the ViewModel with the selected variant (large)', () => {
                 //Arrange
-                var builder = new Orckestra.Composer.KeyVariantAttributeItemsBuilder(context);
+                var builder = new KeyVariantAttributeItemsBuilder(context);
                 var selectedKvas = {'Size': 'large'};
 
                 //Act
@@ -127,7 +121,7 @@
 
             it('SHOULD return the ViewModel with the selected variant (nothing)', () => {
                 //Arrange
-                var builder = new Orckestra.Composer.KeyVariantAttributeItemsBuilder(context);
+                var builder = new KeyVariantAttributeItemsBuilder(context);
                 var selectedKvas = {'Size': 'somebadvalue'};
 
                 //Act
@@ -149,7 +143,7 @@
         });
 
         describe('WITH the context.viewModel of a Product with 2 KVAs', () => {
-            var context = <Orckestra.Composer.IControllerContext>{
+            var context = <IControllerContext>{
                 viewModel: {
                     'allVariants': [
                         { 'Id': '87403173', 'Kvas': { 'Size': 'large',  'Colour': 'sunburst'      } },
@@ -179,7 +173,7 @@
 
             it('SHOULD return the ViewModel with the selected variant (large,sunburst)', () => {
                 //Arrange
-                var builder = new Orckestra.Composer.KeyVariantAttributeItemsBuilder(context);
+                var builder = new KeyVariantAttributeItemsBuilder(context);
                 var selectedKvas = {'Size': 'large', 'Colour': 'sunburst'};
 
                 //Act
@@ -216,7 +210,7 @@
 
             it('SHOULD return the ViewModel with the selected variant (medium,blue_radiance)', () => {
                 //Arrange
-                var builder = new Orckestra.Composer.KeyVariantAttributeItemsBuilder(context);
+                var builder = new KeyVariantAttributeItemsBuilder(context);
                 var selectedKvas = {'Size': 'medium', 'Colour': 'blue_radiance'};
 
                 //Act
@@ -254,7 +248,7 @@
 
             it('SHOULD return the ViewModel with the selected variant out of stock (large,blue_radiance)', () => {
                 //Arrange
-                var builder = new Orckestra.Composer.KeyVariantAttributeItemsBuilder(context);
+                var builder = new KeyVariantAttributeItemsBuilder(context);
                 var selectedKvas = {'Size': 'large', 'Colour': 'blue_radiance'};
 
                 //Act
@@ -291,7 +285,7 @@
         });
 
         describe('WITH the context.viewModel of a Product with many KVAs', () => {
-            var context = <Orckestra.Composer.IControllerContext>{
+            var context = <IControllerContext>{
                 viewModel: {
                     'allVariants': [
                         { 'Id': 'SomeVariantA1t1f', 'Kvas': {
@@ -393,7 +387,7 @@
 
             it('SHOULD return the ViewModel with the selected variant', () => {
                 //Arrange
-                var builder = new Orckestra.Composer.KeyVariantAttributeItemsBuilder(context);
+                var builder = new KeyVariantAttributeItemsBuilder(context);
                 var selectedKvas = {
                     'KvaNumeric': 3,
                     'KVAText': 'A',
@@ -457,7 +451,7 @@
 
             it('SHOULD return the ViewModel with the selected variant', () => {
                 //Arrange
-                var builder = new Orckestra.Composer.KeyVariantAttributeItemsBuilder(context);
+                var builder = new KeyVariantAttributeItemsBuilder(context);
                 var selectedKvas = {
                     'KvaNumeric': 3,
                     'KVAText': 'B',

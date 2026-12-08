@@ -1,19 +1,13 @@
-/// <reference path='../../Typings/tsd.d.ts' />
-/// <reference path='../../Typescript/Utils/UnhandledRejectionLogger.ts' />
+import { UnhandledRejectionLogger } from '../../Typescript/Utils/UnhandledRejectionLogger';
 
-namespace Orckestra.Composer {
+describe('WHEN an UnhandledRejectionLogger is registered', () => {
 
-    'use strict';
+    it('SHOULD log the reason of an unhandled rejection', () => {
+        const spy = sinon.stub(console, 'error');
 
-    describe('WHEN an UnhandledRejectionLogger is registered', () => {
+        UnhandledRejectionLogger.log(<PromiseRejectionEvent>{ reason: 'failure' });
 
-        it('SHOULD log the reason of an unhandled rejection', () => {
-            const spy = sinon.stub(console, 'error');
-
-            UnhandledRejectionLogger.log(<PromiseRejectionEvent>{ reason: 'failure' });
-
-            expect(spy.calledWith('Unhandled promise rejection', 'failure')).toBe(true);
-            spy.restore();
-        });
+        expect(spy.calledWith('Unhandled promise rejection', 'failure')).toBe(true);
+        spy.restore();
     });
-}
+});

@@ -1,5 +1,3 @@
-///<reference path='../../Typings/tsd.d.ts' />
-
 (() => {
     'use strict';
 

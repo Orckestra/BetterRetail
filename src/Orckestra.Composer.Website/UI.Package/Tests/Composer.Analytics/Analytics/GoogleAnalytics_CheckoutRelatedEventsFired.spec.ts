@@ -1,156 +1,158 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../Mocks/MockControllerContext.ts' />
-///<reference path='../../../Typescript/Composer.Analytics/Analytics/GoogleAnalyticsPlugin.ts' />
-///<reference path='../../../Typescript/Composer.Analytics/Analytics/AnalyticsPlugin.ts' />
+import type { IAnalyticsCoupon } from '../../../Typescript/Composer.Analytics/Analytics/IAnalyticsCoupon';
+import type { IAnalyticsOrder } from '../../../Typescript/Composer.Analytics/Analytics/IAnalyticsOrder';
+import type { IAnalyticsProduct } from '../../../Typescript/Composer.Analytics/Analytics/IAnalyticsProduct';
+import type { IAnalyticsTransaction } from '../../../Typescript/Composer.Analytics/Analytics/IAnalyticsTransaction';
+import type { IEventHub } from '../../../Typescript/Events/IEventHub';
+import { AnalyticsPlugin } from '../../../Typescript/Composer.Analytics/Analytics/AnalyticsPlugin';
+import { EventHub } from '../../../Typescript/Events/EventHub';
+import { GoogleAnalyticsPlugin } from '../../../Typescript/Composer.Analytics/Analytics/GoogleAnalyticsPlugin';
 
-namespace Orckestra.Composer {
-    (() => {
+(() => {
 
-        'use strict';
+    'use strict';
 
-        function CreateOrderWithCouponResultSample() {
-            let order = {
-                BillingCurrency: 'CAD',
-                    Coupons: [{
-                        CouponCode: '30DOFF',
-                        BillingCurrency: 'CAD',
-                        Amount: '50.56',
-                        PromotionName: 'Summer Sale'
-                    }]
-                };
-
-            return order;
-        };
-
-        function CreateOrderResultSample() {
-            let order = {
-                    OrderNumber: '123456',
-                    Affiliation: 'Montreal store',
-                    Revenu: '123.45',
-                    Tax: '12.12',
-                    Shipping: '2.56',
-                    ShippingOptions: 'Pickup',
-                    BillingCurrency: 'CAD'
+    function CreateOrderWithCouponResultSample() {
+        let order = {
+            BillingCurrency: 'CAD',
+                Coupons: [{
+                    CouponCode: '30DOFF',
+                    BillingCurrency: 'CAD',
+                    Amount: '50.56',
+                    PromotionName: 'Summer Sale'
+                }]
             };
 
-            return order;
+        return order;
+    };
+
+    function CreateOrderResultSample() {
+        let order = {
+                OrderNumber: '123456',
+                Affiliation: 'Montreal store',
+                Revenu: '123.45',
+                Tax: '12.12',
+                Shipping: '2.56',
+                ShippingOptions: 'Pickup',
+                BillingCurrency: 'CAD'
         };
 
-        function CreateExpectedAnalyticsCoupon(data: any) {
+        return order;
+    };
 
-            var coupons: IAnalyticsCoupon[] = [];
+    function CreateExpectedAnalyticsCoupon(data: any) {
 
-            _.each(data.Coupons, (coupon: any) => {
-                var analyticsCoupon: IAnalyticsCoupon = {
-                    code: coupon.CouponCode,
-                    discountAmount: coupon.Amount,
-                    currencyCode: coupon.BillingCurrency,
-                    promotionName: coupon.PromotionName
-                };
+        var coupons: IAnalyticsCoupon[] = [];
 
-                coupons.push(analyticsCoupon);
-            });
-
-            return coupons;
-        };
-
-        function CreateExpectedAnalyticsOrder(data: any) {
-            var analyticsOrder : IAnalyticsOrder = {
-                id: data.OrderNumber,
-                affiliation: data.Affiliation,
-                revenue: data.Revenu,
-                tax: data.Tax,
-                shipping: data.Shipping,
-                coupon: '',
-                currencyCode: data.BillingCurrency
-                };
-
-            return analyticsOrder;
-        };
-
-        function CreateExpectedAnalyticsTransaction(data: any, checkoutOrigin: string) {
-            var analyticsTransaction : IAnalyticsTransaction = {
-                checkoutOrigin: checkoutOrigin,
-                shippingType: data.ShippingOptions
+        _.each(data.Coupons, (coupon: any) => {
+            var analyticsCoupon: IAnalyticsCoupon = {
+                code: coupon.CouponCode,
+                discountAmount: coupon.Amount,
+                currencyCode: coupon.BillingCurrency,
+                promotionName: coupon.PromotionName
             };
 
-            return analyticsTransaction;
+            coupons.push(analyticsCoupon);
+        });
+
+        return coupons;
+    };
+
+    function CreateExpectedAnalyticsOrder(data: any) {
+        var analyticsOrder : IAnalyticsOrder = {
+            id: data.OrderNumber,
+            affiliation: data.Affiliation,
+            revenue: data.Revenu,
+            tax: data.Tax,
+            shipping: data.Shipping,
+            coupon: '',
+            currencyCode: data.BillingCurrency
+            };
+
+        return analyticsOrder;
+    };
+
+    function CreateExpectedAnalyticsTransaction(data: any, checkoutOrigin: string) {
+        var analyticsTransaction : IAnalyticsTransaction = {
+            checkoutOrigin: checkoutOrigin,
+            shippingType: data.ShippingOptions
         };
 
-        describe('WHEN order is created', () => {
+        return analyticsTransaction;
+    };
 
-            var checkoutOrigin = 'checkoutOrigin';
-            Orckestra.Composer.AnalyticsPlugin.setCheckoutOrigin(checkoutOrigin);
+    describe('WHEN order is created', () => {
 
-            let analytics : GoogleAnalyticsPlugin;
-            let eventHub: IEventHub;
+        var checkoutOrigin = 'checkoutOrigin';
+        AnalyticsPlugin.setCheckoutOrigin(checkoutOrigin);
 
-            beforeEach (() => {
-                analytics = new GoogleAnalyticsPlugin();
-                analytics.initialize();
-                eventHub = EventHub.instance();
-            });
+        let analytics : GoogleAnalyticsPlugin;
+        let eventHub: IEventHub;
 
-            describe('WITH coupon code used', () => {
+        beforeEach (() => {
+            analytics = new GoogleAnalyticsPlugin();
+            analytics.initialize();
+            eventHub = EventHub.instance();
+        });
 
-                var order = CreateOrderWithCouponResultSample();
+        describe('WITH coupon code used', () => {
 
-                var expectedAnalyticsCoupon = CreateExpectedAnalyticsCoupon(order);
+            var order = CreateOrderWithCouponResultSample();
 
-                it('SHOULD fire the purchase trigger', () => {
-                    // arrange
-                    spyOn(analytics, 'couponsUsed');
+            var expectedAnalyticsCoupon = CreateExpectedAnalyticsCoupon(order);
 
-                    // act -- publish
-                    eventHub.publish('CheckoutConfirmation', {data: order});
+            it('SHOULD fire the purchase trigger', () => {
+                // arrange
+                spyOn(analytics, 'couponsUsed');
 
-                    // assert -- does it match
-                    _.each(expectedAnalyticsCoupon, c => {
-                        expect(analytics.couponsUsed).toHaveBeenCalledWith(c);
-                    });
-                });
-            });
+                // act -- publish
+                eventHub.publish('CheckoutConfirmation', {data: order});
 
-            describe('WITH pickup shipping option selected', () => {
-
-                var order = CreateOrderResultSample();
-
-                var expectedAnalyticsOrder = CreateExpectedAnalyticsOrder(order);
-                var expectedAnalyticsTransaction = CreateExpectedAnalyticsTransaction(order, checkoutOrigin);
-
-                it('SHOULD fire the purchase trigger', () => {
-                    // arrange
-                    spyOn(analytics, 'purchase');
-
-                    // act -- publish
-                    eventHub.publish('CheckoutConfirmation', {data: order});
-
-                    // assert -- does it match
-                    const emptyProducts : IAnalyticsProduct[] = [];
-                    expect(analytics.purchase).toHaveBeenCalledWith(expectedAnalyticsOrder, expectedAnalyticsTransaction, emptyProducts);
-                });
-            });
-
-            describe('WITH checkout origin specified', () => {
-
-                var order = CreateOrderResultSample();
-                var checkoutOrigin = 'checkoutOrigin';
-
-                var expectedAnalyticsOrder = CreateExpectedAnalyticsOrder(order);
-                var expectedAnalyticsTransaction = CreateExpectedAnalyticsTransaction(order, checkoutOrigin);
-
-                it('SHOULD fire the purchase trigger', () => {
-                    // arrange
-                    spyOn(analytics, 'purchase');
-
-                    // act -- publish
-                    eventHub.publish('CheckoutConfirmation', {data: order});
-
-                    // assert -- does it match
-                    const emptyProducts : IAnalyticsProduct[] = [];
-                    expect(analytics.purchase).toHaveBeenCalledWith(expectedAnalyticsOrder, expectedAnalyticsTransaction, emptyProducts);
+                // assert -- does it match
+                _.each(expectedAnalyticsCoupon, c => {
+                    expect(analytics.couponsUsed).toHaveBeenCalledWith(c);
                 });
             });
         });
-    })();
-}
+
+        describe('WITH pickup shipping option selected', () => {
+
+            var order = CreateOrderResultSample();
+
+            var expectedAnalyticsOrder = CreateExpectedAnalyticsOrder(order);
+            var expectedAnalyticsTransaction = CreateExpectedAnalyticsTransaction(order, checkoutOrigin);
+
+            it('SHOULD fire the purchase trigger', () => {
+                // arrange
+                spyOn(analytics, 'purchase');
+
+                // act -- publish
+                eventHub.publish('CheckoutConfirmation', {data: order});
+
+                // assert -- does it match
+                const emptyProducts : IAnalyticsProduct[] = [];
+                expect(analytics.purchase).toHaveBeenCalledWith(expectedAnalyticsOrder, expectedAnalyticsTransaction, emptyProducts);
+            });
+        });
+
+        describe('WITH checkout origin specified', () => {
+
+            var order = CreateOrderResultSample();
+            var checkoutOrigin = 'checkoutOrigin';
+
+            var expectedAnalyticsOrder = CreateExpectedAnalyticsOrder(order);
+            var expectedAnalyticsTransaction = CreateExpectedAnalyticsTransaction(order, checkoutOrigin);
+
+            it('SHOULD fire the purchase trigger', () => {
+                // arrange
+                spyOn(analytics, 'purchase');
+
+                // act -- publish
+                eventHub.publish('CheckoutConfirmation', {data: order});
+
+                // assert -- does it match
+                const emptyProducts : IAnalyticsProduct[] = [];
+                expect(analytics.purchase).toHaveBeenCalledWith(expectedAnalyticsOrder, expectedAnalyticsTransaction, emptyProducts);
+            });
+        });
+    });
+})();

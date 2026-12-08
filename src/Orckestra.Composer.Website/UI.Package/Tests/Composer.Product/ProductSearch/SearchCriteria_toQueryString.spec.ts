@@ -1,8 +1,7 @@
-/// <reference path='../../../Typings/tsd.d.ts' />
-/// <reference path='../../../Typescript/Composer.Product/ProductSearch/SearchCriteria.ts' />
-/// <reference path='../../../Typescript/Generics/Collections/IHashTable.ts' />
-/// <reference path='../../../Typescript/Events/IEventHub.ts' />
-
+import type { IEventHub } from '../../../Typescript/Events/IEventHub';
+import type { IHashTable } from '../../../Typescript/Generics/Collections/IHashTable';
+import { EventHub } from '../../../Typescript/Events/EventHub';
+import { SearchCriteria } from '../../../Typescript/Composer.Product/ProductSearch/SearchCriteria';
 
 (() => {
 
@@ -12,18 +11,16 @@
     // For more info on the Karma test runner, visit http://karma-runner.github.io
 
     describe('SearchCriteria_toQueryString.spec.ts', () => {
-        var searchCriteria: Orckestra.Composer.SearchCriteria;
-        var eventHub: Orckestra.Composer.IEventHub = Orckestra.Composer.EventHub.instance();
-
+        var searchCriteria: SearchCriteria;
+        var eventHub: IEventHub = EventHub.instance();
 
         beforeEach(() => {
-            searchCriteria = new Orckestra.Composer.SearchCriteria(eventHub, <Window>{});
+            searchCriteria = new SearchCriteria(eventHub, <Window>{});
         });
 
         function encodeQuerystringValue(valueToEncode) {
             return encodeURIComponent(valueToEncode).replace(/%20/g, '+');
         }
-
 
         describe('WHEN setting the keywords property()', () => {
             it('SHOULD contain keywords=encodedKeyWordsValue', () => {
@@ -76,7 +73,7 @@
                 var actual: number,
                     facetName: string = 'some facet name',
                     facetValue: string = 'some facet value',
-                    facets: Orckestra.Composer.IHashTable<string | string[]> = {};
+                    facets: IHashTable<string | string[]> = {};
 
                 facets[facetName] = facetValue;
 
@@ -92,7 +89,7 @@
                 var actual: number,
                     facetName: string = 'some facet name',
                     facetValue: string = 'some facet value',
-                    facets: Orckestra.Composer.IHashTable<string | string[]> = {};
+                    facets: IHashTable<string | string[]> = {};
 
                 facets[facetName] = facetValue;
 
@@ -112,7 +109,7 @@
                     facetName: string = 'some facet name',
                     facetValue1: string = 'some facet value',
                     facetValue2: string = 'some facet value 2',
-                    facets: Orckestra.Composer.IHashTable<string | string[]> = {};
+                    facets: IHashTable<string | string[]> = {};
 
                 facets[facetName] = [facetValue1, facetValue2];
 
@@ -129,7 +126,7 @@
                     facetName: string = 'some facet name',
                     facetValue1: string = 'some facet value',
                     facetValue2: string = 'some facet value 2',
-                    facets: Orckestra.Composer.IHashTable<string | string[]> = {};
+                    facets: IHashTable<string | string[]> = {};
 
                 facets[facetName] = [facetValue1, facetValue2];
 

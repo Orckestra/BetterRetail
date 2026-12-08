@@ -1,11 +1,8 @@
-/// <reference path='../../Typings/tsd.d.ts' />
-/// <reference path='../../Typescript/Mvc/ControllerRegistry.ts' />
-///<reference path='../Mocks/MockController.ts' />
-
-'use strict';
+import type { IController } from '../../Typescript/Mvc/IController';
+import { ControllerRegistry } from '../../Typescript/Mvc/ControllerRegistry';
+import { MockController } from '../Mocks/MockController';
 
 // TODO: Move this in to it's own file once the composer.mocks.js is built.
-
 
 (() => {
     // Visit http://jasmine.github.io for more information on unit testing with Jasmine.
@@ -13,20 +10,20 @@
 
     describe('When instantatiating the controller registry', () => {
         it('should always return the same instance no matter how many times we instantiate it.', () => {
-            var registryInstance1: Orckestra.Composer.ControllerRegistry = new Orckestra.Composer.ControllerRegistry(),
-                registryInstance2: Orckestra.Composer.ControllerRegistry = new Orckestra.Composer.ControllerRegistry();
+            var registryInstance1: ControllerRegistry = new ControllerRegistry(),
+                registryInstance2: ControllerRegistry = new ControllerRegistry();
             expect(registryInstance1).toEqual(registryInstance2);
         });
     });
 
     describe('When registering a controller in the controller registry', () => {
-        var controllerRegistry: Orckestra.Composer.ControllerRegistry,
-            controller: Orckestra.Composer.IController,
+        var controllerRegistry: ControllerRegistry,
+            controller: IController,
             controllerName: string;
 
         beforeEach(() => {
             controllerName = 'mock';
-            controllerRegistry = new Orckestra.Composer.ControllerRegistry();
+            controllerRegistry = new ControllerRegistry();
         });
 
         afterEach(() => {
@@ -35,20 +32,20 @@
 
         it('should throw an error if it is registered more than once.', () => {
             expect(() => {
-                controllerRegistry.register(controllerName, Orckestra.Composer.MockController);
-                controllerRegistry.register(controllerName, Orckestra.Composer.MockController);
+                controllerRegistry.register(controllerName, MockController);
+                controllerRegistry.register(controllerName, MockController);
             }).toThrowError(Error);
         });
     });
 
     describe('When unregistering a controller from the controller registry', () => {
-        var controllerRegistry: Orckestra.Composer.ControllerRegistry,
-            controller: Orckestra.Composer.IController,
+        var controllerRegistry: ControllerRegistry,
+            controller: IController,
             controllerName: string;
 
         beforeEach(() => {
             controllerName = 'mock';
-            controllerRegistry = new Orckestra.Composer.ControllerRegistry();
+            controllerRegistry = new ControllerRegistry();
         });
 
         afterEach(() => {
@@ -65,7 +62,7 @@
 
         it('should throw an error if it the controller is unregistered more than once.', () => {
             expect(() => {
-                controllerRegistry.register(controllerName, Orckestra.Composer.MockController);
+                controllerRegistry.register(controllerName, MockController);
                 controllerRegistry.unregister(controllerName);
                 controllerRegistry.unregister(controllerName);
             }).toThrowError(Error);
@@ -73,12 +70,12 @@
     });
 
     describe('When a controller is registered in the controller registry', () => {
-        var controllerRegistry: Orckestra.Composer.ControllerRegistry,
-            controller: Orckestra.Composer.IController,
+        var controllerRegistry: ControllerRegistry,
+            controller: IController,
             controllerName: string;
 
         beforeEach(() => {
-            controllerRegistry = new Orckestra.Composer.ControllerRegistry();
+            controllerRegistry = new ControllerRegistry();
         });
 
         afterEach(() => {
@@ -87,18 +84,18 @@
 
         it('should return true if we check if it is registered.', () => {
             controllerName = 'mock';
-            controllerRegistry.register(controllerName, Orckestra.Composer.MockController);
+            controllerRegistry.register(controllerName, MockController);
             expect(controllerRegistry.isRegistered(controllerName)).toEqual(true);
         });
     });
 
     describe('When a controller is not registered in the controller registry', () => {
-        var controllerRegistry: Orckestra.Composer.ControllerRegistry,
-            controller: Orckestra.Composer.IController,
+        var controllerRegistry: ControllerRegistry,
+            controller: IController,
             controllerName: string;
 
         beforeEach(() => {
-            controllerRegistry = new Orckestra.Composer.ControllerRegistry();
+            controllerRegistry = new ControllerRegistry();
         });
 
         it('should return false if we check if it is registered.', () => {

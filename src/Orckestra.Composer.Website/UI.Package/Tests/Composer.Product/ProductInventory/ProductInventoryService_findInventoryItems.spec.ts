@@ -1,11 +1,3 @@
-/// <reference path='../../../Typings/tsd.d.ts' />
-/// <reference path='../../../Typescript/Events/EventHub.ts' />
-/// <reference path='../../../Typescript/Events/IEventHub.ts' />
-/// <reference path='../../Mocks/MockControllerContext.ts' />
-/// <reference path='../../Mocks/MockJqueryEventObject.ts' />
-/// <reference path='../../../Typescript/IComposerConfiguration.ts' />
-/// <reference path='../../../Typescript/Mvc/IControllerContext.ts' />
-
 // (() => {
 //     'use strict';
 //

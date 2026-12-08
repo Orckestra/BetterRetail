@@ -1,40 +1,40 @@
-/// <reference path='../../../Typings/tsd.d.ts' />
-/// <reference path='../../../Typescript/Composer.Product/ProductSearch/FacetSearchController.ts' />
-/// <reference path='../../Mocks/MockControllerContext.ts' />
-/// <reference path='../../Mocks/MockJqueryEventObject.ts' />
-/// <reference path='../../../Typescript/Events/EventHub.ts' />
-/// <reference path='../../../Typescript/Events/IEventHub.ts' />
-/// <reference path='../../../Typescript/Events/IEventInformation.ts' />
-/// <reference path='../../../Typescript/IComposerConfiguration.ts' />
+import type { IComposerConfiguration } from '../../../Typescript/IComposerConfiguration';
+import type { IComposerContext } from '../../../Typescript/IComposerContext';
+import type { IControllerActionContext } from '../../../Typescript/Mvc/IControllerActionContext';
+import type { IEventHub } from '../../../Typescript/Events/IEventHub';
+import { EventHub } from '../../../Typescript/Events/EventHub';
+import { FacetSearchController } from '../../../Typescript/Composer.Product/ProductSearch/FacetSearchController';
+import { MockControllerContext } from '../../Mocks/MockControllerContext';
+import { MockJqueryEventObject } from '../../Mocks/MockJqueryEventObject';
 
 (() => {
     'use strict';
 
-    var composerContext: Orckestra.Composer.IComposerContext = {
+    var composerContext: IComposerContext = {
         language: 'en-CA'
     };
-    var composerConfiguration: Orckestra.Composer.IComposerConfiguration = {
+    var composerConfiguration: IComposerConfiguration = {
         controllers: []
     };
     // Visit http://jasmine.github.io for more information on unit testing with Jasmine.
     // For more info on the Karma test runner, visit http://karma-runner.github.io
-    var controller: Orckestra.Composer.FacetSearchController,
-        eventHub: Orckestra.Composer.IEventHub,
+    var controller: FacetSearchController,
+        eventHub: IEventHub,
         spy: SinonSpy,
-        controllerActionContext: Orckestra.Composer.IControllerActionContext;
+        controllerActionContext: IControllerActionContext;
 
     describe('WHEN calling the FacetSearchController.multiFacetChanged method', () => {
         beforeEach((done) => {
             spy = sinon.spy();
-            eventHub = Orckestra.Composer.EventHub.instance();
-            controller = new Orckestra.Composer.FacetSearchController(
-                Orckestra.Composer.MockControllerContext,
+            eventHub = EventHub.instance();
+            controller = new FacetSearchController(
+                MockControllerContext,
                 eventHub,
                 composerContext,
                 composerConfiguration);
             controllerActionContext = {
                 elementContext: $(''),
-                event: Orckestra.Composer.MockJqueryEventObject
+                event: MockJqueryEventObject
             };
 
             eventHub.subscribe('multiFacetChanged', () => {

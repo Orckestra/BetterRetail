@@ -1,5 +1,8 @@
-///<reference path='../../Typings/tsd.d.ts' />
-///<reference path='../../Typescript/Events/EventHub.ts' />
+import type { IEventHub } from '../../Typescript/Events/IEventHub';
+import type { IEventInformation } from '../../Typescript/Events/IEventInformation';
+import type { IListener } from '../../Typescript/Events/IListener';
+import type { ISubscription } from '../../Typescript/Events/ISubscription';
+import { EventHub } from '../../Typescript/Events/EventHub';
 
 (() => {
 
@@ -11,27 +14,27 @@
         dummyData: string = 'dummy data';
 
     describe('When instantiating the EventHub with a constructor', () => {
-        var eventHub: Orckestra.Composer.IEventHub;
+        var eventHub: IEventHub;
 
         it('should throw an error', () => {
             expect(() => {
-                eventHub = new Orckestra.Composer.EventHub();
+                eventHub = new EventHub();
             }).toThrowError(Error);
         });
     });
 
     describe('When a listener subscribes to an event', () => {
-        var eventHub: Orckestra.Composer.IEventHub,
-            listener: Orckestra.Composer.IListener,
+        var eventHub: IEventHub,
+            listener: IListener,
             spy: SinonSpy;
 
         beforeEach(() => {
-            eventHub = Orckestra.Composer.EventHub.instance();
+            eventHub = EventHub.instance();
             spy = sinon.spy();
         });
 
         it('should be notified when an event publishes', () => {
-            listener = (eventInformation: Orckestra.Composer.IEventInformation) => {
+            listener = (eventInformation: IEventInformation) => {
                 spy();
             };
 
@@ -48,7 +51,7 @@
         it('should be notified when an event publishes and receive the data of the event in the event information', () => {
             var data: any;
 
-            listener = (eventInformation: Orckestra.Composer.IEventInformation) => {
+            listener = (eventInformation: IEventInformation) => {
                 data = eventInformation.data;
             };
 
@@ -64,14 +67,14 @@
     });
 
     describe('When a listener does not subscribe to an event', () => {
-        var eventHub: Orckestra.Composer.IEventHub,
-            listener: Orckestra.Composer.IListener,
+        var eventHub: IEventHub,
+            listener: IListener,
             spy: SinonSpy;
 
         beforeEach(() => {
-            eventHub = Orckestra.Composer.EventHub.instance();
+            eventHub = EventHub.instance();
             spy = sinon.spy();
-            listener = (eventInformation: Orckestra.Composer.IEventInformation) => {
+            listener = (eventInformation: IEventInformation) => {
                 spy();
             };
         });
@@ -87,15 +90,15 @@
     });
 
     describe('When a listener subscribes to an event and then unsubscribes', () => {
-        var eventHub: Orckestra.Composer.IEventHub,
-            listener: Orckestra.Composer.IListener,
+        var eventHub: IEventHub,
+            listener: IListener,
             spy: SinonSpy,
-            subscription: Orckestra.Composer.ISubscription;
+            subscription: ISubscription;
 
         beforeEach(() => {
-            eventHub = Orckestra.Composer.EventHub.instance();
+            eventHub = EventHub.instance();
             spy = sinon.spy();
-            listener = (eventInformation: Orckestra.Composer.IEventInformation) => {
+            listener = (eventInformation: IEventInformation) => {
                 spy();
             };
 

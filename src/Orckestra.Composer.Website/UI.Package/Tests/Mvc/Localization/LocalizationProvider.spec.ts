@@ -1,30 +1,28 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../../Typescript/IComposerContext.ts' />
-///<reference path='../../../Typescript/Events/EventHub.ts' />
-///<reference path='../../../Typescript/Mvc/Localization/LocalizationProvider.ts' />
+import type { IComposerContext } from '../../../Typescript/IComposerContext';
+import type { ILocalizationProvider } from '../../../Typescript/Mvc/Localization/ILocalizationProvider';
+import { LocalizationProvider } from '../../../Typescript/Mvc/Localization/LocalizationProvider';
 
 (() => {
 
     'use strict';
 
-
     describe('WHEN instantiating the LocalizationProvider with a constructor', () => {
-        var provider: Orckestra.Composer.ILocalizationProvider;
+        var provider: ILocalizationProvider;
 
         it('SHOULD throw an error', () => {
             expect(() => {
-                provider = new Orckestra.Composer.LocalizationProvider();
+                provider = new LocalizationProvider();
             }).toThrowError(Error);
         });
     });
 
     describe('WHEN LocalizationProvider.getLocalizedString', () => {
-        var provider: Orckestra.Composer.ILocalizationProvider;
-        var composerContext: Orckestra.Composer.IComposerContext = {
+        var provider: ILocalizationProvider;
+        var composerContext: IComposerContext = {
             language: 'en-CA'
         };
 
-        provider = Orckestra.Composer.LocalizationProvider.instance();
+        provider = LocalizationProvider.instance();
 
         beforeAll(function(done) {
             jasmine.Ajax.install();

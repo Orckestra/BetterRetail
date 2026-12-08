@@ -1,19 +1,18 @@
-///<reference path='../../Typings/tsd.d.ts' />
-///<reference path='../../Typescript/Storage/StoragePolyFill.ts' />
-///<reference path='../../Typescript/Storage/StorageType.ts' />
+import { StoragePolyfill } from '../../Typescript/Storage/StoragePolyFill';
+import { StorageType } from '../../Typescript/Storage/StorageType';
 
-const localStorageType = Orckestra.Composer.StorageType.localStorage;
-const sessionStorageType = Orckestra.Composer.StorageType.sessionStorage;
+export const localStorageType = StorageType.localStorage;
+export const sessionStorageType = StorageType.sessionStorage;
 
 describe('WHEN creating a localStorage polyfill', () => {
     it('SHOULD always return the same instance.', () => {
         // Arrange
         var windowMock: any = { name: '' },
-            expected = Orckestra.Composer.StoragePolyfill.create(windowMock, localStorageType),
+            expected = StoragePolyfill.create(windowMock, localStorageType),
             actual: Storage = null;
 
         // Act
-        actual = Orckestra.Composer.StoragePolyfill.create(windowMock, localStorageType);
+        actual = StoragePolyfill.create(windowMock, localStorageType);
 
         // Assert
         expect(expected).toEqual(actual);
@@ -21,11 +20,11 @@ describe('WHEN creating a localStorage polyfill', () => {
     it('SHOULD always NOT return the same instance if storage type is different', () => {
         // Arrange
         var windowMock: any = { name: '' },
-            expected = Orckestra.Composer.StoragePolyfill.create(windowMock, localStorageType),
+            expected = StoragePolyfill.create(windowMock, localStorageType),
             actual: Storage = null;
 
         // Act
-        actual = Orckestra.Composer.StoragePolyfill.create(windowMock, sessionStorageType);
+        actual = StoragePolyfill.create(windowMock, sessionStorageType);
         actual.setItem('hello', 'Lionel');
 
         // Assert
@@ -36,7 +35,7 @@ describe('WHEN creating a localStorage polyfill', () => {
 describe('WHEN using the storage polyfill', () => {
     it('SHOULD be able to set an item in the localStorage polyfill.', () => {
         // Arrange
-        var storage = Orckestra.Composer.StoragePolyfill.create(<any>{ name: '' }, localStorageType),
+        var storage = StoragePolyfill.create(<any>{ name: '' }, localStorageType),
             expected: string = 'Lionel Richie',
             actual = null;
 
@@ -50,10 +49,10 @@ describe('WHEN using the storage polyfill', () => {
 
     it('SHOULD be able to set an item in the storage polyfill, and be key separated between different type of storage', () => {
         // Arrange
-        var localStorage = Orckestra.Composer.StoragePolyfill.create(<any>{ name: '' }, localStorageType),
+        var localStorage = StoragePolyfill.create(<any>{ name: '' }, localStorageType),
             localStorageExpected: string = 'Lionel Richie from local Storage',
             localStorageActual = null;
-        var sessionStorage = Orckestra.Composer.StoragePolyfill.create(<any>{ name: '' }, sessionStorageType),
+        var sessionStorage = StoragePolyfill.create(<any>{ name: '' }, sessionStorageType),
             sessionStorageExpected: string = 'Lionel Richie from session Storage',
             sessionStorageActual = null;
 
@@ -72,7 +71,7 @@ describe('WHEN using the storage polyfill', () => {
 describe('WHEN using the localStorage polyfill', () => {
     it('SHOULD be able to remove an item from the localStorage polyfill.', () => {
         // Arrange
-        var storage = Orckestra.Composer.StoragePolyfill.create(<any>{ name: '' }, localStorageType),
+        var storage = StoragePolyfill.create(<any>{ name: '' }, localStorageType),
             actual = null;
 
         // Act
@@ -86,8 +85,8 @@ describe('WHEN using the localStorage polyfill', () => {
 
     it('SHOULD be able to remove an item from the localStorage polyfill and not from the session one.', () => {
         // Arrange
-        var localStorage = Orckestra.Composer.StoragePolyfill.create(<any>{ name: '' }, localStorageType),
-            sessionStorage = Orckestra.Composer.StoragePolyfill.create(<any>{ name: '' }, sessionStorageType),
+        var localStorage = StoragePolyfill.create(<any>{ name: '' }, localStorageType),
+            sessionStorage = StoragePolyfill.create(<any>{ name: '' }, sessionStorageType),
             sessionStorageExpected: string = 'Lionel Richie',
             localStorageActual = null,
             sessionStorageActual = null;
@@ -108,7 +107,7 @@ describe('WHEN using the localStorage polyfill', () => {
 describe('WHEN using the localStorage polyfill', () => {
     it('SHOULD be able to get an item from the localStorage polyfill.', () => {
         // Arrange
-        var storage = Orckestra.Composer.StoragePolyfill.create(<any>{ name: '' }, localStorageType),
+        var storage = StoragePolyfill.create(<any>{ name: '' }, localStorageType),
             actual = null;
 
         // Act
@@ -123,7 +122,7 @@ describe('WHEN using the localStorage polyfill', () => {
 describe('WHEN using the storage polyfill', () => {
     it('SHOULD be able to clear all items in the localStorage polyfill.', () => {
         // Arrange
-        var storage = Orckestra.Composer.StoragePolyfill.create(<any>{ name: '{}' }, localStorageType),
+        var storage = StoragePolyfill.create(<any>{ name: '{}' }, localStorageType),
             actual = null;
 
         // Act
@@ -136,8 +135,8 @@ describe('WHEN using the storage polyfill', () => {
 
     it('SHOULD be able to clear all items in the localStorage polyfill without clearing the one from the sessionStorage.', () => {
         // Arrange
-        var localStorage = Orckestra.Composer.StoragePolyfill.create(<any>{ name: '{}' }, localStorageType),
-            sessionStorage = Orckestra.Composer.StoragePolyfill.create(<any>{ name: '{}' }, sessionStorageType),
+        var localStorage = StoragePolyfill.create(<any>{ name: '{}' }, localStorageType),
+            sessionStorage = StoragePolyfill.create(<any>{ name: '{}' }, sessionStorageType),
             actual = null;
 
         // Act
@@ -151,8 +150,8 @@ describe('WHEN using the storage polyfill', () => {
     });
 
     afterAll(function() {
-        var localStorage = Orckestra.Composer.StoragePolyfill.create(<any>{ name: '{}' }, localStorageType),
-            sessionStorage = Orckestra.Composer.StoragePolyfill.create(<any>{ name: '{}' }, sessionStorageType);
+        var localStorage = StoragePolyfill.create(<any>{ name: '{}' }, localStorageType),
+            sessionStorage = StoragePolyfill.create(<any>{ name: '{}' }, sessionStorageType);
             localStorage.clear();
             sessionStorage.clear();
     });

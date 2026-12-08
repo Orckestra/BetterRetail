@@ -1,7 +1,6 @@
-///<reference path='../../Typings/tsd.d.ts' />
-///<reference path='../../Typescript/Storage/StorageType.ts' />
-///<reference path='../../Typescript/Storage/StorageFactory.ts' />
-///<reference path='../../Typescript/Storage/StoragePolyFill.ts' />
+import { StorageFactory } from '../../Typescript/Storage/StorageFactory';
+import { StoragePolyfill } from '../../Typescript/Storage/StoragePolyFill';
+import { StorageType } from '../../Typescript/Storage/StorageType';
 
 describe('WHEN trying to create client-side storage that is not supported', () => {
     it('SHOULD throw', () => {
@@ -9,7 +8,7 @@ describe('WHEN trying to create client-side storage that is not supported', () =
         // Act
         // Assert
         expect(() => {
-            Orckestra.Composer.StorageFactory.create(<any>'nope', <any>{ name: '' });
+            StorageFactory.create(<any>'nope', <any>{ name: '' });
         }).toThrow();
     });
 });
@@ -20,7 +19,7 @@ describe('WHEN trying to create client-side storage that is supported', () => {
         // Act
         // Assert
         expect(() => {
-            Orckestra.Composer.StorageFactory.create(Orckestra.Composer.StorageType.localStorage, <any>{ name: '' });
+            StorageFactory.create(StorageType.localStorage, <any>{ name: '' });
         }).not.toThrow();
     });
 });
@@ -31,13 +30,13 @@ describe('WHEN localStorage is not supported', () => {
         var expected: Storage = undefined,
             actual: Storage = null;
 
-        spyOn(Orckestra.Composer.StoragePolyfill, 'create');
+        spyOn(StoragePolyfill, 'create');
 
         // Act
-        actual = Orckestra.Composer.StorageFactory.create(Orckestra.Composer.StorageType.localStorage, <any>{ name: '' });
+        actual = StorageFactory.create(StorageType.localStorage, <any>{ name: '' });
 
         // Assert
-        expect(Orckestra.Composer.StoragePolyfill.create).toHaveBeenCalled();
+        expect(StoragePolyfill.create).toHaveBeenCalled();
     });
 });
 
@@ -54,13 +53,13 @@ describe('WHEN localStorage is supported but disabled', () => {
         },
             expected: Storage = undefined,
             actual: Storage = null;
-            spyOn(Orckestra.Composer.StoragePolyfill, 'create');
+            spyOn(StoragePolyfill, 'create');
 
         // Act
-        actual = Orckestra.Composer.StorageFactory.create(Orckestra.Composer.StorageType.localStorage, windowMock);
+        actual = StorageFactory.create(StorageType.localStorage, windowMock);
 
         // Assert
-        expect(Orckestra.Composer.StoragePolyfill.create).toHaveBeenCalled();
+        expect(StoragePolyfill.create).toHaveBeenCalled();
     });
 });
 
@@ -82,7 +81,7 @@ describe('WHEN localStorage is supported and not disabled', () => {
             actual: Storage = null;
 
         // Act
-        actual = Orckestra.Composer.StorageFactory.create(Orckestra.Composer.StorageType.localStorage, windowMock);
+        actual = StorageFactory.create(StorageType.localStorage, windowMock);
 
         // Assert
         expect(expected).toEqual(actual);
@@ -107,7 +106,7 @@ describe('WHEN sessionStorage is supported and not disabled', () => {
             actual: Storage = null;
 
         // Act
-        actual = Orckestra.Composer.StorageFactory.create(Orckestra.Composer.StorageType.sessionStorage, windowMock);
+        actual = StorageFactory.create(StorageType.sessionStorage, windowMock);
 
         // Assert
         expect(expected).toEqual(actual);
@@ -120,15 +119,14 @@ describe('WHEN sessionStorage is not supported', () => {
         var actual: Storage = null,
         window: any = { name: ''};
 
-        spyOn(Orckestra.Composer.StoragePolyfill, 'create');
+        spyOn(StoragePolyfill, 'create');
         // Act
-        actual = Orckestra.Composer.StorageFactory.create(Orckestra.Composer.StorageType.sessionStorage, window);
+        actual = StorageFactory.create(StorageType.sessionStorage, window);
 
         // Assert
-        expect(Orckestra.Composer.StoragePolyfill.create).toHaveBeenCalledWith(window, Orckestra.Composer.StorageType.sessionStorage);
+        expect(StoragePolyfill.create).toHaveBeenCalledWith(window, StorageType.sessionStorage);
     });
 });
-
 
 describe('WHEN sessionStorage is supported but disabled', () => {
     it('SHOULD return the sessionStorage polyfill', () => {
@@ -142,12 +140,12 @@ describe('WHEN sessionStorage is supported but disabled', () => {
             }
         },
             actual: Storage = null;
-            spyOn(Orckestra.Composer.StoragePolyfill, 'create');
+            spyOn(StoragePolyfill, 'create');
 
         // Act
-        actual = Orckestra.Composer.StorageFactory.create(Orckestra.Composer.StorageType.sessionStorage, windowMock);
+        actual = StorageFactory.create(StorageType.sessionStorage, windowMock);
 
         // Assert
-        expect(Orckestra.Composer.StoragePolyfill.create).toHaveBeenCalledWith(windowMock, Orckestra.Composer.StorageType.sessionStorage);
+        expect(StoragePolyfill.create).toHaveBeenCalledWith(windowMock, StorageType.sessionStorage);
     });
 });

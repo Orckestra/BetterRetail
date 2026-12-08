@@ -1,14 +1,13 @@
-///<reference path='../../Typings/tsd.d.ts' />
-///<reference path='../../Typescript/IComposerContext.ts' />
-///<reference path='../../Typescript/Mvc/Localization/LocalizationProvider.ts' />
+import type { IComposerContext } from '../../Typescript/IComposerContext';
+import { LocalizationProvider } from '../../Typescript/Mvc/Localization/LocalizationProvider';
 
 (() => {
     'use strict';
 
     describe('LocalizeFormat Handlebars helper', () => {
         //Bootstrap handlebars
-        (<any>Handlebars).localizationProvider = Orckestra.Composer.LocalizationProvider.instance();
-        var composerContext: Orckestra.Composer.IComposerContext = {
+        (<any>Handlebars).localizationProvider = LocalizationProvider.instance();
+        var composerContext: IComposerContext = {
             language: 'en-CA'
         };
 
@@ -37,7 +36,7 @@
                        })
                     });
 
-            Orckestra.Composer.LocalizationProvider.instance().initialize(composerContext).then(done);
+            LocalizationProvider.instance().initialize(composerContext).then(done);
         });
 
         afterAll(function() {
@@ -117,7 +116,7 @@
             _.each(testCases, function(testCase: any) {
                 it('SHOULD format ' + testCase.format + ' with arguments', () => {
                     //Set the mocked value into the localization tree
-                    var tree = (<any>Orckestra.Composer.LocalizationProvider.instance())._localizationTree;
+                    var tree = (<any>LocalizationProvider.instance())._localizationTree;
                     tree.LocalizedCategories['mockcategory'] = {
                         LocalizedValues: {
                             'MockKey': testCase.format
@@ -172,7 +171,7 @@
             _.each(testCases, function(testCase: any) {
                 it('SHOULD format ' + testCase.format + ' with arguments', () => {
                     //Set the mocked value into the localization tree
-                    var tree = (<any>Orckestra.Composer.LocalizationProvider.instance())._localizationTree;
+                    var tree = (<any>LocalizationProvider.instance())._localizationTree;
                     tree.LocalizedCategories['mockcategory'] = {
                         LocalizedValues: {
                             'MockKey': testCase.format
@@ -200,7 +199,7 @@
             _.each(testCases, function(testCase: any) {
                 it('SHOULD format ' + testCase.format + ' with arguments', () => {
                     //Set the mocked value into the localization tree
-                    var tree = (<any>Orckestra.Composer.LocalizationProvider.instance())._localizationTree;
+                    var tree = (<any>LocalizationProvider.instance())._localizationTree;
                     tree.LocalizedCategories['mockcategory'] = {
                         LocalizedValues: {
                             'MockKey': testCase.format

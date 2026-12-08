@@ -1,110 +1,98 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../../Typescript/Mvc/ComposerClient.ts' />
-///<reference path='../../../Typescript/Events/EventHub.ts' />
-///<reference path='../../Mocks/MockControllerContext.ts' />
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../../Typescript/Mvc/ComposerClient.ts' />
-///<reference path='../../../Typescript/Events/EventHub.ts' />
-///<reference path='../../Mocks/MockControllerContext.ts' />
-///<reference path='../../../Typescript/Composer.Product/Product/InventoryService.ts' />
+import { ComposerClient } from '../../../Typescript/Mvc/ComposerClient';
+import { InventoryService } from '../../../Typescript/Composer.Product/Product/InventoryService';
 
+(() => {
 
-namespace Orckestra.Composer {
-    'use strict';
+    describe('WHEN determining whether a product is available for sell', () => {
 
-    (() => {
+        var cut: InventoryService;
 
-        describe('WHEN determining whether a product is available for sell', () => {
-
-            var cut: InventoryService;
-
-            beforeEach(() => {
-                cut = new InventoryService();
-            });
-
-            it('SHOULD throw an error when the sku is undefined', () => {
-                expect(() => cut.isAvailableToSell(undefined)).toThrowError(Error);
-            });
-
-            it('SHOULD throw an error when the sku is null', () => {
-                expect(() => cut.isAvailableToSell(null)).toThrowError(Error);
-            });
-
-            it('SHOULD throw an error when the sku is empty', () => {
-                expect(() => cut.isAvailableToSell('')).toThrowError(Error);
-            });
+        beforeEach(() => {
+            cut = new InventoryService();
         });
 
-        describe('WHEN determining whether a product is available for sell', () => {
-
-            var mock: SinonMock, cut: InventoryService;
-
-            beforeEach(done => {
-
-                mock = sinon.mock(ComposerClient);
-                mock.expects('post').once().returns(Promise.resolve().then(() => []));
-
-                cut = new InventoryService();
-                cut.isAvailableToSell('any sku')
-                   .then(() => done());
-            });
-
-            afterEach(() => {
-                mock.restore();
-            });
-
-            it('SHOULD send request to composer once', () => {
-                mock.verify();
-            });
+        it('SHOULD throw an error when the sku is undefined', () => {
+            expect(() => cut.isAvailableToSell(undefined)).toThrowError(Error);
         });
 
-        describe('WHEN determining whether a product is available for sell twice', () => {
-
-            var mock: SinonMock, cut: InventoryService;
-
-            beforeEach(done => {
-
-                mock = sinon.mock(ComposerClient);
-                mock.expects('post').once().returns(Promise.resolve().then(() => []));
-
-                cut = new InventoryService();
-                cut.isAvailableToSell('any sku')
-                   .then(() => cut.isAvailableToSell('any sku'))
-                   .then(() => done());
-            });
-
-            afterEach(() => {
-                mock.restore();
-            });
-
-            it('SHOULD send request to composer once', () => {
-                mock.verify();
-            });
+        it('SHOULD throw an error when the sku is null', () => {
+            expect(() => cut.isAvailableToSell(null)).toThrowError(Error);
         });
 
-        describe('WHEN determining whether two products are available for sell', () => {
+        it('SHOULD throw an error when the sku is empty', () => {
+            expect(() => cut.isAvailableToSell('')).toThrowError(Error);
+        });
+    });
 
-            var mock: SinonMock, cut: InventoryService;
+    describe('WHEN determining whether a product is available for sell', () => {
 
-            beforeEach(done => {
+        var mock: SinonMock, cut: InventoryService;
 
-                mock = sinon.mock(ComposerClient);
-                mock.expects('post').twice().returns(Promise.resolve().then(() => []));
+        beforeEach(done => {
 
-                cut = new InventoryService();
-                cut.isAvailableToSell('sku1')
-                   .then(() => cut.isAvailableToSell('sku2'))
-                   .then(() => done());
-            });
+            mock = sinon.mock(ComposerClient);
+            mock.expects('post').once().returns(Promise.resolve().then(() => []));
 
-            afterEach(() => {
-                mock.restore();
-            });
-
-            it('SHOULD send request to composer twice', () => {
-                mock.verify();
-            });
+            cut = new InventoryService();
+            cut.isAvailableToSell('any sku')
+               .then(() => done());
         });
 
-    })();
-}
+        afterEach(() => {
+            mock.restore();
+        });
+
+        it('SHOULD send request to composer once', () => {
+            mock.verify();
+        });
+    });
+
+    describe('WHEN determining whether a product is available for sell twice', () => {
+
+        var mock: SinonMock, cut: InventoryService;
+
+        beforeEach(done => {
+
+            mock = sinon.mock(ComposerClient);
+            mock.expects('post').once().returns(Promise.resolve().then(() => []));
+
+            cut = new InventoryService();
+            cut.isAvailableToSell('any sku')
+               .then(() => cut.isAvailableToSell('any sku'))
+               .then(() => done());
+        });
+
+        afterEach(() => {
+            mock.restore();
+        });
+
+        it('SHOULD send request to composer once', () => {
+            mock.verify();
+        });
+    });
+
+    describe('WHEN determining whether two products are available for sell', () => {
+
+        var mock: SinonMock, cut: InventoryService;
+
+        beforeEach(done => {
+
+            mock = sinon.mock(ComposerClient);
+            mock.expects('post').twice().returns(Promise.resolve().then(() => []));
+
+            cut = new InventoryService();
+            cut.isAvailableToSell('sku1')
+               .then(() => cut.isAvailableToSell('sku2'))
+               .then(() => done());
+        });
+
+        afterEach(() => {
+            mock.restore();
+        });
+
+        it('SHOULD send request to composer twice', () => {
+            mock.verify();
+        });
+    });
+
+})();

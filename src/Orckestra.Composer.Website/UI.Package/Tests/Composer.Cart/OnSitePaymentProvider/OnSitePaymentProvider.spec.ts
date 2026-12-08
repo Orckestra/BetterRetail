@@ -1,20 +1,21 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../../Typescript/Composer.SingleCheckout/Payment/OnSitePaymentProvider/OnSitePOSPaymentProvider.ts' />
-///<reference path='../../../Typescript/Composer.SingleCheckout/Payment/ViewModels/IActivePaymentViewModel.ts' />
+import type { IActivePaymentViewModel } from '../../../Typescript/Composer.SingleCheckout/Payment/ViewModels/IActivePaymentViewModel';
+import type { IEventHub } from '../../../Typescript/Events/IEventHub';
+import { EventHub } from '../../../Typescript/Events/EventHub';
+import { OnSitePOSPaymentProvider } from '../../../Typescript/Composer.SingleCheckout/Payment/OnSitePaymentProvider/OnSitePOSPaymentProvider';
 
 (() => {
     'use strict';
 
     describe('When calling validation of OnSitePOSPaymentProvider', () => {
-        let posProvider: Orckestra.Composer.OnSitePOSPaymentProvider;
+        let posProvider: OnSitePOSPaymentProvider;
         let validationResult: boolean;
-        let eventHub: Orckestra.Composer.IEventHub;
+        let eventHub: IEventHub;
 
         beforeEach(doneCb => {
-            eventHub = Orckestra.Composer.EventHub.instance();
-            posProvider = new Orckestra.Composer.OnSitePOSPaymentProvider(<Window>{ }, 'POS', eventHub);
+            eventHub = EventHub.instance();
+            posProvider = new OnSitePOSPaymentProvider(<Window>{ }, 'POS', eventHub);
 
-            let promise = posProvider.validatePayment(<Orckestra.Composer.IActivePaymentViewModel> { });
+            let promise = posProvider.validatePayment(<IActivePaymentViewModel> { });
 
             promise.then((val: boolean) => {
                 validationResult = val;
@@ -31,15 +32,15 @@
     });
 
     describe('When calling submit payment on OnSitePOSPaymentProvider', () => {
-        let posProvider: Orckestra.Composer.OnSitePOSPaymentProvider;
+        let posProvider: OnSitePOSPaymentProvider;
         let result: any;
-        let eventHub: Orckestra.Composer.IEventHub;
+        let eventHub: IEventHub;
 
         beforeEach(doneCb => {
-            eventHub = Orckestra.Composer.EventHub.instance();
-            posProvider = new Orckestra.Composer.OnSitePOSPaymentProvider(<Window>{}, 'POS', eventHub);
+            eventHub = EventHub.instance();
+            posProvider = new OnSitePOSPaymentProvider(<Window>{}, 'POS', eventHub);
 
-            let promise = posProvider.submitPayment(<Orckestra.Composer.IActivePaymentViewModel> {});
+            let promise = posProvider.submitPayment(<IActivePaymentViewModel> {});
 
             promise.then((val: any) => {
                 result = val;

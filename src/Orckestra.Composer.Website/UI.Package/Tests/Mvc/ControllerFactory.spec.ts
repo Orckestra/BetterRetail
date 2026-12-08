@@ -1,40 +1,40 @@
-///<reference path='../../Typings/tsd.d.ts' />
-///<reference path='../../Typescript/Mvc/ControllerFactory.ts' />
-///<reference path='../../Typescript/Mvc/ControllerRegistry.ts' />
-///<reference path='../../Typescript/Events/EventHub.ts' />
-///<reference path='../Mocks/MockController.ts' />
-///<reference path='../Mocks/MockControllerContext.ts' />
-///<reference path='../../Typescript/IComposerContext.ts' />
-///<reference path='../../Typescript/IComposerConfiguration.ts' />
+import type { IComposerConfiguration } from '../../Typescript/IComposerConfiguration';
+import type { IComposerContext } from '../../Typescript/IComposerContext';
+import type { IController } from '../../Typescript/Mvc/IController';
+import { ControllerFactory } from '../../Typescript/Mvc/ControllerFactory';
+import { ControllerRegistry } from '../../Typescript/Mvc/ControllerRegistry';
+import { EventHub } from '../../Typescript/Events/EventHub';
+import { MockController } from '../Mocks/MockController';
+import { MockControllerContext } from '../Mocks/MockControllerContext';
 
 (() => {
     'use strict';
 
     // TODO: Move this in to it's own file once the composer.mocks.js is built.
 
-    var composerContext: Orckestra.Composer.IComposerContext = {
+    var composerContext: IComposerContext = {
         language: 'en-CA'
     };
-    var composerConfiguration: Orckestra.Composer.IComposerConfiguration = {
+    var composerConfiguration: IComposerConfiguration = {
         controllers: []
     };
     // Visit http://jasmine.github.io for more information on unit testing with Jasmine.
     // For more info on the Karma test runner, visit http://karma-runner.github.io
 
     describe('When the controller factory creates a controller', () => {
-        var controllerRegistry: Orckestra.Composer.ControllerRegistry,
-            controller: Orckestra.Composer.IController,
+        var controllerRegistry: ControllerRegistry,
+            controller: IController,
             controllerName: string;
 
         beforeEach(() => {
             controllerName = 'mock';
-            controllerRegistry = new Orckestra.Composer.ControllerRegistry();
-            controllerRegistry.register(controllerName, Orckestra.Composer.MockController);
-            controller = Orckestra.Composer.ControllerFactory
+            controllerRegistry = new ControllerRegistry();
+            controllerRegistry.register(controllerName, MockController);
+            controller = ControllerFactory
                 .createController({
                     controllerName: controllerName,
-                    context: Orckestra.Composer.MockControllerContext,
-                    eventHub: Orckestra.Composer.EventHub.instance(),
+                    context: MockControllerContext,
+                    eventHub: EventHub.instance(),
                     composerContext: composerContext,
                     composerConfiguration: composerConfiguration
                 });

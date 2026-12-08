@@ -1,7 +1,6 @@
-/// <reference path='../../../Typings/tsd.d.ts' />
-/// <reference path='../../../Typescript/Composer.Product/ProductSearch/SearchCriteria.ts' />
-/// <reference path='../../../Typescript/Generics/Collections/IHashTable.ts' />
-/// <reference path='../../../Typescript/Events/IEventHub.ts' />
+import type { IEventHub } from '../../../Typescript/Events/IEventHub';
+import { EventHub } from '../../../Typescript/Events/EventHub';
+import { SearchCriteria } from '../../../Typescript/Composer.Product/ProductSearch/SearchCriteria';
 
 (() => {
     'use strict';
@@ -11,12 +10,12 @@
 
     describe('SearchCriteria_constructor.spec.ts', () => {
         describe('WHEN instantiating SearchCriteria', () => {
-            var searchCriteria: Orckestra.Composer.SearchCriteria;
-            var eventHub: Orckestra.Composer.IEventHub = Orckestra.Composer.EventHub.instance();
+            var searchCriteria: SearchCriteria;
+            var eventHub: IEventHub = EventHub.instance();
 
             beforeEach(() => {
 
-                searchCriteria = new Orckestra.Composer.SearchCriteria(eventHub, <Window>{});
+                searchCriteria = new SearchCriteria(eventHub, <Window>{});
             });
 
             it('SHOULD have it\'s keywords property set to an empty string.', () => {

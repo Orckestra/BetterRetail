@@ -1,32 +1,31 @@
-///<reference path='../../../Typings/tsd.d.ts' />
-///<reference path='../../../Typescript/Composer.SingleCheckout/Payment/MonerisPaymentProvider/MonerisCanadaPaymentProvider.ts' />
-///<reference path='../../../Typescript/Composer.SingleCheckout/Payment/MonerisPaymentProvider/Providers/BaseSpecializedMonerisCanadaPaymentProvider.ts' />
-///<reference path='../../../Typescript/Composer.SingleCheckout/Payment/MonerisPaymentProvider/ICreateVaultTokenOptions.ts' />
-///<reference path='../../../Typescript/Composer.SingleCheckout/Payment/MonerisPaymentProvider/IMonerisResponseData.ts' />
-///<reference path='../../../Typescript/Composer.SingleCheckout/Payment/ViewModels/IActivePaymentViewModel.ts' />
+import type { IEventHub } from '../../../Typescript/Events/IEventHub';
+import { CreditCardMonerisCanadaPaymentProvider } from '../../../Typescript/Composer.SingleCheckout/Payment/MonerisPaymentProvider/Providers/CreditCardMonerisCanadaPaymentProvider';
+import { EventHub } from '../../../Typescript/Events/EventHub';
+import { MonerisCanadaPaymentProvider } from '../../../Typescript/Composer.SingleCheckout/Payment/MonerisPaymentProvider/MonerisCanadaPaymentProvider';
+import { SavedCreditCardMonerisCanadaPaymentProvider } from '../../../Typescript/Composer.SingleCheckout/Payment/MonerisPaymentProvider/Providers/SavedCreditCardMonerisCanadaPaymentProvider';
 
 (() => {
     // Validate that we instanciate 2 providers
     describe('WHEN MonerisCanadaPaymentProvider is instanciated', () => {
-        let providerFacade: Orckestra.Composer.MonerisCanadaPaymentProvider;
+        let providerFacade: MonerisCanadaPaymentProvider;
         let windowStub: Window;
         let onSpy: SinonSpy;
         let offSpy: SinonSpy;
-        let eventHub: Orckestra.Composer.IEventHub;
+        let eventHub: IEventHub;
 
         beforeEach(() => {
             windowStub = <Window>{};
             onSpy = sinon.spy();
             offSpy = sinon.spy();
-            eventHub = Orckestra.Composer.EventHub.instance();
+            eventHub = EventHub.instance();
 
             // called on constructor
-            spyOn(Orckestra.Composer.CreditCardMonerisCanadaPaymentProvider.prototype, 'registerDomEvents');
-            spyOn(Orckestra.Composer.SavedCreditCardMonerisCanadaPaymentProvider.prototype, 'registerDomEvents');
+            spyOn(CreditCardMonerisCanadaPaymentProvider.prototype, 'registerDomEvents');
+            spyOn(SavedCreditCardMonerisCanadaPaymentProvider.prototype, 'registerDomEvents');
 
             // called with dispose
-            spyOn(Orckestra.Composer.CreditCardMonerisCanadaPaymentProvider.prototype, 'unregisterDomEvents');
-            spyOn(Orckestra.Composer.SavedCreditCardMonerisCanadaPaymentProvider.prototype, 'unregisterDomEvents');
+            spyOn(CreditCardMonerisCanadaPaymentProvider.prototype, 'unregisterDomEvents');
+            spyOn(SavedCreditCardMonerisCanadaPaymentProvider.prototype, 'unregisterDomEvents');
 
             // stub global jquery object
             $ = <any>sinon.stub().withArgs(jasmine.any(Object)).returns({
@@ -34,7 +33,7 @@
                 off: offSpy
             });
 
-            providerFacade = new Orckestra.Composer.MonerisCanadaPaymentProvider(
+            providerFacade = new MonerisCanadaPaymentProvider(
                 windowStub,
                 'MonerisCanadaPaymentProvider',
                 eventHub);
@@ -52,13 +51,13 @@
         });
 
         it('SHOULD register registerDomEvents on all providers with constructor', () => {
-            expect(Orckestra.Composer.CreditCardMonerisCanadaPaymentProvider.prototype.registerDomEvents).toHaveBeenCalled();
-            expect(Orckestra.Composer.SavedCreditCardMonerisCanadaPaymentProvider.prototype.registerDomEvents).toHaveBeenCalled();
+            expect(CreditCardMonerisCanadaPaymentProvider.prototype.registerDomEvents).toHaveBeenCalled();
+            expect(SavedCreditCardMonerisCanadaPaymentProvider.prototype.registerDomEvents).toHaveBeenCalled();
         });
 
         it('SHOULD register unregisterDomEvents on all providers on dispose', () => {
-            expect(Orckestra.Composer.CreditCardMonerisCanadaPaymentProvider.prototype.unregisterDomEvents).toHaveBeenCalled();
-            expect(Orckestra.Composer.SavedCreditCardMonerisCanadaPaymentProvider.prototype.unregisterDomEvents).toHaveBeenCalled();
+            expect(CreditCardMonerisCanadaPaymentProvider.prototype.unregisterDomEvents).toHaveBeenCalled();
+            expect(SavedCreditCardMonerisCanadaPaymentProvider.prototype.unregisterDomEvents).toHaveBeenCalled();
         });
     });
 })();

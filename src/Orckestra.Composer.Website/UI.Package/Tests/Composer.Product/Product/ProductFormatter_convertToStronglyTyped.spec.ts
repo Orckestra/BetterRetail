@@ -1,20 +1,13 @@
-/// <reference path='../../../Typings/tsd.d.ts' />
-/// <reference path='../../../Typescript/Composer.Product/Product/ProductFormatter.ts' />
-/// <reference path='../../Mocks/MockControllerContext.ts' />
-/// <reference path='../../Mocks/MockJqueryEventObject.ts' />
-/// <reference path='../../../Typescript/Events/EventHub.ts' />
-/// <reference path='../../../Typescript/Events/IEventHub.ts' />
-/// <reference path='../../../Typescript/Events/IEventInformation.ts' />
-/// <reference path='../../../Typescript/Mvc/IControllerActionContext.ts' />
+import { ProductFormatter } from '../../../Typescript/Composer.Product/Product/ProductFormatter';
 
 (() => {
     'use strict';
 
-    var formatter: Orckestra.Composer.ProductFormatter;
+    var formatter: ProductFormatter;
 
     describe('WHEN calling the ProductFormatter.convertToStronglyTyped method', () => {
         beforeEach(() => {
-            formatter = new Orckestra.Composer.ProductFormatter();
+            formatter = new ProductFormatter();
         });
 
         describe('WITH Boolean conversion params', () => {
@@ -138,7 +131,6 @@
                 expect(value).toBe(0);
                 expect(typeof(value)).toBe(typeof(1));
             });
-
 
             it('SHOULD convert to a typeof Number', () => {
                 //Arrange
