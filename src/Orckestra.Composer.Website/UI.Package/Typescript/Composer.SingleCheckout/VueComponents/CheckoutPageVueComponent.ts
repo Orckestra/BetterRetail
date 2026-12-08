@@ -367,7 +367,7 @@ export class CheckoutPageVueComponent {
 
                     let step = this.steps.find(step => {
                         step.checked = true;
-                        return step.id === id
+                        return step.id === id;
                     });
 
                     if (step) {

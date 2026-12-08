@@ -77,7 +77,7 @@ export class FacetSearchController extends Controller {
         }
 
         this._debounceHandle = _.debounce(() => {
-            this.publishMultiFacetChanged(name, value, UrlHelper.resolvePageType())
+            this.publishMultiFacetChanged(name, value, UrlHelper.resolvePageType());
         }, 800);
 
         this._debounceHandle();
@@ -109,7 +109,7 @@ export class FacetSearchController extends Controller {
                         facetFieldName: el.data('facetfieldname'),
                         facetValue: el.data('facetvalue'),
                         facetType: el.data('type'),
-                    })
+                    });
                 });
 
                 this.eventHub.publish(SearchEvents.FacetsRemoved, { data });
@@ -130,7 +130,7 @@ export class FacetSearchController extends Controller {
             }
 
             this._debounceHandle = _.debounce(() => {
-                this.publishMultiFacetChanged(facetKey, facetValue, UrlHelper.resolvePageType())
+                this.publishMultiFacetChanged(facetKey, facetValue, UrlHelper.resolvePageType());
             }, 800);
 
             this._debounceHandle();

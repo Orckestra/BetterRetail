@@ -50,7 +50,7 @@ export class CartStateService implements ICartStateService {
                     return this.Mode.Busy;
                 },
                 OrderSummary() {
-                    return this.Cart.OrderSummary
+                    return this.Cart.OrderSummary;
                 }
             },
             methods: {

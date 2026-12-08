@@ -25,14 +25,14 @@ export class UpdateAccountController extends MyAccountController {
         this.registerSubscriptions();
         let userData = this.context.viewModel;
         const self = this;
-        const updateAccountFormId = "#updateAccountForm";
+        const updateAccountFormId = '#updateAccountForm';
 
         this.VueUpdateAccount = new Vue({
             el: '#vueUpdateAccount',
 
             data: {
                 ...userData,
-                UpdateAccountState: "",
+                UpdateAccountState: '',
                 IsLoading: false,
                 Errors: []
             },
@@ -49,7 +49,7 @@ export class UpdateAccountController extends MyAccountController {
             },
             methods: {
                 enableSubmitButton() {
-                    this.UpdateAccountState = "";
+                    this.UpdateAccountState = '';
                     let parsleyInit = self.getParsleyInit(updateAccountFormId);
                     $('#UpdateAccountSubmit').prop('disabled', !parsleyInit.isValid());
                 },

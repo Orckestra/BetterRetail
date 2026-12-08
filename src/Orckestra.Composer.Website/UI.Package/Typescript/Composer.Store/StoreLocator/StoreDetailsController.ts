@@ -28,7 +28,7 @@ export class StoreDetailsController extends Controller {
             disableDefaultUI: true
         };
 
-        this._map = new google.maps.Map(this.context.container.find(`#map`)[0], mapOptions);
+        this._map = new google.maps.Map(this.context.container.find('#map')[0], mapOptions);
         this._marker = new google.maps.Marker({
             position: center,
             map: this._map,

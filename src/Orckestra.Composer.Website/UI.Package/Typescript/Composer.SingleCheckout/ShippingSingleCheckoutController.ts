@@ -134,10 +134,10 @@ export class ShippingSingleCheckoutController extends BaseSingleCheckoutControll
                     let isAddressValid = !!(this.Cart.ShippingAddress.PostalCode) || this.SelectedShippingAddressId;
                     let controllersToUpdate = [self.viewModelName];
                     if(isAddressValid) {
-                        controllersToUpdate.push(this.IsAuthenticated ? 'ShippingAddressRegistered' : 'ShippingAddress')
+                        controllersToUpdate.push(this.IsAuthenticated ? 'ShippingAddressRegistered' : 'ShippingAddress');
                     };
                     let needUpdateBilling = this.Cart.Payment.BillingAddress.UseShippingAddress;
-                    if (needUpdateBilling && isAddressValid) { controllersToUpdate.push(this.IsAuthenticated ? 'BillingAddressRegistered' : 'BillingAddress') }
+                    if (needUpdateBilling && isAddressValid) { controllersToUpdate.push(this.IsAuthenticated ? 'BillingAddressRegistered' : 'BillingAddress'); }
                     return self.checkoutService.updateCart(controllersToUpdate)
                         .then(() => {
                            this.Cart.PickUpLocationId = oldPickUpLocationId;

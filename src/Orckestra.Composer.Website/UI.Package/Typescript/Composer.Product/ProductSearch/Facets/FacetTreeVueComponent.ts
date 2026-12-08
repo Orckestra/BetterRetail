@@ -46,7 +46,7 @@ export class FacetTreeVueComponent {
                 },
                 hasChildren() {
                     const { ChildNodes } = this.currentNode;
-                    return ChildNodes && ChildNodes.length > 0
+                    return ChildNodes && ChildNodes.length > 0;
                 },
                 visibleNodes() {
                     const { ChildNodes, MaxCollapsedCount } = this.currentNode;

@@ -80,7 +80,7 @@ export class RelatedProductController extends ProductController  {
                     onMouseover(relatedProduct) {
                         const { ProductId, VariantId, HasVariants } = relatedProduct;
                         this.ActiveProductId = ProductId;
-                        if (!HasVariants || this.ProductsMap[ProductId]) return;
+                        if (!HasVariants || this.ProductsMap[ProductId]) {return;}
 
                         this.loadingProduct(relatedProduct, true);
                         self.productService.loadProduct(ProductId, VariantId)
@@ -187,7 +187,7 @@ export class RelatedProductController extends ProductController  {
                     },
                 }
             });
-        })
+        });
     }
 
     private getRelatedProducts(): Promise<any> {

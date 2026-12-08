@@ -62,6 +62,6 @@ export class WishListInHeaderController extends Controller {
     }
 
     protected onError(reason: any): void {
-        console.error(`An error occured while rendering the wishList with the WishListInHeader.`, reason);
+        console.error('An error occured while rendering the wishList with the WishListInHeader.', reason);
     }
 }

@@ -30,17 +30,17 @@ export class CouponController extends Controller {
                     return this.Cart.Coupons;
                 },
                 HasCouponsErrorMessage() {
-                    return _.some(this.Coupons.Messages, m => { return (<any>m).Level === 'danger'; })
+                    return _.some(this.Coupons.Messages, m => { return (<any>m).Level === 'danger'; });
                 }
             },
             methods: {
                 applyCoupon() {
-                    if (!this.CouponCode) return;
+                    if (!this.CouponCode) {return;}
                     this.Mode.ApplyingCoupon = true;
 
                     self.couponService.addCoupon(this.CouponCode)
                         .finally(() => {
-                            if (!this.HasCouponsErrorMessage) this.CouponCode = undefined;
+                            if (!this.HasCouponsErrorMessage) {this.CouponCode = undefined;}
                             this.Mode.ApplyingCoupon = false;
                             this.ShowAlert = true;
                         });

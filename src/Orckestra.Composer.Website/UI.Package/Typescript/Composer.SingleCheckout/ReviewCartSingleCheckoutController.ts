@@ -39,7 +39,7 @@ export class ReviewCartSingleCheckoutController extends BaseSingleCheckoutContro
                                 itemToUpdate.Quantity,
                                 itemToUpdate.ProductId,
                                 itemToUpdate.RecurringOrderFrequencyName ? itemToUpdate.RecurringOrderFrequencyName : null,
-                                itemToUpdate.RecurringOrderProgramName)
+                                itemToUpdate.RecurringOrderProgramName);
                         }, 400);
                     }
 

@@ -29,7 +29,7 @@ export class MiniCartButtonController extends Controller {
 
     protected initializeMiniCartQuantity(cart): void {
         let self: MiniCartButtonController = this;
-        const elements = ["#vueMiniCartButton", "#vueMiniCartButtonMobile"];
+        const elements = ['#vueMiniCartButton', '#vueMiniCartButtonMobile'];
         elements.forEach(el => {
             new Vue({
                 el: el,
@@ -45,7 +45,7 @@ export class MiniCartButtonController extends Controller {
                         this.Cart = e.data;
                     }
                 }
-            })
-        })
+            });
+        });
     }
 }

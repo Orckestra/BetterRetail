@@ -57,7 +57,7 @@ export class ReturningCustomerController extends Controller {
     public login(actionContext: IControllerActionContext) {
 
         actionContext.event.preventDefault();
-        if(this.busyHandler && this.busyHandler.isLoading())  return;
+        if(this.busyHandler && this.busyHandler.isLoading())  {return;}
         this.busyHandler = this.asyncBusy();
 
         this.loginImpl(actionContext)

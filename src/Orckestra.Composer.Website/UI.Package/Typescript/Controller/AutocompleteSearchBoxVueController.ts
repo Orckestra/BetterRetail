@@ -26,7 +26,7 @@ export class AutocompleteSearchBoxVueController extends SearchBoxController {
             facetRegistry: {}
         });
 
-        this.searchService['_baseSearchUrl'] = document.getElementById("frm-search-box").getAttribute('action');
+        this.searchService['_baseSearchUrl'] = document.getElementById('frm-search-box').getAttribute('action');
     }
 
     public initializeVue() {
@@ -37,7 +37,7 @@ export class AutocompleteSearchBoxVueController extends SearchBoxController {
             },
             data(): VueAutocompleteData {
                 return {
-                    query: "",
+                    query: '',
                     results: [],
                     timeout: null,
                     selected: null,
@@ -50,10 +50,10 @@ export class AutocompleteSearchBoxVueController extends SearchBoxController {
                                 this.selected = selected.item;
                             }.bind(this),
                             //label: "suggestbrands",
-                            type: "default-section",
-                            ulClass: "row autosuggest-top-results",
+                            type: 'default-section',
+                            ulClass: 'row autosuggest-top-results',
                             liClass: {
-                                "col-12": true,
+                                'col-12': true,
                             }
                         },
                         suggestcategories: {
@@ -102,7 +102,7 @@ export class AutocompleteSearchBoxVueController extends SearchBoxController {
                 const input = document.getElementById('autosuggest__input');
                 input.addEventListener('keydown', (event) => {
                     if (event.code === 'Enter') {
-                        this.searchMore()
+                        this.searchMore();
                     }
                 });
             },
@@ -115,7 +115,7 @@ export class AutocompleteSearchBoxVueController extends SearchBoxController {
             },
             methods: {
                 selectCategory(suggestion) {
-                    this.sectionConfigs.suggestcategories.onSelected({ item: suggestion })
+                    this.sectionConfigs.suggestcategories.onSelected({ item: suggestion });
                 },
                 fetchResults(result) {
                     const query = this.query;
@@ -130,7 +130,7 @@ export class AutocompleteSearchBoxVueController extends SearchBoxController {
                             if (sectionName === 'suggestcategories' && this.sectionConfigs.suggestcategories.displayCategoryPage) {
                                 apiPath = `${apiPath}&withCategoriesUrl=${this.sectionConfigs.suggestcategories.displayCategoryPage}`;
                             }
-                            return ComposerClient.post(apiPath, { Query: query })
+                            return ComposerClient.post(apiPath, { Query: query });
                         });
 
                         Promise.all(results).then(values => {
@@ -149,7 +149,7 @@ export class AutocompleteSearchBoxVueController extends SearchBoxController {
                     const decodedValue = this.htmlDecode(value);
                     const start = decodedValue.toLowerCase().indexOf(query.toLowerCase());
                     const end = start + query.length;
-                    if (start < 0) return decodedValue;
+                    if (start < 0) {return decodedValue;}
 
                     return [
                         decodedValue.slice(0, start),
@@ -175,18 +175,18 @@ export class AutocompleteSearchBoxVueController extends SearchBoxController {
                             mappedDisplayName = `${mappedDisplayName} (${suggest.Quantity})`;
                         }
 
-                        return ({ ...suggest, mappedDisplayName: mappedDisplayName })
-                    })
+                        return ({ ...suggest, mappedDisplayName: mappedDisplayName });
+                    });
                 },
                 getSuggestionValue(suggestion) {
                     let { name, item } = suggestion;
                     return item.DisplayName;
                 },
                 shouldRenderSuggestions(size, loading) {
-                    return this.query.length >= this.minSearchSize && !loading && this.suggestions.length
+                    return this.query.length >= this.minSearchSize && !loading && this.suggestions.length;
                 },
                 searchMore() {
-                    const elem = document.getElementById("frm-search-box") as HTMLFormElement;
+                    const elem = document.getElementById('frm-search-box') as HTMLFormElement;
                     elem.submit();
                 },
                 selectedSearchTermsSuggestion(suggestion) {
@@ -197,7 +197,7 @@ export class AutocompleteSearchBoxVueController extends SearchBoxController {
                     });
                     this.query = suggestion.item.DisplayName;
                     this.$nextTick().then(() => {
-                        this.searchMore()
+                        this.searchMore();
                     });
                 },
                 selectedCategorySuggestion(suggestion) {
@@ -222,10 +222,10 @@ export class AutocompleteSearchBoxVueController extends SearchBoxController {
                     }
                 },
                 onOpened() {
-                    document.body.classList.add("modal-open");
+                    document.body.classList.add('modal-open');
                 },
                 onClosed() {
-                    document.body.classList.remove("modal-open");
+                    document.body.classList.remove('modal-open');
                 }
             }
         });

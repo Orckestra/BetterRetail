@@ -19,7 +19,7 @@ export class OrderSummarySingleCheckoutController extends BaseSingleCheckoutCont
                         && this.Payment;
                 },
                 IsShippingEstimatedOrSelected() {
-                    return this.OrderSummary.IsShippingEstimatedOrSelected && !this.IsPickUpMethodType
+                    return this.OrderSummary.IsShippingEstimatedOrSelected && !this.IsPickUpMethodType;
                 }
             },
             methods: {

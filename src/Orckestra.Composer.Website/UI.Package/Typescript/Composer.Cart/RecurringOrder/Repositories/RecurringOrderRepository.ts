@@ -4,7 +4,7 @@ import { ComposerClient } from '../../../Mvc/ComposerClient';
 
 export class RecurringOrderRepository implements IRecurringOrderRepository {
     public updateLineItemsDate(updateLineItemsParam: IRecurringOrderLineItemsUpdateDateParam): Promise<any> {
-        return ComposerClient.put(`/api/recurringcart/reschedule`, updateLineItemsParam);
+        return ComposerClient.put('/api/recurringcart/reschedule', updateLineItemsParam);
     }
 
     public deleteLineItem(deleteLineItemParam: IRecurringOrderLineItemDeleteParam): Promise<any> {
@@ -21,7 +21,7 @@ export class RecurringOrderRepository implements IRecurringOrderRepository {
             LineItemId: lineItemId
         };
 
-        return ComposerClient.remove(`/api/recurringcart/lineitem/`, data);
+        return ComposerClient.remove('/api/recurringcart/lineitem/', data);
     }
 
     public deleteLineItems(deleteLineItemsParam: IRecurringOrderLineItemsDeleteParam): Promise<any> {
@@ -43,20 +43,20 @@ export class RecurringOrderRepository implements IRecurringOrderRepository {
 
     public getCustomerAddresses() {
 
-        return ComposerClient.get(`/api/recurringordercart/get-customer-addresses`);
+        return ComposerClient.get('/api/recurringordercart/get-customer-addresses');
     }
 
     public getCustomerPaymentMethods() {
 
-        return ComposerClient.get(`/api/recurringordercart/get-customer-payment-methods`);
+        return ComposerClient.get('/api/recurringordercart/get-customer-payment-methods');
     }
 
     public getRecurringOrderCartsByUser() {
-        return ComposerClient.get(`/api/recurringcart/upcoming-orders`);
+        return ComposerClient.get('/api/recurringcart/upcoming-orders');
     }
 
     public getRecurringOrderTemplatesByUser() {
-        return ComposerClient.get(`/api/recurringordertemplate/getrecurringordertemplates`);
+        return ComposerClient.get('/api/recurringordertemplate/getrecurringordertemplates');
     }
 
     public updateCartShippingAddress(updateCartAddressParam: IRecurringOrderUpdateTemplateAddressParam): Promise<any> {
@@ -76,7 +76,7 @@ export class RecurringOrderRepository implements IRecurringOrderRepository {
             UseSameForShippingAndBilling: useSameForShippingAndBilling
         };
 
-        return ComposerClient.put(`/api/recurringcart/address`, data);
+        return ComposerClient.put('/api/recurringcart/address', data);
     }
 
     public updateCartBillingAddress(updateTemplateAddressParam: IRecurringOrderUpdateTemplateAddressParam): Promise<any> {
@@ -144,7 +144,7 @@ export class RecurringOrderRepository implements IRecurringOrderRepository {
             RecurringOrderFrequencyName : recurringFrequencyName
         };
 
-        return ComposerClient.put(`/api/recurringcart/lineitem/`, data);
+        return ComposerClient.put('/api/recurringcart/lineitem/', data);
     }
 
     public updateTemplateLineItemQuantity(updateLineItemQuantityParam: IRecurringOrderTemplateUpdateLineItemQuantityParam): Promise<any> {
@@ -163,11 +163,11 @@ export class RecurringOrderRepository implements IRecurringOrderRepository {
             Quantity: quantity
         };
 
-        return ComposerClient.put(`/api/recurringordertemplate/lineitemquantity/`, data);
+        return ComposerClient.put('/api/recurringordertemplate/lineitemquantity/', data);
     }
 
     public getRecurringOrderProgramsByUser(): Promise<any> {
-        return ComposerClient.get(`/api/recurringordertemplate/get-recurring-order-programs-by-user/`);
+        return ComposerClient.get('/api/recurringordertemplate/get-recurring-order-programs-by-user/');
     }
 
     public getRecurringOrderProgramsByNames(programsByNamesParam: IRecurringOrderProgramsByNamesParam): Promise<any> {
@@ -182,7 +182,7 @@ export class RecurringOrderRepository implements IRecurringOrderRepository {
             RecurringOrderProgramNames: recurringOrderProgramNames
         };
 
-        return ComposerClient.post(`/api/recurringordercart/get-recurring-order-programs-by-names/`, data);
+        return ComposerClient.post('/api/recurringordercart/get-recurring-order-programs-by-names/', data);
     }
 
     public updateTemplateLineItem(templateLineItemUpdateParam: IRecurringOrderTemplateLineItemUpdateParam): Promise<any> {
@@ -233,7 +233,7 @@ export class RecurringOrderRepository implements IRecurringOrderRepository {
             ShippingMethodName: shippingMethodName
         };
 
-        return ComposerClient.put(`/api/recurringordertemplate/lineitem/`, data);
+        return ComposerClient.put('/api/recurringordertemplate/lineitem/', data);
     }
 
     public deleteTemplateLineItem(deleteTemplateLineItemParam: IRecurringOrderTemplateLineItemDeleteParam): Promise<any> {
@@ -245,7 +245,7 @@ export class RecurringOrderRepository implements IRecurringOrderRepository {
         const data = {
             LineItemId: lineItemId
         };
-        return ComposerClient.remove(`/api/recurringordertemplate/lineitem/`, data);
+        return ComposerClient.remove('/api/recurringordertemplate/lineitem/', data);
     }
 
     public deleteTemplateLineItems(deleteTemplateLineItemsParam: IRecurringOrderTemplateLineItemsDeleteParam): Promise<any> {
@@ -258,15 +258,15 @@ export class RecurringOrderRepository implements IRecurringOrderRepository {
             LineItemsIds: lineItemsIds,
         };
 
-        return ComposerClient.remove(`/api/recurringordertemplate/lineitems/byIds`, datas);
+        return ComposerClient.remove('/api/recurringordertemplate/lineitems/byIds', datas);
     }
 
     public getCartContainsRecurrence(): Promise<any> {
-        return ComposerClient.get(`/api/recurringordercart/get-cart-contains-recurrence`);
+        return ComposerClient.get('/api/recurringordercart/get-cart-contains-recurrence');
     }
 
     public getRecurrenceConfigIsActive(): Promise<any> {
-        return ComposerClient.get(`/api/recurringordercart/get-recurrence-config-is-active`);
+        return ComposerClient.get('/api/recurringordercart/get-recurrence-config-is-active');
     }
 
     public getCanRemovePaymentMethod(paymentMethodId): Promise<any> {
@@ -274,11 +274,11 @@ export class RecurringOrderRepository implements IRecurringOrderRepository {
         const datas = {
             PaymentMethodId: paymentMethodId,
         };
-        return ComposerClient.post(`/api/recurringordertemplate/get-can-remove-payment-method`, datas);
+        return ComposerClient.post('/api/recurringordertemplate/get-can-remove-payment-method', datas);
     }
 
     public getRecurringOrderCartSummaries(): Promise<any> {
-        return ComposerClient.get(`/api/recurringordercart/customer-cart-summaries`);
+        return ComposerClient.get('/api/recurringordercart/customer-cart-summaries');
     }
 
     public addRecurringOrderCartLineItem(addLineItemQuantityParam: IAddRecurringOrderCartLineItemParam): Promise<any> {
@@ -298,7 +298,7 @@ export class RecurringOrderRepository implements IRecurringOrderRepository {
             throw new Error('quantity is required');
         }
 
-        return ComposerClient.post(`/api/recurringordercart/lineitem`, addLineItemQuantityParam);
+        return ComposerClient.post('/api/recurringordercart/lineitem', addLineItemQuantityParam);
     }
 
     public updateCartShippingMethod(updateCartShippingMethodParam: IRecurringOrderCartUpdateShippingMethodParam): Promise<any> {
@@ -312,12 +312,12 @@ export class RecurringOrderRepository implements IRecurringOrderRepository {
             throw new Error('cartName is required');
         }
 
-        return ComposerClient.put(`/api/recurringcart/shippingmethod`,
+        return ComposerClient.put('/api/recurringcart/shippingmethod',
             updateCartShippingMethodParam);
     }
 
     public getAnonymousCartSignInUrl(): Promise<any> {
-        return ComposerClient.get(`/api/recurringcart/getanonymouscartsigninurl`);
+        return ComposerClient.get('/api/recurringcart/getanonymouscartsigninurl');
     }
 
     public getCartShippingMethods(getCartShippingMethodsParam: IRecurringOrderGetCartShippingMethods): Promise<any> {
@@ -325,20 +325,20 @@ export class RecurringOrderRepository implements IRecurringOrderRepository {
             throw new Error('CartName is required');
         }
 
-        return ComposerClient.post(`/api/cart/shippingmethodsbycartname`,
+        return ComposerClient.post('/api/cart/shippingmethodsbycartname',
             getCartShippingMethodsParam);
     }
 
     public getOrderTemplateShippingMethods(): Promise<any> {
-        return ComposerClient.get(`/api/cart/shippingmethodsscope`);
+        return ComposerClient.get('/api/cart/shippingmethodsscope');
     }
 
     public getInactifProductsFromCustomer(): Promise<any> {
-        return ComposerClient.get(`/api/recurringordertemplate/inactifProducts`);
+        return ComposerClient.get('/api/recurringordertemplate/inactifProducts');
     }
 
     public clearCustomerInactifItems(): Promise<any> {
-        return ComposerClient.get(`/api/recurringordertemplate/clear-customer-inactif-items`);
+        return ComposerClient.get('/api/recurringordertemplate/clear-customer-inactif-items');
     }
 
     public getRecurringCart(getRecurringCartParam: IRecurringOrderCartParam): Promise<any> {
@@ -351,7 +351,7 @@ export class RecurringOrderRepository implements IRecurringOrderRepository {
             Name: cartName,
         };
 
-        return ComposerClient.post(`/api/recurringcart/getrecurringcart`, data);
+        return ComposerClient.post('/api/recurringcart/getrecurringcart', data);
     }
 
     public getCartPaymentMethods(getCartPaymentMethodsParam: IRecurringOrderGetCartPaymentMethods): Promise<any> {
@@ -364,7 +364,7 @@ export class RecurringOrderRepository implements IRecurringOrderRepository {
             CartName: cartName,
         };
 
-        return ComposerClient.post(`/api/payment/recurringcartspaymentmethods`, data);
+        return ComposerClient.post('/api/payment/recurringcartspaymentmethods', data);
     }
 
     public updateCartPaymentMethod(updateCartPaymentMethodParam: IRecurringOrderCartUpdatePaymentMethodParam): Promise<any> {
@@ -384,7 +384,7 @@ export class RecurringOrderRepository implements IRecurringOrderRepository {
             throw new Error('paymentType is required');
         }
 
-        return ComposerClient.put(`/api/recurringcart/paymentmethod`,
+        return ComposerClient.put('/api/recurringcart/paymentmethod',
             updateCartPaymentMethodParam);
     }
 
@@ -397,7 +397,7 @@ export class RecurringOrderRepository implements IRecurringOrderRepository {
             RecurringOrderTemplateId: recurringOrderTemplateId,
         };
 
-        return ComposerClient.post(`/api/recurringordertemplate/getrecurringordertemplatedetails`, data);
+        return ComposerClient.post('/api/recurringordertemplate/getrecurringordertemplatedetails', data);
     }
 
     public getTemplatePaymentMethods(getTemplatePaymentMethodsParam: IRecurringOrderGetTemplatePaymentMethods): Promise<any> {
@@ -410,6 +410,6 @@ export class RecurringOrderRepository implements IRecurringOrderRepository {
             Id: id,
         };
 
-        return ComposerClient.post(`/api/payment/recurringorderstemplatespaymentmethods`, data);
+        return ComposerClient.post('/api/payment/recurringorderstemplatespaymentmethods', data);
     }
 }

@@ -50,10 +50,10 @@ export class SelectedFacetSearchController extends Controller {
                     const dataParams = new URLSearchParams(data.queryString);
                     this.SelectedSortBy = AvailableSortBys.find(function(sortBy, index){
                         const sortByParams = new URLSearchParams(sortBy.Url);
-                        var sortDirection = sortByParams.get("sortDirection");
-                        var dataDirection = dataParams.get("sortDirection");
-                        var sortByVal = sortByParams.get("sortBy");
-                        var dataSortBy = dataParams.get("sortBy");
+                        var sortDirection = sortByParams.get('sortDirection');
+                        var dataDirection = dataParams.get('sortDirection');
+                        var sortByVal = sortByParams.get('sortBy');
+                        var dataSortBy = dataParams.get('sortBy');
                         return ((sortByVal === dataSortBy) && (sortDirection === dataDirection));
                     });
                 },
@@ -71,13 +71,13 @@ export class SelectedFacetSearchController extends Controller {
                             const getLevel = (f) => {
                                 const match = f.FieldName.match(/CategoryLevel(\d+)_Facet/);
                                 return match && match[1];
-                            }
+                            };
                             const level = getLevel(facet);
                             const data = this.Facets.filter(f => getLevel(f) > level).map(f => ({
                                 facetFieldName: f.FieldName,
                                 facetType: f.FacetType,
                                 facetValue: f.Value,
-                            }))
+                            }));
 
                             self.eventHub.publish(SearchEvents.FacetsRemoved, { data });
                         }
@@ -124,7 +124,7 @@ export class SelectedFacetSearchController extends Controller {
                                         facetFieldName: el.attr('name').replace('[]',''),
                                         facetValue: el.attr('value'),
                                         facetType: el.data('type')
-                                    })
+                                    });
                                 });
 
                                 self.eventHub.publish(SearchEvents.FacetsRemoved, { data });

@@ -41,7 +41,7 @@ export class NewPasswordController extends MyAccountController {
     public newPassword(actionContext: IControllerActionContext): void {
 
         actionContext.event.preventDefault();
-        if(this.busyHandler && this.busyHandler.isLoading())  return;
+        if(this.busyHandler && this.busyHandler.isLoading())  {return;}
         this.busyHandler = this.asyncBusy({elementContext: actionContext.elementContext});
 
         var formData: any = this.getFormData(actionContext);

@@ -40,7 +40,7 @@ export class SearchResultsController extends Controller {
         this.sendSearchResultsForAnalytics(ProductSearchResults, ListName, MaxItemsPerPage);
         const self = this;
         $('[data-toggle="popover"]').popover({
-            placement:"top"
+            placement:'top'
         });
         this.vueSearchResults = new Vue({
             el: `#${this.context.container.data('vueid')}`,
@@ -64,7 +64,7 @@ export class SearchResultsController extends Controller {
                 self.showFacetsService.getShowFacets().then(
                     (value: boolean) => {
                             this.FacetsVisible = value;
-                            if (!value) this.hideFacet(true); // as an intial setup we hide the facet and ask for an update to be made
+                            if (!value) {this.hideFacet(true);} // as an intial setup we hide the facet and ask for an update to be made
 
                     },
                     (error: any) => {
@@ -93,13 +93,13 @@ export class SearchResultsController extends Controller {
                     return Object.keys(this.SelectedFacets).reduce(getCount, 0);
                 },
                 hideFacet(update = false): void {
-                    document.getElementById("leftCol").classList.add("w-0-lg");
-                    document.getElementById("rightCol").classList.remove("col-lg-9");
-                    if(update) this.FacetsVisible = false; // setting this will trigger the "updated" function above only if requested
+                    document.getElementById('leftCol').classList.add('w-0-lg');
+                    document.getElementById('rightCol').classList.remove('col-lg-9');
+                    if(update) {this.FacetsVisible = false;} // setting this will trigger the "updated" function above only if requested
                 },
                 showFacet(): void {
-                    document.getElementById("leftCol").classList.remove("w-0-lg");
-                    document.getElementById("rightCol").classList.add("col-lg-9");
+                    document.getElementById('leftCol').classList.remove('w-0-lg');
+                    document.getElementById('rightCol').classList.add('col-lg-9');
                 },
                 toggleFacet(): void {
                     if (this.FacetsVisible) {
@@ -112,19 +112,19 @@ export class SearchResultsController extends Controller {
                     self.showFacetsService.setShowFacets(this.FacetsVisible);
                 },
                 updateProductColumns(){
-                    if (document.getElementById('vueSearchFacets') === null) return;
+                    if (document.getElementById('vueSearchFacets') === null) {return;}
 
-                    let productColContainer = document.getElementsByClassName("product-col-container");
+                    let productColContainer = document.getElementsByClassName('product-col-container');
                     if (this.FacetsVisible) {
                         for (let i=0; i < productColContainer.length; i++) {
-                            productColContainer[i].classList.replace("col-md-3", "col-md-4");
-                            productColContainer[i].classList.replace("col-xl-3", "col-xl-4");
+                            productColContainer[i].classList.replace('col-md-3', 'col-md-4');
+                            productColContainer[i].classList.replace('col-xl-3', 'col-xl-4');
                         }
                     }
                     else {
                         for (let i=0; i < productColContainer.length; i++) {
-                            productColContainer[i].classList.replace("col-md-4", "col-md-3");
-                            productColContainer[i].classList.replace("col-xl-4", "col-xl-3");
+                            productColContainer[i].classList.replace('col-md-4', 'col-md-3');
+                            productColContainer[i].classList.replace('col-xl-4', 'col-xl-3');
                         }
                     }
                 },
@@ -145,9 +145,9 @@ export class SearchResultsController extends Controller {
                 },
                 onMouseover(searchProduct) {
                     const { ProductId, VariantId, HasVariants } = searchProduct;
-                    if(this.ActiveProductId) return;
+                    if(this.ActiveProductId) {return;}
                     this.ActiveProductId = ProductId;
-                    if(!HasVariants || this.ProductsMap[ProductId]) return;
+                    if(!HasVariants || this.ProductsMap[ProductId]) {return;}
                     this.loadingProduct(searchProduct, true, true);
                     const pricesTask = self.productService.calculatePrices(ProductId, this.ListName);
                     const productDetailsTask = self.productService.loadProduct(ProductId, VariantId);
@@ -274,7 +274,7 @@ export class SearchResultsController extends Controller {
                     });
                 },
                 searchProductClick(product, index): void {
-                    self.sendProductClickForAnalytics(product, index, this.Pagination.CurrentPage, this.ListName, this.MaxItemsPerPage)
+                    self.sendProductClickForAnalytics(product, index, this.Pagination.CurrentPage, this.ListName, this.MaxItemsPerPage);
                 }
             }
         });

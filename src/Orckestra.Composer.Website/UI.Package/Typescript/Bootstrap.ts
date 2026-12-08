@@ -48,9 +48,9 @@ function raiseLanguageSwitchEventIfNeeded(cacheProvider: ICacheProvider, eventHu
 }
 
 function setTimezoneOffsetCookie(){
-    var timezoneoffset = CookieUtils.getCookie("timeZoneOffset");
+    var timezoneoffset = CookieUtils.getCookie('timeZoneOffset');
     if(!timezoneoffset){
-        CookieUtils.setCookie("timeZoneOffset", new Date().getTimezoneOffset().toString());
+        CookieUtils.setCookie('timeZoneOffset', new Date().getTimezoneOffset().toString());
     }
 }
 

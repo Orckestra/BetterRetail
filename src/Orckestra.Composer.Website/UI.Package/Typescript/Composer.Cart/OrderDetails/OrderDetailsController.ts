@@ -29,27 +29,27 @@ export class OrderDetailsController extends Controller {
             },
             methods: {
                 editOrder(orderNumber: string) {
-                    if (this.Loading) return;
+                    if (this.Loading) {return;}
                     this.Loading = true;
                     self.eventHub.publish(MyAccountEvents.StartEditOrder, { data: orderNumber });
                     self.orderService.editOrder(orderNumber)
                         .finally(() => this.Loading = false);
                 },
                 cancelEditingOrder(orderNumber: string) {
-                    if (this.Loading) return;
+                    if (this.Loading) {return;}
                     this.Loading = true;
                     self.orderService.cancelEditOrder(orderNumber)
                         .finally(() => this.Loading = false);
                 },
                 reload(){
-                    window.location.reload()
+                    window.location.reload();
                 },
                 cancelOrderConfirm(event: JQueryEventObject, orderNumber: string) {
                     this.OrderNumber = orderNumber;
                     this.Modal.cancelOrderModal.openModal(event);
                 },
                 cancelOrder() {
-                    if (this.Loading) return;
+                    if (this.Loading) {return;}
                     this.Loading = true;
                     self.orderService.cancelOrder(this.OrderNumber)
                         .finally(() => this.Loading = false);

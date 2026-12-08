@@ -45,7 +45,7 @@ export class ContentSearchResultsController extends Controller {
                 self.showFacetsService.getShowFacets().then(
                     (value: boolean) => {
                             this.FacetsVisible = value;
-                            if (!value) this.hideFacet(true);  // as an intial setup we hide the facet and ask for an update to be made
+                            if (!value) {this.hideFacet(true);}  // as an intial setup we hide the facet and ask for an update to be made
 
                     },
                     (error: any) => {
@@ -61,13 +61,13 @@ export class ContentSearchResultsController extends Controller {
             },
             methods: {
                 hideFacet(update = false): void {
-                    document.getElementById("leftCol").classList.add("w-0-lg");
-                    document.getElementById("rightCol").classList.remove("col-lg-9");
-                    if(update) this.FacetsVisible = false; // setting this will trigger the "updated" function above only if requested
+                    document.getElementById('leftCol').classList.add('w-0-lg');
+                    document.getElementById('rightCol').classList.remove('col-lg-9');
+                    if(update) {this.FacetsVisible = false;} // setting this will trigger the "updated" function above only if requested
                 },
                 showFacet(): void {
-                    document.getElementById("leftCol").classList.remove("w-0-lg");
-                    document.getElementById("rightCol").classList.add("col-lg-9");
+                    document.getElementById('leftCol').classList.remove('w-0-lg');
+                    document.getElementById('rightCol').classList.add('col-lg-9');
                 },
                 toggleFacet(): void {
                     if (this.FacetsVisible) {
@@ -80,17 +80,17 @@ export class ContentSearchResultsController extends Controller {
                     self.showFacetsService.setShowFacets(this.FacetsVisible);
                 },
                 updateProductColumns(){
-                    if (document.getElementById('vueContentSearchFacets') === null) return;
+                    if (document.getElementById('vueContentSearchFacets') === null) {return;}
 
-                    let productColContainer = document.getElementsByClassName("product-col-container");
+                    let productColContainer = document.getElementsByClassName('product-col-container');
                     if (this.FacetsVisible) {
                         for (let i=0; i < productColContainer.length; i++) {
-                            productColContainer[i].classList.replace("col-sm-3", "col-sm-4");
+                            productColContainer[i].classList.replace('col-sm-3', 'col-sm-4');
                         }
                     }
                     else {
                         for (let i=0; i < productColContainer.length; i++) {
-                            productColContainer[i].classList.replace("col-sm-4", "col-sm-3");
+                            productColContainer[i].classList.replace('col-sm-4', 'col-sm-3');
                         }
                     }
                 },

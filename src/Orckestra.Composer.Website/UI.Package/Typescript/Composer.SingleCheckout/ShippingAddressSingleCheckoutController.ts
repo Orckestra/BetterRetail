@@ -41,12 +41,12 @@ export class ShippingAddressSingleCheckoutController extends BaseSingleCheckoutC
 
                     let postalCode = this.Cart.ShippingAddress.PostalCode;
                     return this.changePostalCode(postalCode).then(success => {
-                        if (!success) return false;
+                        if (!success) {return false;}
 
                         //WHEN CHANGING SHIPPING, WE ALSO NEED UPDATE BILLING
                         let needUpdateBilling = this.Cart.Payment.BillingAddress.UseShippingAddress;
                         let controllersToUpdate = needUpdateBilling ? [self.viewModelName, 'BillingAddress'] : [self.viewModelName];
-                        if(needUpdateBilling) this.fixAddressNullValues(this.Cart.Payment.BillingAddress);
+                        if(needUpdateBilling) {this.fixAddressNullValues(this.Cart.Payment.BillingAddress);}
 
                         return self.checkoutService.updateCart(controllersToUpdate)
                             .catch(reason => {

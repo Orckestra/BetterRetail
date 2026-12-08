@@ -49,14 +49,14 @@ export class ProductDetailController extends ProductController {
                 this.initAddToCartWithQtyInCartVueComponent(isAvailableToSell, cartVm, authVm);
                 this.initAddToCartWithQtyVueComponent(isAvailableToSell, cartVm, authVm);
                 this.initAddToWishListVueComponent(authVm, wishListVm);
-            })
+            });
 
     }
 
     protected initAddToCartWithQtyInCartVueComponent(isAvailableToSell, cartVm, authVm) {
         let elId = 'vueAddToCartWithQuantityInCart';
         let el = document.getElementById(elId);
-        if(!el) return;
+        if(!el) {return;}
         let product = this.context.viewModel;
         let self: ProductDetailController = this;
         let addToCartWithQuantity = new Vue({
@@ -75,7 +75,7 @@ export class ProductDetailController extends ProductController {
             },
             computed: {
                 CartItem() {
-                    if (!this.Cart) return null;
+                    if (!this.Cart) {return null;}
                     var item = _.find(this.Cart.LineItemDetailViewModels, (i: any) =>
                         i.ProductId === this.Product.productId && i.VariantId == this.Product.selectedVariantId);
                     return item;
@@ -111,7 +111,7 @@ export class ProductDetailController extends ProductController {
                         .then(isAvailableToSell => this.IsAvailableToSell = isAvailableToSell);
                 },
                 addItemToCart(event: JQueryEventObject) {
-                    if (this.Loading) return;
+                    if (this.Loading) {return;}
 
                     this.Loading = true;
 
@@ -130,7 +130,7 @@ export class ProductDetailController extends ProductController {
 
                 },
                 updateItemQuantity(quantity: number) {
-                    if (this.Loading || !this.CartItem) return;
+                    if (this.Loading || !this.CartItem) {return;}
 
                     if(this.Cart.QuantityRange) {
                         const {Min, Max} = this.Cart.QuantityRange;
@@ -179,13 +179,13 @@ export class ProductDetailController extends ProductController {
                     this.debounceUpdateItem();
                 }
             }
-        })
+        });
     }
 
     protected initAddToCartWithQtyVueComponent(isAvailableToSell, cartVm, authVm) {
         let elId = 'vueAddToCartWithQuantity';
         let el = document.getElementById(elId);
-        if(!el) return;
+        if(!el) {return;}
         let product = this.context.viewModel;
         let self: ProductDetailController = this;
         let addToCartWithQuantity = new Vue({
@@ -227,7 +227,7 @@ export class ProductDetailController extends ProductController {
                         .then(isAvailableToSell => this.IsAvailableToSell = isAvailableToSell);
                 },
                 addItemToCart(event: JQueryEventObject) {
-                    if (this.Loading) return;
+                    if (this.Loading) {return;}
 
                     this.Loading = true;
                     let { FrequencyName } = self.getRecurringData();
@@ -254,13 +254,13 @@ export class ProductDetailController extends ProductController {
                     }
                 }
             }
-        })
+        });
     }
 
     protected initAddToWishListVueComponent(authVm, wishListVm) {
         let elId = 'vueAddProductToWishList';
         let el = document.getElementById(elId);
-        if(!el) return;
+        if(!el) {return;}
         let product = this.context.viewModel;
         let self: ProductDetailController = this;
         let vueWishList = new Vue({
@@ -288,7 +288,7 @@ export class ProductDetailController extends ProductController {
                     this.WishList = result.data;
                 },
                 addLineItemToWishList() {
-                    if (this.Loading) return;
+                    if (this.Loading) {return;}
 
                     if (!this.IsAuthenticated) {
                         return self.redirectToSignInBeforeAddToWishList();
@@ -305,7 +305,7 @@ export class ProductDetailController extends ProductController {
                 },
 
                 removeLineItemFromWishList() {
-                    if (this.Loading) return;
+                    if (this.Loading) {return;}
 
                     if (!this.IsAuthenticated) {
                         return self.redirectToSignInBeforeAddToWishList();
@@ -316,16 +316,16 @@ export class ProductDetailController extends ProductController {
                         .finally(() => this.Loading = false);
                 }
             }
-        })
+        });
     }
 
     protected initKvaSelectVueComponent() {
         let elId = 'vueKvaList';
         let el = document.getElementById(elId);
-        if(!el) return;
+        if(!el) {return;}
         let self: ProductDetailController = this;
         $('[data-toggle="popover"]').popover({
-            placement:"top"
+            placement:'top'
         });
         new Vue({
             el: `#${elId}`,
@@ -345,7 +345,7 @@ export class ProductDetailController extends ProductController {
                     this.dataUpdatedTracker += 1;
                 },
                 KvaColorStyle(value) {
-                    var colorStyle = value.ConfiguredValue ? {"background": value.ConfiguredValue} :  {"background": value.Value};
+                    var colorStyle = value.ConfiguredValue ? {'background': value.ConfiguredValue} :  {'background': value.Value};
                     return colorStyle;
                 },
                 onMouseover(event: MouseEvent) {
@@ -358,9 +358,9 @@ export class ProductDetailController extends ProductController {
                 },
                 changeKva(event: JQueryEventObject) {
                     //target is kva-color (outter div of the color swatch)
-                    var isColor = event.target.classList.contains("kva-color");
+                    var isColor = event.target.classList.contains('kva-color');
                     //target is kva-property (outter 'property' button)
-                    var isProperty = event.target.classList.contains("kva-property");
+                    var isProperty = event.target.classList.contains('kva-property');
 
                     let target = event.target;
 
@@ -370,7 +370,7 @@ export class ProductDetailController extends ProductController {
                         target = event.target.getElementsByClassName('kva-property-value')[0];
                     }
                     // we don't accept clicks if the button is disabled
-                    if (target.parentElement.classList.contains("disabled")) return;
+                    if (target.parentElement.classList.contains('disabled')) {return;}
 
                     // set element value in jquery for the parent ProductController's use
                     $(target).val($(target.parentElement).attr('value'));

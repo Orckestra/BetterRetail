@@ -28,7 +28,7 @@ export class CartSummaryController extends Controller {
                     return this.IsLoading || (this.Cart.QuantityRange && item.Quantity >= this.Cart.QuantityRange.Max);
                 },
                 updateItemQuantity(item, quantity: number) {
-                    if (this.Mode.Loading) return;
+                    if (this.Mode.Loading) {return;}
 
                     if (this.Cart.QuantityRange) {
                         const { Min, Max } = this.Cart.QuantityRange;
@@ -64,7 +64,7 @@ export class CartSummaryController extends Controller {
                                 this.Cart = cart;
                             })
                                 .catch((reason: any) => self.lineItemUpdateFailed(reason))
-                                .finally(() => this.Mode.Loading = false)
+                                .finally(() => this.Mode.Loading = false);
                         }, 400);
                     }
 
@@ -89,7 +89,7 @@ export class CartSummaryController extends Controller {
                     this.Cart.LineItemDetailViewModels = _.filter(this.Cart.LineItemDetailViewModels, (i: any) => i.Id != id);
                 }
             }
-        }
+        };
 
         this.cartStateService.VueCartMixins.push(cartSummaryMixins);
     }

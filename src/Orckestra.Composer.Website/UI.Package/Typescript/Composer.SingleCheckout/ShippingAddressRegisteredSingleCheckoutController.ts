@@ -105,7 +105,7 @@ export class ShippingAddressRegisteredSingleCheckoutController extends BaseSingl
                         }
                     })
                     .catch(reason => this.handleAddressErrors(reason))
-                    .finally(() => this.Mode.Loading = false)
+                    .finally(() => this.Mode.Loading = false);
                 }
             }
         };

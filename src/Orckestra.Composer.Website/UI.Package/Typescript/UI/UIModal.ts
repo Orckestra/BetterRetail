@@ -64,7 +64,7 @@ export class UIModal {
             .catch((error) => {
                 console.log(error);
             });
-    }
+    };
 
     public confirmModal() {
         this.confirmDeferred.resolve(true);

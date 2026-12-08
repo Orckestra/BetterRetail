@@ -40,7 +40,7 @@ export class CreateAccountController extends MyAccountController {
 
         actionContext.event.preventDefault();
 
-        if(this.busyHandler && this.busyHandler.isLoading())  return;
+        if(this.busyHandler && this.busyHandler.isLoading())  {return;}
 
         this.busyHandler = this.asyncBusy({ elementContext: actionContext.elementContext });
 

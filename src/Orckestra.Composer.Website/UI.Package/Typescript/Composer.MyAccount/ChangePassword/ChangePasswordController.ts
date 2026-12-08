@@ -45,7 +45,7 @@ export class ChangePasswordController extends MyAccountController {
     public changePassword(actionContext: IControllerActionContext): void {
 
         actionContext.event.preventDefault();
-        if(this.busyHandler && this.busyHandler.isLoading())  return;
+        if(this.busyHandler && this.busyHandler.isLoading())  {return;}
 
         this.busyHandler = this.asyncBusy({elementContext: actionContext.elementContext});
 

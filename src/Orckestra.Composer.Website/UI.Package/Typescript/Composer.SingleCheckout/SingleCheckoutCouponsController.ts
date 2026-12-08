@@ -24,18 +24,18 @@ export class SingleCheckoutCouponsController extends BaseSingleCheckoutControlle
                     return this.Cart.Coupons;
                 },
                 HasCouponsErrorMessage() {
-                    return _.some(this.Coupons.Messages, m => { return (<any>m).Level === 'danger'; })
+                    return _.some(this.Coupons.Messages, m => { return (<any>m).Level === 'danger'; });
                 }
             },
             methods: {
                 applyCoupon() {
-                    if (!this.CouponCode) return;
+                    if (!this.CouponCode) {return;}
                     this.Mode.ApplyingCoupon = true;
                     this.Mode.Loading = true;
 
                     self.couponService.addCoupon(this.CouponCode)
                         .finally(() => {
-                            if (!this.HasCouponsErrorMessage) this.CouponCode = undefined;
+                            if (!this.HasCouponsErrorMessage) {this.CouponCode = undefined;}
                             this.Mode.ApplyingCoupon = false;
                             this.Mode.Loading = false;
                             this.ShowAlert = true;

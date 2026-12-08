@@ -10,7 +10,7 @@ export class SearchSummaryController extends Controller {
         super.initialize();
 
         const Tabs = this.context.viewModel;
-        const SuggestedTabs = this.context.container.data('suggestedtabs')
+        const SuggestedTabs = this.context.container.data('suggestedtabs');
         const SearchQuery = this.context.container.data('searchquery');
         const CorrectedSearchTerms = this.context.container.data('сorrectedsearchterms');
         const ProductsCount = this.context.container.data('productstotal');
@@ -45,17 +45,17 @@ export class SearchSummaryController extends Controller {
                 self.eventHub.subscribe(ContentSearchEvents.SearchResultsLoaded, ({ data }) => {
                     this.ContentLoading = false;
                     data.Tabs.forEach(x => {
-                        const foundTab = this.Tabs.find(tab => tab.Title === x.Title)
+                        const foundTab = this.Tabs.find(tab => tab.Title === x.Title);
                         if (foundTab) {
                             foundTab.Total = x.Total;
                             foundTab.TabUrl = x.TabUrl;
                         }
-                    })
+                    });
                     this.Tabs = [...this.Tabs];
                 });
             },
             computed: {
-                Loading() { return this.ProductsLoading || this.ContentLoading },
+                Loading() { return this.ProductsLoading || this.ContentLoading; },
                 TotalCount() {
                     return this.Tabs.reduce((accum, item) => accum + item.Total, 0);
                 },

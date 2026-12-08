@@ -63,6 +63,6 @@ export class MiniCartController extends Controller {
     }
 
     protected onError(reason: any): void {
-        console.error(`An error occured while rendering the cart with the MiniCartController.`, reason);
+        console.error('An error occured while rendering the cart with the MiniCartController.', reason);
     }
 }

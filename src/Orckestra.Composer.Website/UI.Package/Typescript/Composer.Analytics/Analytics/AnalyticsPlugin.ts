@@ -453,7 +453,7 @@ export class AnalyticsPlugin implements IAnalyticsPlugin, IPlugin {
             return;
         }
 
-        const { data: { Keywords, TotalCount, CurrentTab } } = eventInfo
+        const { data: { Keywords, TotalCount, CurrentTab } } = eventInfo;
 
         this.sendEvent('event', `${CurrentTab} Content Search Results`, 'Rendered', Keywords, TotalCount);
     }

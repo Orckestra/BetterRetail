@@ -228,7 +228,7 @@ export class SingleCheckoutService implements ISingleCheckoutService {
                     this.Modal.deleteAddressModal = new UIModal(window, deleteModalElementSelector, this.deleteAddress, this);
                 }
 
-                this.CheckoutPageComponent.activateStepAndCheckStep(this.CheckoutPageComponent.findNotFilledStepId())
+                this.CheckoutPageComponent.activateStepAndCheckStep(this.CheckoutPageComponent.findNotFilledStepId());
             },
             computed: {
                 Customer() {
@@ -713,7 +713,7 @@ export class SingleCheckoutService implements ISingleCheckoutService {
         }
         console.error('An error occurred while logging in.', error.ErrorMessage);
         vueData.Errors.SignIn = errorCode;
-        vueData.AccountLockedDownUntil = error.Bag["AccountLockedDownUntil"];
+        vueData.AccountLockedDownUntil = error.Bag['AccountLockedDownUntil'];
     }
 
     public checkUserExist(email: string): Promise<boolean> {

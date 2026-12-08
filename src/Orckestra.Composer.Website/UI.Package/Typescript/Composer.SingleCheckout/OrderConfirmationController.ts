@@ -78,12 +78,12 @@ export class OrderConfirmationController extends Controller {
                     },
                     computed: {
                         ShowCreateAccountForm() {
-                            return !this.IsUserExist && !this.IsAuthenticated
+                            return !this.IsUserExist && !this.IsAuthenticated;
                         }
                     },
                     methods: {
                         getCreateAccountForm(): JQuery {
-                            return $("#formCreateAccount");
+                            return $('#formCreateAccount');
                         },
                         findMyOrder() {
                             let findMyOrderRequest = {

@@ -29,7 +29,7 @@ export class PastOrdersController extends Controller {
                             .finally(() => this.Loading = false);
                     }
                 }
-            })
+            });
         });
     }
 }

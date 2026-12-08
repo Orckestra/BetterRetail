@@ -12,7 +12,7 @@ export class StoragePolyfill {
             if (storageType === void 0) {
                 throw {
                         name: 'StoragePolyfillException',
-                        message: `A storage type must be specified in the storage polyfill create method.`
+                        message: 'A storage type must be specified in the storage polyfill create method.'
                     };
             }
 

@@ -16,7 +16,7 @@ export class WishListController extends Controller {
 
         super.initialize();
 
-        const vueId = this.context.container.data("vueid");
+        const vueId = this.context.container.data('vueid');
         const self = this;
 
         this.VueWishList = new Vue({
@@ -52,7 +52,7 @@ export class WishListController extends Controller {
                         .then(() => {
                             item.Loading = false;
                             this.Items = [...this.Items];
-                        })
+                        });
                 },
                 copyShareUrl(shareUrl) {
                     (navigator as any).clipboard.writeText(shareUrl);
@@ -62,7 +62,7 @@ export class WishListController extends Controller {
                     });
                 },
                 deleteLineItem(lineItemId) {
-                    const item = this.Items.find(x => x.Id === lineItemId)
+                    const item = this.Items.find(x => x.Id === lineItemId);
                     if (item) {
                         item.Removing = true;
                         this.Items = [...this.Items];
@@ -70,12 +70,12 @@ export class WishListController extends Controller {
 
                     self._wishListService.removeLineItem(lineItemId)
                         .then(wishList => {
-                            this.Items = this.Items.filter(x => x.Id !== lineItemId)
-                        })
+                            this.Items = this.Items.filter(x => x.Id !== lineItemId);
+                        });
                 },
                 onMouseover(searchProduct) {
                     const { ProductId, VariantId } = searchProduct;
-                    if (this.ActiveProductId) return;
+                    if (this.ActiveProductId) {return;}
                     this.ActiveProductId = VariantId ? VariantId: ProductId;
                 },
                 onMouseleave(searchProduct) {

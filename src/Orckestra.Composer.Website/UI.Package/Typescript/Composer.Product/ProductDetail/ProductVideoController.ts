@@ -110,8 +110,8 @@ export class ProductVideoController extends Controller {
 
                 const el: HTMLElement = <HTMLElement>e.currentTarget;
                 this.loadVideo(el.dataset.videoUrl, el.getAttribute('title'));
-            })
-        })
+            });
+        });
     }
 
     /**
@@ -160,8 +160,8 @@ export class ProductVideoController extends Controller {
 
             //On variant switch, after the media visibility has been done in the ProductDetailController
             this.eventHub.subscribe('productMediasUpdated', () => {
-                this.switchVideosSectionVisibility(videoSection)
-            })
+                this.switchVideosSectionVisibility(videoSection);
+            });
 
         }
     }

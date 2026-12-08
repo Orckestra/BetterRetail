@@ -4,17 +4,17 @@ export class ProductsHelper {
     }
 
     static getKeyVariantDisplayName(product, keyName) {
-        if (!product || !product.KeyVariantAttributeItems) return;
+        if (!product || !product.KeyVariantAttributeItems) {return;}
         const kva = product.KeyVariantAttributeItems.find(i => i.PropertyName === keyName);
         return kva.DisplayName;
     }
 
     static getKeyVariantValues(product, keyName, noSelection = false) {
-        if (!product || !product.KeyVariantAttributeItems) return [];
+        if (!product || !product.KeyVariantAttributeItems) {return [];}
         const kva = product.KeyVariantAttributeItems.find(i => i.PropertyName === keyName);
         const selectedVariant = product.SelectedVariant;
 
-        if (!kva) return [];
+        if (!kva) {return [];}
 
         const selectedKvas = selectedVariant.Kvas;
         const selectedPrValue = selectedKvas[keyName];
@@ -33,7 +33,7 @@ export class ProductsHelper {
                 }
             });
             return disabled;
-        }
+        };
 
         return kva.Values.map(prValue => {
             const relatedVariants = variants.filter(v => v.Kvas[keyName] === prValue.Value);
@@ -41,12 +41,12 @@ export class ProductsHelper {
                 ...prValue,
                 Disabled: isDisabled(relatedVariants),
                 Selected: noSelection ? false : selectedPrValue === prValue.Value
-            }
-        })
+            };
+        });
     }
 
     static  mergeVariantPrice(product, variantPrice) {
-        if(!variantPrice) return;
+        if(!variantPrice) {return;}
 
         product.IsOnSale = variantPrice.IsPriceDiscounted;
         product.DisplaySpecialPrice = variantPrice.ListPrice;

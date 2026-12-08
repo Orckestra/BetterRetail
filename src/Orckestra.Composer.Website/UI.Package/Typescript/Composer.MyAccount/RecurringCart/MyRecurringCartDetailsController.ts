@@ -186,7 +186,7 @@ export class MyRecurringCartDetailsController extends RecurringCartDetailsContro
                 });
         } else {
             console.error('Error: Invalid date while saving cart');
-            this.showError('InvalidDateSelected', `[data-templateid="RecurringCartDetailsSummary"]`);
+            this.showError('InvalidDateSelected', '[data-templateid="RecurringCartDetailsSummary"]');
         }
     }
 
@@ -322,7 +322,7 @@ export class MyRecurringCartDetailsController extends RecurringCartDetailsContro
 
         if (_.isUndefined(element)) {
             console.error('Error: Missing shipping method');
-            this.showError('RecurringCartShippingMethodMissing', `[data-templateid="RecurringCartDetailsShippingMethod"]`);
+            this.showError('RecurringCartShippingMethodMissing', '[data-templateid="RecurringCartDetailsShippingMethod"]');
             return;
         }
 
@@ -389,7 +389,7 @@ export class MyRecurringCartDetailsController extends RecurringCartDetailsContro
 
             if (_.isUndefined(shippingProviderId) || _.isUndefined(shippingMethodName)) {
                 console.error('Error: Missing shipping method');
-                this.showError('RecurringCartShippingMethodMissing', `[data-templateid="RecurringCartDetailsShippingMethod"]`);
+                this.showError('RecurringCartShippingMethodMissing', '[data-templateid="RecurringCartDetailsShippingMethod"]');
                 return;
             }
 
@@ -401,7 +401,7 @@ export class MyRecurringCartDetailsController extends RecurringCartDetailsContro
                 })
                 .catch((reason) => {
                     console.error('Error: Error while saving shipping method', reason);
-                    this.showError('RecurringCartShippingMethodUpdateFailed', `[data-templateid="RecurringCartDetailsShippingMethod"]`);
+                    this.showError('RecurringCartShippingMethodUpdateFailed', '[data-templateid="RecurringCartDetailsShippingMethod"]');
                 })
                 .finally(() => busy.done());
         }
@@ -467,7 +467,7 @@ export class MyRecurringCartDetailsController extends RecurringCartDetailsContro
 
         if (_.isUndefined(shippingAddressId)) {
             console.error('Error: Missing shipping address');
-            this.showError('RecurringCartShippingAddressMissing', `[data-templateid="RecurringCartDetailsAddress"]`);
+            this.showError('RecurringCartShippingAddressMissing', '[data-templateid="RecurringCartDetailsAddress"]');
             return;
         }
 
@@ -486,7 +486,7 @@ export class MyRecurringCartDetailsController extends RecurringCartDetailsContro
 
         if (!useSameBool && _.isUndefined(billingAddressId)) {
             console.error('Error: Missing billing address');
-            this.showError('RecurringCartBillingAddressMissing', `[data-templateid="RecurringCartDetailsAddress"]`);
+            this.showError('RecurringCartBillingAddressMissing', '[data-templateid="RecurringCartDetailsAddress"]');
             return;
         }
 
@@ -507,7 +507,7 @@ export class MyRecurringCartDetailsController extends RecurringCartDetailsContro
             })
             .catch((reason) => {
                 console.error('Error: Error while saving addresses', reason);
-                this.showError('RecurringCartAddressesUpdateFailed', `[data-templateid="RecurringCartDetailsAddress"]`);
+                this.showError('RecurringCartAddressesUpdateFailed', '[data-templateid="RecurringCartDetailsAddress"]');
             })
             .finally(() => busy.done());
     }
@@ -650,7 +650,7 @@ export class MyRecurringCartDetailsController extends RecurringCartDetailsContro
 
     protected onLineItemQuantityFailed(context: JQuery, reason: any): void {
         console.error('Error while updating line item quantity.', reason);
-        this.showError('LineItemQuantityFailed', `[data-templateid="RecurringCartContent"]`);
+        this.showError('LineItemQuantityFailed', '[data-templateid="RecurringCartContent"]');
     }
 
     public updateQuantity(action: string, quantity: number): number {
@@ -704,7 +704,7 @@ export class MyRecurringCartDetailsController extends RecurringCartDetailsContro
         console.error('Error while deleting line item.', reason);
         context.closest('.cart-row').removeClass('is-loading');
 
-        this.showError('LineItemDeleteFailed', `[data-templateid="RecurringCartContent"]`);
+        this.showError('LineItemDeleteFailed', '[data-templateid="RecurringCartContent"]');
     }
 
     public deleteAddressConfirm(actionContext: IControllerActionContext) {
@@ -755,7 +755,7 @@ export class MyRecurringCartDetailsController extends RecurringCartDetailsContro
 
         if (_.isUndefined(paymentId)) {
             console.error('Error: Missing payment method');
-            this.showError('RecurringCartPaymentMissing', `[data-templateid="RecurringCartDetailsPayment"]`);
+            this.showError('RecurringCartPaymentMissing', '[data-templateid="RecurringCartDetailsPayment"]');
             return;
         }
 
@@ -770,7 +770,7 @@ export class MyRecurringCartDetailsController extends RecurringCartDetailsContro
             })
             .catch((reason) => {
                 console.error('Error: Error while saving payment', reason);
-                this.showError('RecurringCartPaymentUpdateFailed', `[data-templateid="RecurringCartDetailsPayment"]`);
+                this.showError('RecurringCartPaymentUpdateFailed', '[data-templateid="RecurringCartDetailsPayment"]');
 
             })
             .finally(() => busy.done());

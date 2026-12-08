@@ -72,7 +72,7 @@ export class CheckoutStepVueComponent {
                         show: this.isStepExist(this),
                         prevFulfilled: (() => {
                             let prevStep = this.getPrevStepInstance(this.id);
-                            return prevStep && prevStep.fulfilled
+                            return prevStep && prevStep.fulfilled;
                         })()
                     };
                 },

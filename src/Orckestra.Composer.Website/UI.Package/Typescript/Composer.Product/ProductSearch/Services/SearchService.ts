@@ -138,9 +138,9 @@ export class SearchService implements ISearchService {
         const selected = Object.keys(this.getSelectedFacets());
 
         if (selected.length === 0) {
-            clearAllButton.attr('disabled', 'true')
+            clearAllButton.attr('disabled', 'true');
         } else {
-            clearAllButton.removeAttr('disabled')
+            clearAllButton.removeAttr('disabled');
         }
 
         applyButton.prop('disabled', this._searchCriteria.toQuerystring() === this._searchCriteriaBackup);
@@ -167,7 +167,7 @@ export class SearchService implements ISearchService {
         if (this.IsFacetsModalMode) {
             this.updateClearButtonState();
 
-            if ($(FacetsModalId).hasClass('loading')) return;
+            if ($(FacetsModalId).hasClass('loading')) {return;}
             $(FacetsModalId).addClass('loading');
 
             const queryString = this._searchCriteria.toQuerystring();
@@ -187,7 +187,7 @@ export class SearchService implements ISearchService {
 
             this._eventHub.publish(SearchEvents.SearchRequested, { data: { categoryId, queryName, queryType, queryString, selectedFacets: this.getSelectedFacets() } });
 
-            this._window.history.pushState(this._window.history.state, "", this._baseSearchUrl + queryString);
+            this._window.history.pushState(this._window.history.state, '', this._baseSearchUrl + queryString);
         }
     }
 }

@@ -18,7 +18,7 @@ export class CartChangeRecurringFrequencyController extends Controller {
                 changeRecurringMode(e, item) {
                     let { value } = e.target;
                     item.RecurringOrderFrequencyName = value !== 'single' && item.RecurringOrderProgramFrequencies.length
-                        ? item.RecurringOrderProgramFrequencies[0].RecurringOrderFrequencyName : null
+                        ? item.RecurringOrderProgramFrequencies[0].RecurringOrderFrequencyName : null;
                 },
                 resetLineItemRecurringFrequency(item) {
                     let oldItem = this.beforeEditLineItemList.find(lineItem => lineItem.Id === item.Id);
@@ -40,13 +40,13 @@ export class CartChangeRecurringFrequencyController extends Controller {
                         item.RecurringOrderProgramName)
                         .finally(() => {
                             this.collapseById(collapseId, 'show');
-                        })
+                        });
                 },
                 collapseById(collapseId: string, action: string) {
                     $(`#${collapseId}`).collapse(action);
                 },
                 isRecurringFrequencyModified(item: any): boolean {
-                    return this.beforeEditLineItemList.find(i => i.Id === item.Id && i.RecurringOrderFrequencyName !== item.RecurringOrderFrequencyName)
+                    return this.beforeEditLineItemList.find(i => i.Id === item.Id && i.RecurringOrderFrequencyName !== item.RecurringOrderFrequencyName);
                 },
             }
         };

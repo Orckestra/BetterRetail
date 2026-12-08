@@ -77,7 +77,7 @@ export class CartService implements ICartService {
                 throw reason;
             });
     }
-    public addLineItem(product, price, variantId?: string, quantity: number = 1, pageName = "Search Results", recurringOrderFrequencyName = undefined) {
+    public addLineItem(product, price, variantId?: string, quantity: number = 1, pageName = 'Search Results', recurringOrderFrequencyName = undefined) {
 
         const {
             ProductId,

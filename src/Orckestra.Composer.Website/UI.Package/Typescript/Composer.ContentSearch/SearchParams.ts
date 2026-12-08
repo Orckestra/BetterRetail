@@ -9,23 +9,23 @@ export abstract class SearchParams {
     }
 
     private static getSearchQuery(params: URLSearchParams): string {
-        return '?' + params.toString()
+        return '?' + params.toString();
     }
 
     public static currentPage(): number {
         const params = this.getSearchParams();
-        return parseInt(params.get(PAGE_PARAM)) || 1
+        return parseInt(params.get(PAGE_PARAM)) || 1;
     }
 
     public static getKeyword(): string {
         const params = this.getSearchParams();
-        return params.get(KEYWORDS_PARAM)
+        return params.get(KEYWORDS_PARAM);
     }
 
     public static toPage(page: string): string {
         const params = this.getSearchParams();
         params.set(PAGE_PARAM, page);
-        return this.getSearchQuery(params)
+        return this.getSearchQuery(params);
     }
 
     public static nextPage(): string {
@@ -33,29 +33,29 @@ export abstract class SearchParams {
         let page = parseInt(params.get(PAGE_PARAM)) || 1;
         page += 1;
         params.set(PAGE_PARAM, page.toString());
-        return this.getSearchQuery(params)
+        return this.getSearchQuery(params);
     }
 
     public static previousPage(): string {
         const params = this.getSearchParams();
         let page = parseInt(params.get(PAGE_PARAM)) || 1;
         if( page > 1)
-            page -= 1;
+            {page -= 1;}
         params.set(PAGE_PARAM, page.toString());
-        return this.getSearchQuery(params)
+        return this.getSearchQuery(params);
     }
 
     public static changeSorting(sortBy, sortDirection): string {
         const params = this.getSearchParams();
         params.set(SORT_BY_PARAM, sortBy);
         params.set(SORT_DIRECTION_PARAM, sortDirection);
-        return this.getSearchQuery(params)
+        return this.getSearchQuery(params);
     }
 
     public static changeFacet(key: string, value: boolean): string {
         const params = this.getSearchParams();
         value ? params.set(key, 'on') : params.delete(key);
-        return this.getSearchQuery(params)
+        return this.getSearchQuery(params);
     }
 
     public static getLastSegment(): string {
@@ -63,6 +63,6 @@ export abstract class SearchParams {
     }
 
     public static pushState(query: string): void {
-        window.history.pushState(window.history.state, "", window.location.pathname + query);
+        window.history.pushState(window.history.state, '', window.location.pathname + query);
     }
 }

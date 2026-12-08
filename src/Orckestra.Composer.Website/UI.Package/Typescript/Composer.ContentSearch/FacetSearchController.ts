@@ -36,9 +36,9 @@ export class ContentFacetSearchController extends Controller {
                 Facets: null
             },
             mounted() {
-                const selectedFacets = self.formatSelectedFacets(SelectedFacets)
+                const selectedFacets = self.formatSelectedFacets(SelectedFacets);
                 this.SelectedFacets = selectedFacets;
-                this.Facets = self.formatFacets(Facets, selectedFacets)
+                this.Facets = self.formatFacets(Facets, selectedFacets);
                 self.eventHub.subscribe(ContentSearchEvents.SearchResultsLoaded, this.onSearchResultsLoaded);
             },
             methods: {
@@ -63,16 +63,16 @@ export class ContentFacetSearchController extends Controller {
                 onSearchResultsLoaded({data}): void {
                     const { Facets, SelectedFacets } = data;
 
-                    const selectedFacets = self.formatSelectedFacets(SelectedFacets)
+                    const selectedFacets = self.formatSelectedFacets(SelectedFacets);
                     this.SelectedFacets = selectedFacets;
-                    this.Facets = self.formatFacets(Facets, selectedFacets)
+                    this.Facets = self.formatFacets(Facets, selectedFacets);
                 }
             }
         });
     }
 
     private formatSelectedFacets(selectedFacets): any[] {
-        return (selectedFacets || []).reduce((accum, item) => accum.concat(item.Hits), [])
+        return (selectedFacets || []).reduce((accum, item) => accum.concat(item.Hits), []);
     }
 
     private formatFacets(facets, selectedFacets) {
@@ -80,13 +80,13 @@ export class ContentFacetSearchController extends Controller {
             const hits =  facet.Hits.map(hit => ({
                 ...hit,
                 isSelected: selectedFacets.some(x => x.Key === hit.Key)
-            }))
+            }));
 
             return {
                 ...facet,
                 visibleFacets: hits.slice(0, VisibleFacetsCount),
                 hiddenFacets: hits.slice(VisibleFacetsCount),
             };
-        })
+        });
     }
 }
