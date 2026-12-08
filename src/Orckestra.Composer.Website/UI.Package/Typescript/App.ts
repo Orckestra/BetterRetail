@@ -2,6 +2,7 @@ import type { IComposerConfiguration } from './IComposerConfiguration';
 import { AccountHeaderController } from './Composer.MyAccount/AccountHeader/AccountHeaderController';
 import { AddToCartNotificationController } from './Composer.Cart/AddToCartNotification/AddToCartNotificationController';
 import { AddressListController } from './Composer.MyAccount/AddressList/AddressListController';
+import { AnalyticsPlugin } from './Composer.Analytics/Analytics/AnalyticsPlugin';
 import { AntiIFrameClickJackingPlugin } from './Plugins/AntiIFrameClickJackingPlugin';
 import { AutocompleteSearchBoxVueController } from './Controller/AutocompleteSearchBoxVueController';
 import { BillingAddressRegisteredSingleCheckoutController } from './Composer.SingleCheckout/BillingAddressRegisteredSingleCheckoutController';
@@ -84,6 +85,10 @@ import './Handlebars/Helpers/IfLocalizedHelper';
 import './Handlebars/Helpers/IfNotEqualsHelper';
 import './Handlebars/Helpers/LocalizeFormatHelper';
 import './Handlebars/Helpers/LocalizeHelper';
+
+// Read by code outside the bundle: composer-templates.min.js adds Templates to it,
+// CheckoutSignInAsGuest.hbs calls AnalyticsPlugin from an inline onclick, and bootstrap is kept for scripts outside the bundle.
+(<any>window).Orckestra = { Composer: { bootstrap, AnalyticsPlugin } };
 
 (() => {
     'use strict';

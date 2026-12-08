@@ -6,14 +6,15 @@
   "author": "Orckestra A/S",
   "license": "ISC",
   "devDependencies": {
+    "esbuild": "0.28.2",
     "jasmine-core": "3.5.0",
     "karma": "4.4.1",
     "karma-chrome-launcher": "3.1.0",
     "karma-cli": "2.0.0",
     "karma-jasmine": "3.1.1",
+    "karma-junit-reporter": "2.0.1",
     "karma-sinon": "1.0.5",
     "karma-spec-reporter": "0.0.32",
-    "karma-junit-reporter": "2.0.1",
     "sinon": "1.17.3"
   }
 }

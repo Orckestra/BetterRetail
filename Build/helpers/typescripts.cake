@@ -19,6 +19,19 @@ public List<string> RunTsc(string rootDir, string arguments)
 }
 
 /// <summary>
+/// Type-checks a project, then bundles the entry file and its imports into one IIFE script with esbuild.
+/// </summary>
+public void BundleWithEsbuild(string rootDir, string configPath, string entryPath, string bundlePath)
+{
+    RunTsc(rootDir, $"--project {configPath}");
+    var esbuild = MakeAbsolute(File($"{rootDir}/build/node_modules/esbuild/bin/esbuild"));
+    var settings = new ProcessSettings { Arguments = $"\"{esbuild}\" \"{entryPath}\" --bundle --format=iife --target=es2021 --outfile=\"{bundlePath}\"" };
+    int exitCode = StartProcess("node", settings);
+    if (exitCode != 0)
+        throw new Exception($"esbuild ended with code {exitCode}.");
+}
+
+/// <summary>
 /// Compiles a project to individual files, then concatenates the emitted scripts into one bundle.
 /// The compiler's own file order is used, which keeps base classes ahead of derived ones.
 /// </summary>

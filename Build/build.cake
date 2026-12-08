@@ -139,7 +139,7 @@ Task("Compile-Typescripts-TestBase").Does(() =>
 
 Task("Compile-Typescripts-Default").Does(() =>
 {
-    BundleTypeScripts(rootDir, $"{buildDir}/tsconfigs/orckestra.json", uiDir, $"{buildDir}/.temp/lib", $"{uiDir}/JavaScript/orckestra.composer.js");
+    BundleWithEsbuild(rootDir, $"{buildDir}/tsconfigs/typecheck.json", $"{uiDir}/Typescript/App.ts", $"{uiDir}/JavaScript/orckestra.composer.js");
 });
 
 Task("Run-Karma-Tests-Default").Does(() => 

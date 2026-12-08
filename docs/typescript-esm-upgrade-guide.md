@@ -20,7 +20,8 @@ This guide is for projects built on this starter site that have their own TypeSc
 5. **Register custom plugins and payment providers** (see below).
 6. **Update your `App.ts`** controller list to use imports (see below).
 7. **Check for code outside TypeScript** that uses `Orckestra.Composer.*`, such as inline scripts in `.cshtml` or `.hbs`, or other JS files. Only the three members listed above still exist.
-8. **Build, run the tests, and click through your custom pages.**
+8. **If the website uses the `Orckestra.Web.Typescript` package** to rebuild scripts when a `.ts` file changes, upgrade it to 3.0, and update the website's `tsconfig.json` as its README describes. Version 2.x joins the compiled files, which no longer works with modules.
+9. **Build, run the tests, and click through your custom pages.**
 
 ## Before and after
 
@@ -87,7 +88,7 @@ A provider class needs:
 
 ### Templates
 
-`.hbs` templates don't change. Code that read `Orckestra.Composer.Templates` directly must use the template-access function instead. _TBD: function name, from migration step 2._
+`.hbs` templates don't change. Code that read `Orckestra.Composer.Templates` directly must call `getTemplates()` from `Templating/ComposerTemplates.ts` instead.
 
 ## Common problems
 

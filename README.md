@@ -171,8 +171,8 @@ For example, to debug **install.cake** file run a command:
 
 ### Typescripts
 To debug typescripts, they should be compiled into javascript with a source map. As mentioned before, there are two default ways to compile typescripts:
-- During a build process. In this case, open the **{solution_dir_path}\build\tsconfigs\orckestra.json** file and make sure that the `sourceMap` param value is true
-- Using [Orckestra.Web.Typescripts](https://github.com/Orckestra/CMS-Packages/tree/master/Orckestra.Web.Typescript) package. In this case, see that this package documentation is located in the compilation config file and the `sourceMap` value is set to true. By default, it is true.
+- During a build process. esbuild bundles the scripts in `BundleWithEsbuild` (**{solution_dir_path}\build\helpers\typescripts.cake**). Add `--sourcemap` to its arguments.
+- Using the [Orckestra.Web.Typescripts](https://github.com/Orckestra/CMS-Packages/tree/master/Orckestra.Web.Typescript) package (version 3.0 or later for ES modules). It doesn't write a source map.
 
 ### Typescripts unit tests
 To debug typescript unit tests:
