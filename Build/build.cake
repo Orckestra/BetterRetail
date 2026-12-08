@@ -53,27 +53,13 @@ var testsDir = $"{rootDir}/tests";
 var outputDir = $"{rootDir}/output";
 var buildDir = $"{rootDir}/build";
 var solutionFile = GetFiles($"{rootDir}/*.sln").Single();
-var tslintFiles = $"{srcDir}/Orckestra.Composer.Website/UI.Package/Typescript/**/*.ts";
-var tslintConfig = $"{buildDir}/tslint.json";
 
 //////////////////////////////////////////////////////////////////////
 // TASKS
 //////////////////////////////////////////////////////////////////////
-Task("Tslint-Tests").Does(() =>
-{
-    var command = $"tslint {tslintFiles} --config {tslintConfig}";
-    StartProcess("pwsh", new ProcessSettings {
-        Arguments = $"-NoProfile -ExecutionPolicy Bypass -Command \"{command}\""
-    });
-});
+Task("Eslint-Tests").Does(() => RunEslint(rootDir, ""));
 
-Task("Tslint-Fix").Does(() =>
-{
-    var command = $"tslint {tslintFiles} --config {tslintConfig} --fix";
-    StartProcess("pwsh", new ProcessSettings {
-        Arguments = $"-NoProfile -ExecutionPolicy Bypass -Command \"{command}\""
-    });
-});
+Task("Eslint-Fix").Does(() => RunEslint(rootDir, "--fix"));
 
 Task("Clean-Solution").Does(() =>
 {
@@ -122,8 +108,6 @@ Task("Run-NUnit-Tests").Does(() =>
 
 Task("Clean-Typescripts-Unit-Tests").Does(() => 
 {
-    var filesToDelete = GetFiles($"{srcDir}/Orckestra.Composer.Website/UI.Package/**/orckestra.composer.tests.*");
-    DeleteFiles(filesToDelete);
     DeleteDirectories($"{buildDir}/.temp");
 });
 

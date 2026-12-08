@@ -47,19 +47,16 @@ public void WriteImportAllEntry(FilePath entryPath, IEnumerable<string> folders,
     System.IO.File.WriteAllLines(MakeAbsolute(entryPath).FullPath, imports);
 }
 
-/// <summary>
-/// Compiles a project to individual files, then concatenates the emitted scripts into one bundle.
-/// The compiler's own file order is used, which keeps base classes ahead of derived ones.
-/// </summary>
-public void BundleTypeScripts(string rootDir, string configPath, string sourceRoot, string outDir, string bundlePath)
+/// <summary>Lints the TypeScript sources with ESLint. Fails the build when it reports errors.</summary>
+public void RunEslint(string rootDir, string extraArguments)
 {
-    RunTsc(rootDir, $"--project {configPath}");
-    string root = MakeAbsolute(Directory(sourceRoot)).FullPath;
-    var scripts = RunTsc(rootDir, $"--project {configPath} --listFilesOnly")
-        .Where(f => f.EndsWith(".ts") && !f.EndsWith(".d.ts"))
-        .Select(f => System.IO.Path.ChangeExtension(System.IO.Path.GetRelativePath(root, f), ".js"))
-        .Select(f => System.IO.Path.Combine(MakeAbsolute(Directory(outDir)).FullPath, f))
-        .ToList();
-    System.IO.File.WriteAllText(bundlePath, string.Join("\n", scripts.Select(System.IO.File.ReadAllText)));
-    Information($"Bundled {scripts.Count} scripts into {bundlePath}.");
+    var eslint = MakeAbsolute(File($"{rootDir}/build/node_modules/eslint/bin/eslint.js"));
+    var settings = new ProcessSettings
+    {
+        Arguments = $"\"{eslint}\" --config \"{rootDir}/build/eslint.config.mjs\" Typescript {extraArguments}",
+        WorkingDirectory = $"{rootDir}/src/Orckestra.Composer.Website/UI.Package"
+    };
+    int exitCode = StartProcess("node", settings);
+    if (exitCode != 0)
+        throw new Exception($"ESLint ended with code {exitCode}.");
 }

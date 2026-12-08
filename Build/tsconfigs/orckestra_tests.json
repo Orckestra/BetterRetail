@@ -1,9 +1,0 @@
-{
-  "extends": "./base.json",
-  "compilerOptions": {
-    "outDir": "../.temp/lib_tests",
-    "removeComments": false
-  },
-  "include": ["../../src/Orckestra.Composer.Website/UI.Package/Typescript/**/*.ts"],
-  "exclude": ["../../src/Orckestra.Composer.Website/UI.Package/Typescript/App.ts"]
-}

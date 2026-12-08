@@ -182,10 +182,9 @@ To debug typescript unit tests:
 - To run or re-run unit tests just update opened page in Chrome
 - To debug typescript unit tests click on the **Debug** button in the website content area, then in the new opened tab press the **F12** key and navigate to the **Sources** tab where, in the tree, expand the **"base"** folder. Select the needed typescript unit test and set up a breakpoint.
 
-To lint check typescripts 
-- Make shure you have installed [TSLint] (https://www.npmjs.com/package/tslint)
-- Run this command in Powershell: `{solution_dir_path}\build\build.ps1 -Target Tslint-Tests`.
-- Run this command in Powershell: `{solution_dir_path}\build\build.ps1 -Target Tslint-Fix`. for fixes linting errors for select rules (this may overwrite linted files) 
+To lint check typescripts (ESLint is installed with the build dependencies)
+- Run this command in Powershell: `{solution_dir_path}\build\build.ps1 -Target Eslint-Tests`.
+- Run this command in Powershell: `{solution_dir_path}\build\build.ps1 -Target Eslint-Fix` to fix linting errors for select rules (this may overwrite linted files)
 	
 ## Troubleshooting with logs
 

@@ -7,6 +7,7 @@
   "license": "ISC",
   "devDependencies": {
     "esbuild": "0.28.2",
+    "eslint": "10.16.0",
     "jasmine-core": "3.5.0",
     "karma": "4.4.1",
     "karma-chrome-launcher": "3.1.0",
@@ -15,6 +16,7 @@
     "karma-junit-reporter": "2.0.1",
     "karma-sinon": "1.0.5",
     "karma-spec-reporter": "0.0.32",
-    "sinon": "1.17.3"
+    "sinon": "1.17.3",
+    "typescript-eslint": "8.75.0"
   }
 }

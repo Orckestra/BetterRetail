@@ -1,6 +1,8 @@
 {
-  "extends": "./base.json",
   "compilerOptions": {
+    "target": "ES2021",
+    "strict": false,
+    "noImplicitAny": false,
     "noEmit": true,
     "module": "preserve",
     "moduleResolution": "bundler",
