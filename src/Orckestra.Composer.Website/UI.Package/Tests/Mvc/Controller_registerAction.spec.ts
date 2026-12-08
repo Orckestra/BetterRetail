@@ -17,25 +17,25 @@
     describe('Controller_registerAction.spect.ts', () => {
         describe('When registering an action that does not exist on the controller', () => {
             it('SHOULD add the action to the controller', () => {
-                Orckestra.Composer.Controller.registerAction(Orckestra.Composer.Mocks.MockController, {
+                Orckestra.Composer.Controller.registerAction(Orckestra.Composer.MockController, {
                     actionName: dummyActionName,
                     actionDelegate: dummyActionDelegate
                 });
 
-                expect(Orckestra.Composer.Mocks.MockController.prototype.hasOwnProperty(dummyActionName)).toBe(true);
-                expect(_.isFunction(Orckestra.Composer.Mocks.MockController.prototype[dummyActionName])).toBe(true);
+                expect(Orckestra.Composer.MockController.prototype.hasOwnProperty(dummyActionName)).toBe(true);
+                expect(_.isFunction(Orckestra.Composer.MockController.prototype[dummyActionName])).toBe(true);
             });
         });
 
         describe('When registering an action that exists on the controller but is not set to overwrite', () => {
             it('SHOULD throw error', () => {
                 expect(() => {
-                    Orckestra.Composer.Controller.registerAction(Orckestra.Composer.Mocks.MockController, {
+                    Orckestra.Composer.Controller.registerAction(Orckestra.Composer.MockController, {
                         actionName: dummyActionName,
                         actionDelegate: dummyActionDelegate
                     });
 
-                    Orckestra.Composer.Controller.registerAction(Orckestra.Composer.Mocks.MockController, {
+                    Orckestra.Composer.Controller.registerAction(Orckestra.Composer.MockController, {
                         actionName: dummyActionName,
                         actionDelegate: dummyActionDelegate
                     });
@@ -46,13 +46,13 @@
         describe('When registering an action that exists on the controller and overwrite is set to true', () => {
             it('SHOULD not throw error', () => {
                 expect(() => {
-                    Orckestra.Composer.Controller.registerAction(Orckestra.Composer.Mocks.MockController, {
+                    Orckestra.Composer.Controller.registerAction(Orckestra.Composer.MockController, {
                         actionName: dummyActionName,
                         actionDelegate: dummyActionDelegate,
                         overwrite: true
                     });
 
-                    Orckestra.Composer.Controller.registerAction(Orckestra.Composer.Mocks.MockController, {
+                    Orckestra.Composer.Controller.registerAction(Orckestra.Composer.MockController, {
                         actionName: dummyActionName,
                         actionDelegate: dummyActionDelegate,
                         overwrite: true
@@ -62,8 +62,8 @@
         });
 
         afterEach(() => {
-            if (Orckestra.Composer.Mocks.MockController.prototype[dummyActionName] !== void 0) {
-                delete Orckestra.Composer.Mocks.MockController.prototype[dummyActionName];
+            if (Orckestra.Composer.MockController.prototype[dummyActionName] !== void 0) {
+                delete Orckestra.Composer.MockController.prototype[dummyActionName];
             }
         });
     });

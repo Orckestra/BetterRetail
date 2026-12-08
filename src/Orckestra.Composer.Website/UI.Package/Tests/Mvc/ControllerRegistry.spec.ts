@@ -35,8 +35,8 @@
 
         it('should throw an error if it is registered more than once.', () => {
             expect(() => {
-                controllerRegistry.register(controllerName, Orckestra.Composer.Mocks.MockController);
-                controllerRegistry.register(controllerName, Orckestra.Composer.Mocks.MockController);
+                controllerRegistry.register(controllerName, Orckestra.Composer.MockController);
+                controllerRegistry.register(controllerName, Orckestra.Composer.MockController);
             }).toThrowError(Error);
         });
     });
@@ -65,7 +65,7 @@
 
         it('should throw an error if it the controller is unregistered more than once.', () => {
             expect(() => {
-                controllerRegistry.register(controllerName, Orckestra.Composer.Mocks.MockController);
+                controllerRegistry.register(controllerName, Orckestra.Composer.MockController);
                 controllerRegistry.unregister(controllerName);
                 controllerRegistry.unregister(controllerName);
             }).toThrowError(Error);
@@ -87,7 +87,7 @@
 
         it('should return true if we check if it is registered.', () => {
             controllerName = 'mock';
-            controllerRegistry.register(controllerName, Orckestra.Composer.Mocks);
+            controllerRegistry.register(controllerName, Orckestra.Composer.MockController);
             expect(controllerRegistry.isRegistered(controllerName)).toEqual(true);
         });
     });

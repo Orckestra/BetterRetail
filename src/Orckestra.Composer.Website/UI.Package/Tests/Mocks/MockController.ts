@@ -2,7 +2,7 @@
 ///<reference path='../../Typescript/Mvc/IController.ts' />
 ///<reference path='../../Typescript/Mvc/IControllerContext.ts' />
 
-namespace Orckestra.Composer.Mocks {
+namespace Orckestra.Composer {
 
     export class MockController extends Orckestra.Composer.Controller {
         public initialize() {

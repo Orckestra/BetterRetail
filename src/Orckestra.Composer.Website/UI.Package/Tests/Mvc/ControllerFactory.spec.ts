@@ -29,11 +29,11 @@
         beforeEach(() => {
             controllerName = 'mock';
             controllerRegistry = new Orckestra.Composer.ControllerRegistry();
-            controllerRegistry.register(controllerName, Orckestra.Composer.Mocks.MockController);
+            controllerRegistry.register(controllerName, Orckestra.Composer.MockController);
             controller = Orckestra.Composer.ControllerFactory
                 .createController({
                     controllerName: controllerName,
-                    context: Orckestra.Composer.Mocks.MockControllerContext,
+                    context: Orckestra.Composer.MockControllerContext,
                     eventHub: Orckestra.Composer.EventHub.instance(),
                     composerContext: composerContext,
                     composerConfiguration: composerConfiguration

@@ -28,13 +28,13 @@
             spy = sinon.spy();
             eventHub = Orckestra.Composer.EventHub.instance();
             controller = new Orckestra.Composer.FacetSearchController(
-                Orckestra.Composer.Mocks.MockControllerContext,
+                Orckestra.Composer.MockControllerContext,
                 eventHub,
                 composerContext,
                 composerConfiguration);
             controllerActionContext = {
                 elementContext: $(''),
-                event: Orckestra.Composer.Mocks.MockJqueryEventObject
+                event: Orckestra.Composer.MockJqueryEventObject
             };
         });
 

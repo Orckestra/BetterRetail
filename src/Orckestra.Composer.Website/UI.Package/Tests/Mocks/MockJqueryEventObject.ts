@@ -1,7 +1,7 @@
 ///<reference path='../../Typings/tsd.d.ts' />
 ///<reference path='../../Typescript/Mvc/IControllerContext.ts' />
 
-namespace Orckestra.Composer.Mocks {
+namespace Orckestra.Composer {
     'use strict';
 
     export var MockJqueryEventObject: JQueryEventObject = {
