@@ -168,4 +168,7 @@
   <data name="L_StoreInventory" xml:space="preserve">
     <value>Inventory</value>
   </data>
+  <data name="L_PlayVideo" xml:space="preserve">
+    <value>Play video</value>
+  </data>
 </root>

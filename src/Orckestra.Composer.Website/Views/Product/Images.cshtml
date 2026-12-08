@@ -1,6 +1,7 @@
 ﻿@using System.Web;
 @using System.Globalization;
 @using Orckestra.Composer.Product.ViewModels;
+@using Composite.AspNet.Razor;
 @model Orckestra.Composer.Product.ViewModels.ProductViewModel
 
 @{
@@ -157,11 +158,17 @@
 
 @helper RenderThumbnailVideo(ProductDetailVideoViewModel video, string thumbnailUrl, bool isHidden, string variantId)
 {
-    @if (!string.IsNullOrWhiteSpace(thumbnailUrl))
-    {
-        <a href="#" class="video-thumbnail @(isHidden ? "d-none" : "") js-pdp-video-cta" data-video-url="@video.VideoUrl" title="@video.Alt" @Html.Raw((!string.IsNullOrWhiteSpace(variantId) ? "data-variant=\"" + variantId + "\"" : ""))>
-            <img class="img-fluid p-1" src="@thumbnailUrl" alt="@video.Alt" />
-        </a>
-    }
+    var videoLabel = !string.IsNullOrWhiteSpace(video.Alt) ? video.Alt : Html.Localize("ProductPage", "L_PlayVideo");
+    <a href="#" class="video-thumbnail @(isHidden ? "d-none" : "") js-pdp-video-cta" data-video-url="@video.VideoUrl" title="@videoLabel" aria-label="@videoLabel" @Html.Raw((!string.IsNullOrWhiteSpace(variantId) ? "data-variant=\"" + variantId + "\"" : ""))>
+        @if (!string.IsNullOrWhiteSpace(thumbnailUrl))
+        {
+            <img class="img-fluid p-1" src="@thumbnailUrl" alt="@videoLabel" />
+        }
+        else
+        {
+            @* No default video thumbnail is configured: show a play icon so the video can still be opened. *@
+            <i class="fa fa-play-circle" aria-hidden="true"></i>
+        }
+    </a>
 }
 
