@@ -23,7 +23,6 @@ export default defineConfig({
         'radix': 'error',
         'quotes': ['error', 'single', { avoidEscape: true }],
         'semi': 'error',
-        'max-len': ['error', { code: 150 }],
         'no-trailing-spaces': 'error'
     }
 });
