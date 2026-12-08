@@ -49,7 +49,7 @@ export class RelatedProductController extends ProductController  {
                 computed: {
                     ExtendedRelatedProducts() {
                         const results = _.map(this.RelatedProducts, (product: any) => {
-                            product.WishListItem = this.WishList && this.WishList.Items.find(i => i.ProductId === product.ProductId && i.VariantId == product.VariantId);
+                            product.WishListItem = this.WishList && this.WishList.Items.find(i => i.ProductId === product.ProductId && (i.VariantId ?? null) === (product.VariantId ?? null));
                             return product;
                         });
                         return this.dataUpdatedTracker && results;
@@ -63,7 +63,7 @@ export class RelatedProductController extends ProductController  {
                         return ProductsHelper.isAddToCartDisabled(product, this.ProductsMap);
                     },
                     productDetailsLoaded(relatedProduct) {
-                        return this.ProductsMap[relatedProduct.ProductId] != undefined;
+                        return this.ProductsMap[relatedProduct.ProductId] != null;
                     },
                     getKeyVariantDisplayName(id, kvaName) {
                         const product = this.ProductsMap[id];

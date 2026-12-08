@@ -601,7 +601,11 @@ export class MyRecurringCartDetailsController extends RecurringCartDetailsContro
         const updatedQuantity = this.updateQuantity(action, currentQuantity);
         var quantity: number = parseInt(<any>context.data('quantity'), 10);
 
-        updatedQuantity === 1 ? decrementButtonElement.attr('disabled', 'disabled') : decrementButtonElement.removeAttr('disabled');
+        if (updatedQuantity === 1) {
+            decrementButtonElement.attr('disabled', 'disabled');
+        } else {
+            decrementButtonElement.removeAttr('disabled');
+        }
         //updatedQuantity === 99 ? incrementButtonElement.attr('disabled', 'disabled') : incrementButtonElement.removeAttr('disabled');
 
         cartQuantityElement.text(updatedQuantity);

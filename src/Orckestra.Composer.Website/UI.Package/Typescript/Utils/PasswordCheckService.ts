@@ -23,11 +23,13 @@ export class PasswordCheckService {
     // Returns the strength of the current password
     //
     public checkPasswordStrength(password: string): PasswordCheckStrength {
-        let numberOfElements = 0;
-        /.*[a-z].*/.test(password) ? ++numberOfElements : numberOfElements;      // Lowercase letters
-        /.*[A-Z].*/.test(password) ? ++numberOfElements : numberOfElements;      // Uppercase letters
-        /.*[0-9].*/.test(password) ? ++numberOfElements : numberOfElements;      // Numbers
-        /[^a-zA-Z0-9]/.test(password) ? ++numberOfElements : numberOfElements;   // Special characters (inc. space)
+        const rules = [
+            /.*[a-z].*/,      // Lowercase letters
+            /.*[A-Z].*/,      // Uppercase letters
+            /.*[0-9].*/,      // Numbers
+            /[^a-zA-Z0-9]/    // Special characters (inc. space)
+        ];
+        const numberOfElements = rules.filter(rule => rule.test(password)).length;
 
         // Check then strength of this password using some simple rules
         if (password === null || password.length < this.minimumLength) {

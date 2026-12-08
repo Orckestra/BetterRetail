@@ -77,7 +77,7 @@ export class SearchResultsController extends Controller {
                     // By using `dataUpdatedTracker` we tell Vue that this property depends on it,
                     // so it gets re-evaluated whenever `dataUpdatedTracker` changes
                     const results = _.map(this.SearchResults, (product: any) => {
-                        product.WishListItem = this.WishList && this.WishList.Items.find(i => i.ProductId === product.ProductId && i.VariantId == product.VariantId);
+                        product.WishListItem = this.WishList && this.WishList.Items.find(i => i.ProductId === product.ProductId && (i.VariantId ?? null) === (product.VariantId ?? null));
                         return product;
                     });
 
@@ -207,7 +207,7 @@ export class SearchResultsController extends Controller {
                     this.refreshData();
                 },
                 productDetailsLoaded(searchProduct) {
-                    return this.ProductsMap[searchProduct.ProductId] != undefined;
+                    return this.ProductsMap[searchProduct.ProductId] != null;
                 },
                 sortingChanged(url: string): void {
                     self.eventHub.publish(SearchEvents.SortingChanged, {data: {url}});

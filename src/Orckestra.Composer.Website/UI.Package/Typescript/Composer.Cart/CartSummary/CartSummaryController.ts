@@ -35,7 +35,7 @@ export class CartSummaryController extends Controller {
                         quantity = Math.min(Math.max(Min, quantity), Max);
                     }
 
-                    if (quantity == item.Quantity) {
+                    if (Number(quantity) === item.Quantity) {
                         //force update vue component
                         this.Cart = { ...this.Cart };
                         return;
@@ -86,7 +86,7 @@ export class CartSummaryController extends Controller {
                             this.Mode.Loading = false;
                         });
 
-                    this.Cart.LineItemDetailViewModels = _.filter(this.Cart.LineItemDetailViewModels, (i: any) => i.Id != id);
+                    this.Cart.LineItemDetailViewModels = _.filter(this.Cart.LineItemDetailViewModels, (i: any) => i.Id !== id);
                 }
             }
         };

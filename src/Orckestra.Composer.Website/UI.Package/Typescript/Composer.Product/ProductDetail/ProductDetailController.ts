@@ -77,7 +77,7 @@ export class ProductDetailController extends ProductController {
                 CartItem() {
                     if (!this.Cart) {return null;}
                     var item = _.find(this.Cart.LineItemDetailViewModels, (i: any) =>
-                        i.ProductId === this.Product.productId && i.VariantId == this.Product.selectedVariantId);
+                        i.ProductId === this.Product.productId && (i.VariantId ?? null) === (this.Product.selectedVariantId ?? null));
                     return item;
                 },
                 Quantity() {
@@ -137,7 +137,7 @@ export class ProductDetailController extends ProductController {
                         quantity = Math.min(Math.max(Min, quantity), Max);
                     }
 
-                    if(quantity == this.Quantity) {
+                    if(Number(quantity) === this.Quantity) {
                         //force update vue component
                         this.Cart = { ...this.Cart };
                         return;
@@ -277,7 +277,7 @@ export class ProductDetailController extends ProductController {
             computed: {
                 WishListItem() {
                     return _.find(this.WishList.Items, (i: any) =>
-                        i.ProductId === this.Product.productId && i.VariantId == this.Product.selectedVariantId);
+                        i.ProductId === this.Product.productId && (i.VariantId ?? null) === (this.Product.selectedVariantId ?? null));
                 },
                 IsUnavailableVariant() {
                     return $.isArray(this.Product.allVariants) && !this.Product.selectedVariantId;

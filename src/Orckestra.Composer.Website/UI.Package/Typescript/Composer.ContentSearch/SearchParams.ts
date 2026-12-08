@@ -14,7 +14,7 @@ export abstract class SearchParams {
 
     public static currentPage(): number {
         const params = this.getSearchParams();
-        return parseInt(params.get(PAGE_PARAM)) || 1;
+        return parseInt(params.get(PAGE_PARAM), 10) || 1;
     }
 
     public static getKeyword(): string {
@@ -30,7 +30,7 @@ export abstract class SearchParams {
 
     public static nextPage(): string {
         const params = this.getSearchParams();
-        let page = parseInt(params.get(PAGE_PARAM)) || 1;
+        let page = parseInt(params.get(PAGE_PARAM), 10) || 1;
         page += 1;
         params.set(PAGE_PARAM, page.toString());
         return this.getSearchQuery(params);
@@ -38,7 +38,7 @@ export abstract class SearchParams {
 
     public static previousPage(): string {
         const params = this.getSearchParams();
-        let page = parseInt(params.get(PAGE_PARAM)) || 1;
+        let page = parseInt(params.get(PAGE_PARAM), 10) || 1;
         if( page > 1)
             {page -= 1;}
         params.set(PAGE_PARAM, page.toString());
@@ -54,7 +54,11 @@ export abstract class SearchParams {
 
     public static changeFacet(key: string, value: boolean): string {
         const params = this.getSearchParams();
-        value ? params.set(key, 'on') : params.delete(key);
+        if (value) {
+            params.set(key, 'on');
+        } else {
+            params.delete(key);
+        }
         return this.getSearchQuery(params);
     }
 

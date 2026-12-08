@@ -24,7 +24,7 @@ export class EditOrderBannerController extends Controller {
                 Cart: currentCart
             },
             computed: {
-                IsDraftCart() { return this.Cart.CartType == 'OrderDraft'; },
+                IsDraftCart() { return this.Cart.CartType === 'OrderDraft'; },
                 OrderNumberForOrderDraft() { return this.Cart.OrderSummary.OrderNumberForOrderDraft; }
             },
             methods: {
