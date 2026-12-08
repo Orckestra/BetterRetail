@@ -17,7 +17,7 @@ This guide is for projects built on this starter site that have their own TypeSc
 1. **Merge upstream up to the commit before the conversion** into a dedicated branch. That commit adds the codemod in `Build/codemods/esm`. _TBD: commit id._
 2. **Run the codemod on your whole tree**, `Typescript` and `Tests` together (see its [README](../Build/codemods/esm/README.md), including the hand fixes listed under "Before running it"), then commit. Use the latest codemod, not the one in the merged commit: it was later fixed to convert the tests (`git checkout <upstream branch> -- Build/codemods/esm`). It must run while every file is still in the namespace, which is why the merge stops before the conversion. It converts namespaces, references and qualified names into imports and exports.
 3. **Merge the conversion commit.** The codemod is deterministic, so files you never changed come out the same as upstream's. Conflicts only show up in files you changed: keep your version.
-4. **Type-check:** `tsc -p Build/tsconfigs/unittests.json` (the site and the tests). Fix what the codemod couldn't resolve. The usual causes are listed below.
+4. **Type-check:** `tsc -p Build/tsconfigs/tsconfig.unittests.json` (the site and the tests). Fix what the codemod couldn't resolve. The usual causes are listed below.
 5. **Register custom plugins and payment providers** (see below).
 6. **Update your `App.ts`** controller list to use imports (see below).
 7. **Check for code outside TypeScript** that uses `Orckestra.Composer.*`, such as inline scripts in `.cshtml` or `.hbs`, or other JS files. Only the three members listed above still exist.

@@ -30,7 +30,7 @@ node codemod.ts <UI.Package> Typescript/App.ts Typescript Tests
 Then type-check the site and the tests with the native compiler:
 
 ```
-Build/tools/Microsoft.TypeScript.MSBuild.*/tools/runtimes/win32-x64/tsc.exe -p Build/tsconfigs/unittests.json
+Build/tools/Microsoft.TypeScript.MSBuild.*/tools/runtimes/win32-x64/tsc.exe -p Build/tsconfigs/tsconfig.unittests.json
 ```
 
 ## Check for import cycles

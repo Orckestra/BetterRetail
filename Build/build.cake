@@ -115,12 +115,12 @@ Task("Compile-Typescripts-Unit-Tests").Does(() =>
 {
     var entry = File($"{buildDir}/.temp/tests.ts");
     WriteImportAllEntry(entry, new[] { $"{uiDir}/Typescript", $"{uiDir}/Tests" }, new FilePath[] { $"{uiDir}/Typescript/App.ts" });
-    BundleWithEsbuild(rootDir, $"{buildDir}/tsconfigs/unittests.json", entry.Path.FullPath, $"{buildDir}/.temp/tests.js");
+    BundleWithEsbuild(rootDir, $"{buildDir}/tsconfigs/tsconfig.unittests.json", entry.Path.FullPath, $"{buildDir}/.temp/tests.js");
 });
 
 Task("Compile-Typescripts-Default").Does(() =>
 {
-    BundleWithEsbuild(rootDir, $"{buildDir}/tsconfigs/typecheck.json", $"{uiDir}/Typescript/App.ts", $"{uiDir}/JavaScript/orckestra.composer.js");
+    BundleWithEsbuild(rootDir, $"{buildDir}/tsconfigs/tsconfig.typecheck.json", $"{uiDir}/Typescript/App.ts", $"{uiDir}/JavaScript/orckestra.composer.js");
 });
 
 Task("Run-Karma-Tests-Default").Does(() => 
