@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Converts Orckestra.Composer namespace TypeScript files to ES modules.",
   "devDependencies": {
+    "esbuild": "0.28.2",
     "ts-morph": "28.0.0"
   }
 }

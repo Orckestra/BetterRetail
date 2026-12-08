@@ -26,6 +26,16 @@ Then type-check with the native compiler:
 Build/tools/Microsoft.TypeScript.MSBuild.*/tools/runtimes/win32-x64/tsc.exe -p Build/tsconfigs/typecheck.json
 ```
 
+## Check for import cycles
+
+Namespaces tolerated circular references, but ES modules can fail at load time when two modules import each other (for example `class A extends B` while B imports A). List the cycles with:
+
+```
+node cycles.ts <UI.Package>/Typescript/App.ts
+```
+
+It bundles the entry file in memory with esbuild and prints each group of modules that import each other. Only value imports count, since `import type` is erased. A cycle is safe when every use of the other module is inside a function or method body. It needs a fix when one is used while the module loads: `extends`, top-level code, or a static initializer.
+
 ## Run it before any file is converted
 
 The codemod resolves names through the `Orckestra.Composer` namespace, so it needs every file to still be in it. Run it on the whole tree in one pass, not on a mix of converted and unconverted files.
