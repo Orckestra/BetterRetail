@@ -17,8 +17,7 @@
             path.join(thirdPartyJavaScriptPath, 'parsley.min.js'),
             path.join(thirdPartyJavaScriptPath, 'jquery.serialize-object.js'),
             path.join(thirdPartyJavaScriptPath, 'typeahead.js'),
-            '../src/Orckestra.Composer.Website/UI.Package/Javascript/orckestra.composer.tests.js',
-            path.join(testsOutputFolder, '/**/*.js')],
+            './.temp/tests.js'],
         filesToBuild: ['../src/Orckestra.Composer.Website/UI.Package/Tests/**/*.ts'],
         reporters: 
         [

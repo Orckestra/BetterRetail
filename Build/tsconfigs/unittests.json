@@ -1,8 +1,8 @@
 {
-  "extends": "./base.json",
-  "compilerOptions": {
-    "outDir": "../.temp",
-    "removeComments": false
-  },
-  "include": ["../../src/Orckestra.Composer.Website/UI.Package/Tests/**/*.ts"]
+  "extends": "./typecheck.json",
+  "include": [
+    "../../src/Orckestra.Composer.Website/UI.Package/Typescript/**/*.ts",
+    "../../src/Orckestra.Composer.Website/UI.Package/Tests/**/*.ts",
+    "../../src/Orckestra.Composer.Website/UI.Package/Typings/**/*.d.ts"
+  ]
 }

@@ -32,6 +32,22 @@ public void BundleWithEsbuild(string rootDir, string configPath, string entryPat
 }
 
 /// <summary>
+/// Writes an entry file that imports every script under the given folders, except the excluded ones,
+/// so that one bundle runs them all.
+/// </summary>
+public void WriteImportAllEntry(FilePath entryPath, IEnumerable<string> folders, IEnumerable<FilePath> excluded)
+{
+    var entryDir = MakeAbsolute(entryPath).GetDirectory();
+    var excludedPaths = excluded.Select(f => MakeAbsolute(f).FullPath).ToHashSet();
+    var imports = folders
+        .SelectMany(folder => GetFiles($"{folder}/**/*.ts"))
+        .Where(f => !f.FullPath.EndsWith(".d.ts") && !excludedPaths.Contains(f.FullPath))
+        .Select(f => $"import '{entryDir.GetRelativePath(f).FullPath}';");
+    EnsureDirectoryExists(entryDir);
+    System.IO.File.WriteAllLines(MakeAbsolute(entryPath).FullPath, imports);
+}
+
+/// <summary>
 /// Compiles a project to individual files, then concatenates the emitted scripts into one bundle.
 /// The compiler's own file order is used, which keeps base classes ahead of derived ones.
 /// </summary>

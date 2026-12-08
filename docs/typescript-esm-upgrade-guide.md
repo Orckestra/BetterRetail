@@ -14,9 +14,9 @@ This guide is for projects built on this starter site that have their own TypeSc
 ## Upgrade steps
 
 1. **Merge upstream up to the commit before the conversion** into a dedicated branch. That commit adds the codemod in `Build/codemods/esm`. _TBD: commit id._
-2. **Run the codemod on your whole tree** (see its [README](../Build/codemods/esm/README.md)), then commit. It must run while every file is still in the namespace, which is why the merge stops before the conversion. It converts namespaces, references and qualified names into imports and exports.
+2. **Run the codemod on your whole tree**, `Typescript` and `Tests` together (see its [README](../Build/codemods/esm/README.md), including the hand fixes listed under "Before running it"), then commit. Use the latest codemod, not the one in the merged commit: it was later fixed to convert the tests (`git checkout <upstream branch> -- Build/codemods/esm`). It must run while every file is still in the namespace, which is why the merge stops before the conversion. It converts namespaces, references and qualified names into imports and exports.
 3. **Merge the conversion commit.** The codemod is deterministic, so files you never changed come out the same as upstream's. Conflicts only show up in files you changed: keep your version.
-4. **Type-check:** `tsc -p Build/tsconfigs/typecheck.json`. Fix what the codemod couldn't resolve. The usual causes are listed below.
+4. **Type-check:** `tsc -p Build/tsconfigs/unittests.json` (the site and the tests). Fix what the codemod couldn't resolve. The usual causes are listed below.
 5. **Register custom plugins and payment providers** (see below).
 6. **Update your `App.ts`** controller list to use imports (see below).
 7. **Check for code outside TypeScript** that uses `Orckestra.Composer.*`, such as inline scripts in `.cshtml` or `.hbs`, or other JS files. Only the three members listed above still exist.
@@ -95,3 +95,5 @@ A provider class needs:
 - **`Cannot access 'X' before initialization` at runtime:** two files import each other and one class extends the other. Move the shared code into a third file, or break the cycle.
 - **Two classes with the same name:** the namespace used to merge them into one shared scope. Rename one of them, or import it under a different name.
 - **A class used without being declared or imported:** your code relied on a global from the namespace. Add the import.
+- **`Block-scoped variable 'X' used before its declaration`:** a local variable has the same name as a namespace member it was copied from, such as `let X = Orckestra.Composer.X;`. Delete it before running the codemod (see its README).
+- **A spec that passes alone but fails in the test bundle**, or the reverse: every spec and every site file now load from one bundle. A spec that relied on a global set by another spec must import what it needs.

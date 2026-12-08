@@ -61,6 +61,10 @@ Converting a few files at a time doesn't work well here. Once a file has a top-l
    - The new bundle has the same classes as the old one, except the three unused ones from step 4. Loaded in Node with stub globals, it runs with no load-time errors.
 6. **Tests.** Run the codemod on `Tests/**`, then bundle one test entry file that imports every spec, and point Karma at it.
    - Check: 272/272.
+   - Done: Karma passes 275/275, the same as before the migration.
+   - Prep by hand, while the tests were still in the namespace: the `Orckestra.Composer.Mocks` sub-namespace is merged into `Orckestra.Composer` (its one `import X =` alias deleted), `ControllerRegistry.spec.ts` registers `MockController` and no longer the `Mocks` namespace object, and `SingleCheckoutService.spec.ts` no longer copies `CheckoutStepNumbers` into a local variable of the same name. The codemod doesn't handle these cases; its README lists them.
+   - The codemod now adds side-effect imports to `App.ts` only for files in `App.ts`'s folder, so specs that only run code stay out. It ran on a worktree of the commit before the conversion, with `Typescript Tests`. Its `Typescript` output was identical to the committed conversion, and only the `Tests` output was kept.
+   - `tsconfigs/unittests.json` now type-checks `Typescript` and `Tests` together. `Compile-Typescripts-Unit-Tests` writes `Build/.temp/tests.ts`, which imports every file under `Typescript` (except `App.ts`) and `Tests`, the same set the old joined test bundle had. It then bundles it into `Build/.temp/tests.js`, which Karma loads. `Compile-Typescripts-TestBase` is gone.
 7. **Clean up.** Delete `orckestra_tests.json` and the joined test bundle, and simplify the tsconfigs. `tslint` is deprecated and has namespace-specific rules: switch it to ESLint or turn off the rules that no longer apply.
 
 ## Later, as separate pieces of work

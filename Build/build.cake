@@ -129,12 +129,9 @@ Task("Clean-Typescripts-Unit-Tests").Does(() =>
 
 Task("Compile-Typescripts-Unit-Tests").Does(() =>
 {
-    RunTsc(rootDir, $"--project {buildDir}/tsconfigs/unittests.json");
-});
-
-Task("Compile-Typescripts-TestBase").Does(() =>
-{
-    BundleTypeScripts(rootDir, $"{buildDir}/tsconfigs/orckestra_tests.json", uiDir, $"{buildDir}/.temp/lib_tests", $"{uiDir}/JavaScript/orckestra.composer.tests.js");
+    var entry = File($"{buildDir}/.temp/tests.ts");
+    WriteImportAllEntry(entry, new[] { $"{uiDir}/Typescript", $"{uiDir}/Tests" }, new FilePath[] { $"{uiDir}/Typescript/App.ts" });
+    BundleWithEsbuild(rootDir, $"{buildDir}/tsconfigs/unittests.json", entry.Path.FullPath, $"{buildDir}/.temp/tests.js");
 });
 
 Task("Compile-Typescripts-Default").Does(() =>
@@ -211,7 +208,6 @@ Task("Create-NuGet-Package").Does(() =>
 
 Task("Prepare-Karma-Tests")
 .IsDependentOn("Clean-Typescripts-Unit-Tests")
-.IsDependentOn("Compile-Typescripts-TestBase")
 .IsDependentOn("Compile-Typescripts-Unit-Tests");
 
 Task("Build")
