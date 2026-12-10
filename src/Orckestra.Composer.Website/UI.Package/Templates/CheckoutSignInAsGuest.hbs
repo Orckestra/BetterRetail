@@ -1,4 +1,4 @@
-<div class="card" data-templateid="CheckoutSignInAsGuest">
+<div class="card" data-templateid="CheckoutSignInAsGuest" data-oc-controller="MyAccount.CheckoutSignInAsGuest">
     <h3 class="card-header">{{localize 'CheckoutProcess' 'T_LogInCheckout'}}</h3>
     <div class="card-body">
         {{#if IsCartContainsRecurringLineitems}}           
@@ -13,7 +13,7 @@
         </div>
         {{else}}
         <div class="form-group">
-            <a data-qa="checkout-as-guest" onclick="(function() { Orckestra.Composer.AnalyticsPlugin.setCheckoutOrigin('Guest Checkout'); return true; })()" href="{{CheckoutUrlTarget}}" class="btn  btn-success  btn-lg  btn-block">{{localize 'CheckoutProcess' 'B_GuestCheckout'}}</a>
+            <a data-qa="checkout-as-guest" data-oc-click="onGuestCheckout" href="{{CheckoutUrlTarget}}" class="btn  btn-success  btn-lg  btn-block">{{localize 'CheckoutProcess' 'B_GuestCheckout'}}</a>
         </div>
         {{/if}}
         <div class="text-center">

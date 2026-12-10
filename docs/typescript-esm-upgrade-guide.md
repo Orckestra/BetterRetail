@@ -8,7 +8,8 @@ This guide is for projects built on this starter site that have their own TypeSc
 
 - All TypeScript files are ES modules. `namespace Orckestra.Composer` and `///<reference>` are gone.
 - `orckestra.composer.js` is built by esbuild from the entry point `App.ts`. The file name and path don't change, so the Razor views don't either.
-- The `window.Orckestra.Composer` global only exposes `bootstrap`, `AnalyticsPlugin` and `Templates`. Nothing else is reachable through it.
+- The `window.Orckestra.Composer` global only exposes `bootstrap` and `Templates`. Nothing else is reachable through it.
+- `CheckoutSignInAsGuest.hbs` no longer calls `Orckestra.Composer.AnalyticsPlugin` from an inline `onclick`. The new `MyAccount.CheckoutSignInAsGuest` controller sets the checkout origin.
 - Plugins and payment providers are no longer found by name on the global. They must be registered explicitly.
 - tslint is replaced by ESLint. `Build/tslint.json` is gone, and the cake tasks `Tslint-Tests` and `Tslint-Fix` are now `Eslint-Tests` and `Eslint-Fix`.
 
@@ -20,7 +21,7 @@ This guide is for projects built on this starter site that have their own TypeSc
 4. **Type-check:** `tsc -p Build/tsconfigs/tsconfig.unittests.json` (the site and the tests). Fix what the codemod couldn't resolve. The usual causes are listed below. Take upstream's `UI.Package/tsconfig.json` too: it only extends that config, so WebStorm and VS Code find the typings and compiler options.
 5. **Register custom plugins and payment providers** (see below).
 6. **Update your `App.ts`** controller list to use imports (see below).
-7. **Check for code outside TypeScript** that uses `Orckestra.Composer.*`, such as inline scripts in `.cshtml` or `.hbs`, or other JS files. Only the three members listed above still exist.
+7. **Check for code outside TypeScript** that uses `Orckestra.Composer.*`, such as inline scripts in `.cshtml` or `.hbs`, or other JS files. Only the two members listed above still exist. Move the code into a controller and call it with `data-oc-click` (or another `data-oc-*` event). If your `CheckoutSignInAsGuest.hbs` is customized, take upstream's `data-oc-controller` and `data-oc-click` attributes instead of the inline `onclick`.
 8. **If the website uses the `Orckestra.Web.Typescript` package** to rebuild scripts when a `.ts` file changes, upgrade it to 3.0, and update the website's `tsconfig.json` as its README describes. Version 2.x joins the compiled files, which no longer works with modules.
 9. **Move your lint rules to ESLint** (see below).
 10. **Build, run the tests, and click through your custom pages.**

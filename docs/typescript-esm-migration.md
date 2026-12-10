@@ -9,7 +9,7 @@ Scope: `src/Orckestra.Composer.Website/UI.Package/Typescript` (and `Tests`).
 - Third-party libraries (jQuery, lodash, Vue 2, Handlebars, Parsley, Google Maps) load as globals through `<script>` tags in `Javascript.cshtml`. Their types come from the hand-kept `Typings/tsd.d.ts`.
 - Code outside TypeScript that needs the `Orckestra.Composer` global:
   - `composer-templates.min.js` puts the compiled templates on `Orckestra.Composer.Templates`, and `Bootstrap.ts` reads them from there. The website writes this file at runtime; it is not in git. On startup, `Orckestra.Composer.HandlebarsCompiler` (`StartupHandler.cs`, `HandlebarsCompileService.cs`) precompiles `UI.Package/Templates/*.hbs` with Jurassic and `handlebars-v4.7.6.js`, minifies the result with NUglify, and writes it if it doesn't exist yet. When `appSettings["HandelbarsCompiler"]` is `true` (as in `deployment/Website/Web.config`), it also rebuilds the file whenever a `.hbs` changes. The output looks like `this["Orckestra"] = this["Orckestra"] || {}; ... this["Orckestra"]["Composer"]["Templates"]["Name"] = Handlebars.template(...)`. It loads after `orckestra.composer.js` and adds `Templates` to the existing global, so the `window.Orckestra.Composer` object kept after the migration must stay a plain object it can write to. The other option is to change `HandlebarsCompileConfig.Namespace`.
-  - `Templates/CheckoutSignInAsGuest.hbs` calls `Orckestra.Composer.AnalyticsPlugin.setCheckoutOrigin(...)` from an inline `onclick`.
+  - `Templates/CheckoutSignInAsGuest.hbs` calls `Orckestra.Composer.AnalyticsPlugin.setCheckoutOrigin(...)` from an inline `onclick`. Done since the migration: the `MyAccount.CheckoutSignInAsGuest` controller handles the click, and `AnalyticsPlugin` is off the global.
 - Lookups by name string, which only work because everything hangs off one global:
   - `Bootstrap.ts`: `Orckestra.Composer[pluginName]`
   - `CheckoutPaymentProviderFactory.ts`: `Orckestra.Composer[providerType]`
@@ -20,7 +20,7 @@ Scope: `src/Orckestra.Composer.Website/UI.Package/Typescript` (and `Tests`).
 - Every file is an ES module that uses `import`/`export`. No namespaces, no `///<reference>`.
 - `tsc` only type-checks (`noEmit`, `module: "preserve"`, `moduleResolution: "bundler"`, `verbatimModuleSyntax`).
 - **esbuild** builds the bundle from the entry point `App.ts`. It writes an IIFE to the same path, `JavaScript/orckestra.composer.js`, so the Razor views don't change. File order is handled by the module graph, so the ordering hack goes away.
-- A small `window.Orckestra.Composer` object is kept only for the few things code outside TypeScript needs: `bootstrap`, `AnalyticsPlugin` and the `Templates` slot.
+- A small `window.Orckestra.Composer` object is kept only for the few things code outside TypeScript needs: `bootstrap` and the `Templates` slot (`AnalyticsPlugin` too, until the `CheckoutSignInAsGuest.hbs` inline `onclick` was replaced by a controller).
 - Third-party libraries stay as `<script>` globals for now, so this migration doesn't grow in scope.
 
 ## Why one mechanical pass and not file by file
@@ -57,7 +57,7 @@ Converting a few files at a time doesn't work well here. Once a file has a top-l
 5. **Replace the cake bundling.** Add `esbuild` to `Build/package.json`. Replace `BundleTypeScripts` with one esbuild call, and add the `window.Orckestra.Composer` object to the entry file.
    - Check: the bundle builds, and you click through the main pages (search, product page, cart, checkout with Moneris and on-site payment, my account, store locator).
    - Done: `Compile-Typescripts-Default` now calls `BundleWithEsbuild` (`Build/helpers/typescripts.cake`). It type-checks with `tsconfigs/tsconfig.typecheck.json`, then bundles `App.ts` into an ES2021 IIFE. `tsconfigs/orckestra.json` was only used by the old bundling and is deleted. The test bundle still uses `BundleTypeScripts` until step 6.
-   - `App.ts` sets `window.Orckestra = { Composer: { bootstrap, AnalyticsPlugin } }`. Nothing in this repo calls `bootstrap` from outside the bundle, but the upgrade guide promises it to downstream projects. `composer-templates.min.js` creates each level with `|| {}`, so it adds `Templates` to this object.
+   - `App.ts` sets `window.Orckestra = { Composer: { bootstrap, AnalyticsPlugin } }` (now `{ bootstrap }`: see the `CheckoutSignInAsGuest.hbs` item above). Nothing in this repo calls `bootstrap` from outside the bundle, but the upgrade guide promises it to downstream projects. `composer-templates.min.js` creates each level with `|| {}`, so it adds `Templates` to this object.
    - The new bundle has the same classes as the old one, except the three unused ones from step 4. Loaded in Node with stub globals, it runs with no load-time errors.
 6. **Tests.** Run the codemod on `Tests/**`, then bundle one test entry file that imports every spec, and point Karma at it.
    - Check: 272/272.
@@ -74,7 +74,7 @@ Converting a few files at a time doesn't work well here. Once a file has a top-l
 - Load with `<script type="module">` and split the bundle per page.
 - Replace Karma, which is deprecated, with Vitest.
 - **Give the templates their own global.** Change `HandlebarsCompileConfig.Namespace` from `Orckestra.Composer.Templates` to its own global (for example `ComposerTemplates`), and update the single template-access function from step 2.
-  - Why: then the `window.Orckestra.Composer` object can be deleted once the inline `onclick` in `CheckoutSignInAsGuest.hbs` no longer uses it. It also prevents a load-order bug if the bundle later becomes `<script type="module">`: that script is deferred, so the templates script would run first and the bundle would overwrite the `Templates` it created.
+  - Why: `Templates` is the last member of the `window.Orckestra.Composer` object besides `bootstrap` (the inline `onclick` in `CheckoutSignInAsGuest.hbs` no longer uses it). It also prevents a load-order bug if the bundle later becomes `<script type="module">`: that script is deferred, so the templates script would run first and the bundle would overwrite the `Templates` it created.
   - Catch: `StartupHandler` only regenerates `composer-templates.min.js` when the file is missing, or when a `.hbs` changes and `HandelbarsCompiler` is on. A deployment that keeps the old file will keep writing to the old namespace. Delete the file on deploy, or regenerate it when the namespace in it doesn't match.
 
 ## Risks and open questions

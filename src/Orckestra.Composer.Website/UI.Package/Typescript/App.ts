@@ -2,7 +2,6 @@ import type { IComposerConfiguration } from './IComposerConfiguration';
 import { AccountHeaderController } from './Composer.MyAccount/AccountHeader/AccountHeaderController';
 import { AddToCartNotificationController } from './Composer.Cart/AddToCartNotification/AddToCartNotificationController';
 import { AddressListController } from './Composer.MyAccount/AddressList/AddressListController';
-import { AnalyticsPlugin } from './Composer.Analytics/Analytics/AnalyticsPlugin';
 import { AntiIFrameClickJackingPlugin } from './Plugins/AntiIFrameClickJackingPlugin';
 import { AutocompleteSearchBoxVueController } from './Controller/AutocompleteSearchBoxVueController';
 import { BillingAddressRegisteredSingleCheckoutController } from './Composer.SingleCheckout/BillingAddressRegisteredSingleCheckoutController';
@@ -11,6 +10,7 @@ import { CartChangeRecurringFrequencyController } from './Composer.Cart/CartSumm
 import { CartSummaryController } from './Composer.Cart/CartSummary/CartSummaryController';
 import { ChangePasswordController } from './Composer.MyAccount/ChangePassword/ChangePasswordController';
 import { ChangeRecurringFrequencyCheckoutController } from './Composer.SingleCheckout/ChangeRecurringFrequencyCheckoutController';
+import { CheckoutSignInAsGuestController } from './Composer.MyAccount/CheckoutSignInAsGuest/CheckoutSignInAsGuestController';
 import { ComposerValidationLocalizationPlugin } from './Plugins/ComposerValidationPlugin';
 import { ContentFacetSearchController } from './Composer.ContentSearch/FacetSearchController';
 import { ContentSearchResultsController } from './Composer.ContentSearch/SearchResultsController';
@@ -87,8 +87,8 @@ import './Handlebars/Helpers/LocalizeFormatHelper';
 import './Handlebars/Helpers/LocalizeHelper';
 
 // Read by code outside the bundle: composer-templates.min.js adds Templates to it,
-// CheckoutSignInAsGuest.hbs calls AnalyticsPlugin from an inline onclick, and bootstrap is kept for scripts outside the bundle.
-(<any>window).Orckestra = { Composer: { bootstrap, AnalyticsPlugin } };
+// and bootstrap is kept for scripts outside the bundle.
+(<any>window).Orckestra = { Composer: { bootstrap } };
 
 (() => {
     'use strict';
@@ -170,6 +170,7 @@ import './Handlebars/Helpers/LocalizeHelper';
                 { name: 'MyAccount.UpdateAccount', controller: UpdateAccountController },
                 { name: 'MyAccount.NewPassword', controller: NewPasswordController },
                 { name: 'MyAccount.ReturningCustomer', controller: ReturningCustomerController },
+                { name: 'MyAccount.CheckoutSignInAsGuest', controller: CheckoutSignInAsGuestController },
                 { name: 'MyAccount.SignInHeader', controller: SignInHeaderController },
                 { name: 'MyAccount.MyWishList', controller: MyWishListController },
                 { name: 'MyAccount.SharedWishList', controller: SharedWishListController },
