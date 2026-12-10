@@ -51,9 +51,10 @@ public void WriteImportAllEntry(FilePath entryPath, IEnumerable<string> folders,
 public void RunEslint(string rootDir, string extraArguments)
 {
     var eslint = MakeAbsolute(File($"{rootDir}/build/node_modules/eslint/bin/eslint.js"));
+    var config = MakeAbsolute(File($"{rootDir}/build/eslint.config.mjs"));
     var settings = new ProcessSettings
     {
-        Arguments = $"\"{eslint}\" --config \"{rootDir}/build/eslint.config.mjs\" Typescript {extraArguments}",
+        Arguments = $"\"{eslint}\" --config \"{config}\" Typescript {extraArguments}",
         WorkingDirectory = $"{rootDir}/src/Orckestra.Composer.Website/UI.Package"
     };
     int exitCode = StartProcess("node", settings);
